@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { areaOf, attention, bestCols, cap, climateView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, nameOf, phaseOf, shortName, silent } from "../dusk-dashboard-card.js";
+import { areaOf, attention, bestCols, cap, climateView, dayName, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, nameOf, phaseOf, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -84,4 +84,11 @@ test("the house can be drawn for every time of day", () => {
     assert.match(svg, /<svg[\s\S]*<\/svg>/);
     assert.doesNotMatch(svg, /NaN|undefined/);
   }
+});
+
+test("a daily forecast keeps its date in every time zone", () => {
+  const fri = new Date(2026, 11, 25, 12).toLocaleDateString([], { weekday: "short" });
+  assert.equal(dayName("2026-12-25T00:00:00+00:00"), fri);
+  assert.equal(dayName("2026-12-25T00:00:00Z"), fri);
+  assert.equal(dayName(new Date(2026, 11, 25, 12).toISOString()), fri);
 });

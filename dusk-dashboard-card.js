@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -149,6 +149,12 @@ export function happening(hass, cfg) {
 }
 
 export const cap = (s) => { const t = String(s ?? "").replace(/_/g, " "); return t ? t[0].toUpperCase() + t.slice(1) : ""; };
+
+/** Weekday of a daily forecast. Midnight UTC means "that date", not the evening before. */
+export function dayName(iso) {
+  const utc = /T00:00(:00(\.0+)?)?(Z|\+00:00)$/.test(iso);
+  return new Date(iso).toLocaleDateString([], { weekday: "short", ...(utc ? { timeZone: "UTC" } : {}) });
+}
 
 /** What a thermostat card shows. kind: heat | cool | off | idle */
 export function climateView(st, pending) {
@@ -340,14 +346,14 @@ input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; backgroun
 .row { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 30px; font-size: 13px; } .row ha-icon { --mdc-icon-size: 19px; color: var(--mut); } .row span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .row b { font-weight: 600; font-size: 12px; color: var(--ok); } .row b.ok { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); } .row.w b { color: var(--warn); } .row.u b { color: var(--mut); }
 /* embedded cards */
 .cards { height: 100%; display: grid; gap: 14px; grid-template-rows: minmax(0,1fr); } .cw { min-width: 0; min-height: 0; } .cards.fill .cc, .cards.fill .cc > *, .cards.fill .emb > * { height: 100%; min-height: 0; } .cc { display: flex; flex-direction: column; gap: 12px; min-width: 0; } .cc h3 { margin: 4px 4px -4px; font-size: 17px; font-weight: 500; display: flex; align-items: center; gap: 9px; } .cc h3 ha-icon { --mdc-icon-size: 21px; color: var(--gold); }
-.emb { --ha-card-background: linear-gradient(135deg, rgba(70,72,76,.9), rgba(36,38,42,.94)); --card-background-color: #303338; --primary-background-color: #1b1f26; --secondary-background-color: #3b3e44; --ha-card-border-color: var(--line); --ha-card-border-radius: 17px; --primary-text-color: #edf1f6; --secondary-text-color: #a9b3bf; --primary-color: #f2ce78; --accent-color: #f2ce78; --divider-color: rgba(255,255,255,.12); --text-primary-color: #2a2112; --state-icon-color: #dfe5ec; --ha-font-family-body: "Dusk Sans", system-ui, sans-serif; --tile-color: #f2ce78; color: var(--ink); color-scheme: dark; min-width: 0; }
+.emb { --ha-card-background: rgba(54,56,61,.93); --card-background-color: #303338; --primary-background-color: #1b1f26; --secondary-background-color: #3b3e44; --ha-card-border-color: var(--line); --ha-card-border-radius: 17px; --primary-text-color: #edf1f6; --secondary-text-color: #a9b3bf; --primary-color: #f2ce78; --accent-color: #f2ce78; --divider-color: rgba(255,255,255,.12); --text-primary-color: #2a2112; --state-icon-color: #dfe5ec; --ha-font-family-body: "Dusk Sans", system-ui, sans-serif; --tile-color: #f2ce78; color: var(--ink); color-scheme: dark; min-width: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 `;
 
 /* Phones scroll; everything else always fits the screen. */
 const PHONE = `
 .app.phone { grid-template: 64px minmax(0,1fr) auto / minmax(0,1fr); }
-.top { padding: 0 16px; gap: 12px; } .top h1 { font-size: 22px; } .top .tt p { font-size: 12.5px; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .top > .hc { display: none; }
+.top { padding: 0 16px; gap: 12px; } .top h1 { font-size: 22px; } .top .tt p { font-size: 12.5px; white-space: normal; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .main > .hc { display: block; max-width: none; } .main > .hc .emb { margin-bottom: 10px; }
 .rail { order: 3; flex-direction: row; margin: 0 8px calc(8px + env(safe-area-inset-bottom)); padding: 5px; border-radius: 20px; } .nv { flex: 1 0 64px; min-height: 52px; font-size: 10.5px; } .nv.menu { margin: 0; flex: 0 0 56px; border: 0; }
 .main { padding: 0 12px 12px; overflow: auto; } .home, .rooms, .clim, .secu { display: flex; flex-direction: column; height: auto; gap: 12px; } .home > *, .rooms > *, .clim > *, .secu > * { flex: none; min-width: 0; align-self: stretch; }
 .hero { min-height: 232px; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cards.fill .cc, .cards.fill .cc > *, .cards.fill .emb > * { height: auto; } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
@@ -372,6 +378,8 @@ export function bestCols(n, w, h) {
 const WX = { sunny: "weather-sunny", "clear-night": "weather-night", cloudy: "weather-cloudy", partlycloudy: "weather-partly-cloudy", rainy: "weather-rainy", pouring: "weather-pouring", snowy: "weather-snowy", "snowy-rainy": "weather-snowy-rainy", fog: "weather-fog", hail: "weather-hail", lightning: "weather-lightning", "lightning-rainy": "weather-lightning-rainy", windy: "weather-windy", "windy-variant": "weather-windy-variant", exceptional: "alert-circle-outline" };
 const ICON = { light: "mdi:lightbulb-outline", fan: "mdi:fan", media_player: "mdi:speaker", cover: "mdi:garage-variant", lock: "mdi:lock-outline", valve: "mdi:sprinkler-variant", vacuum: "mdi:robot-vacuum", lawn_mower: "mdi:robot-mower-outline", switch: "mdi:toggle-switch-outline", script: "mdi:play-circle-outline" };
 const ic = (n) => `<ha-icon icon="${esc(n)}"></ha-icon>`;
+let frame = []; // the parts of Home Assistant that are hidden: [element, css]
+const live = new Set(); // Dusk pages on screen
 const boards = {}; // dashboard path -> {views, shared}, one copy for all pages
 
 class DuskDashboardCard extends Base {
@@ -416,6 +424,11 @@ class DuskDashboardCard extends Base {
     this._camT = setInterval(() => this._cams(), 20000);
     this._fit = () => this._size();
     window.addEventListener("resize", this._fit);
+    live.add(this);
+    if (typeof ResizeObserver !== "undefined") {
+      this._wo = new ResizeObserver(() => { if (this.clientWidth !== this._w) this._size(); });
+      this._wo.observe(this);
+    }
     this._load();
     this._chrome(true);
     this._draw();
@@ -426,10 +439,12 @@ class DuskDashboardCard extends Base {
     clearInterval(this._clock);
     clearInterval(this._camT);
     window.removeEventListener("resize", this._fit);
+    this._wo?.disconnect();
+    live.delete(this);
+    setTimeout(() => { if (!live.size) this._chrome(false); }, 50); // not when just changing pages
     this._ro?.disconnect();
     this._unsubFc?.then?.((u) => u()).catch(() => {});
     this._unsubFc = null;
-    this._chrome(false);
   }
 
   /* The dashboard's own views become the rail; the home page's settings are shared. */
@@ -445,25 +460,34 @@ class DuskDashboardCard extends Base {
     } catch (err) { console.warn("dusk-dashboard: could not read the dashboard's views", err); }
   }
 
-  /* Full screen: hides Home Assistant's top bar while a Dusk page is open. "Menu" brings it back. */
-  _root() {
-    let n = this;
+  /* Full screen: hides Home Assistant's top bar and side bar while a Dusk page is open. "Menu" brings them back. */
+  _root() { return this._up(this, "hui-root"); }
+
+  _up(from, name) {
+    let n = from;
     while (n) {
-      if (n.localName === "hui-root") return n;
+      if (n.localName === name) return n;
       n = n.assignedSlot || n.parentNode || n.host;
     }
     return null;
   }
 
   _chrome(on) {
-    if (on) this._hui = this._root();
-    const sr = this._hui?.shadowRoot;
-    if (!sr) return;
-    sr.getElementById("dusk-full")?.remove();
-    if (on && this.c.full_screen !== false && !this._menu && !/[?&]edit=1/.test(location.search)) {
+    if (on) {
+      const hui = this._root(), main = hui && this._up(hui, "home-assistant-main");
+      frame = [[hui, ".header{display:none!important} hui-view-container,#view{padding-top:0!important;margin-top:0!important;min-height:100dvh!important}"],
+        [main, ":host(:not([modal])){--ha-sidebar-width:0px!important}"],
+        [main?.shadowRoot?.querySelector("ha-drawer"), ".sidebar-shell{display:none!important}"]];
+    }
+    const hide = on && this.c.full_screen !== false && !this._menu && !/[?&]edit=1/.test(location.search);
+    for (const [el, css] of frame) {
+      const sr = el?.shadowRoot;
+      if (!sr) continue;
+      sr.getElementById("dusk-full")?.remove();
+      if (!hide) continue;
       const st = document.createElement("style");
       st.id = "dusk-full";
-      st.textContent = ".header{display:none!important} hui-view-container,#view{padding-top:0!important;margin-top:0!important;min-height:100dvh!important}";
+      st.textContent = css;
       sr.appendChild(st);
     }
     if (on) requestAnimationFrame(() => this._size());
@@ -474,10 +498,13 @@ class DuskDashboardCard extends Base {
     const app = this.shadowRoot.querySelector(".app");
     if (!app) return;
     const top = Math.max(0, Math.round(this.getBoundingClientRect().top + (window.scrollY || 0)));
-    const w = this.clientWidth || innerWidth, h = innerHeight - top;
+    this._w = this.clientWidth;
+    const w = this._w || innerWidth, h = innerHeight - top;
     this._phone = w <= 760 || h < 470;
     const z = this._phone ? 1 : Math.max(0.6, Math.min(1, h / 770, w / 1180));
     app.classList.toggle("phone", this._phone);
+    const hc = app.querySelector(".hc"), home = app.querySelector(this._phone ? ".main" : ".top"); // alerts: in the header, on phones above the page
+    if (hc && hc.parentNode !== home) home.insertBefore(hc, this._phone ? home.firstChild : home.querySelector(".wx"));
     app.style.zoom = z;
     app.style.height = this._phone ? `calc(100dvh - ${top}px)` : `${h / z}px`;
     this._fitAll();
@@ -652,7 +679,7 @@ class DuskDashboardCard extends Base {
     const at = location.pathname.split("/")[2], v = boards[this._base]?.views || [];
     const cur = v.some((x) => x.path === at) ? at : v[0]?.path;
     return v.map((x) => `<button class="nv ${x.path === cur ? "on" : ""}" data-a="nav" data-v="${esc(x.path)}" ${x.path === cur ? 'aria-current="page"' : ""}>${ic(x.icon)}<span>${esc(x.title)}</span></button>`).join("")
-      + `<button class="nv menu" data-a="menu" title="Show or hide Home Assistant's top bar (menu, edit)">${ic(this._menu ? "mdi:chevron-up" : "mdi:menu")}<span>Menu</span></button>`;
+      + `<button class="nv menu" data-a="menu" title="Show or hide Home Assistant's own menus">${ic(this._menu ? "mdi:chevron-up" : "mdi:menu")}<span>Menu</span></button>`;
   }
 
   _house(now) {
@@ -771,7 +798,7 @@ class DuskDashboardCard extends Base {
     }
     const a = w?.attributes || {}, days = (this._fc || []).slice(0, 6);
     this._slot("wxl", w ? `<div><div class="huge">${a.temperature == null ? "–" : Math.round(a.temperature)}<sup>°</sup></div><div class="cond">${esc(cap(w.state === "partlycloudy" ? "partly cloudy" : w.state.replace("-", " ")))}${a.wind_speed != null ? ` · wind ${Math.round(a.wind_speed)} ${esc(a.wind_speed_unit || "")}` : ""}</div></div>
-      ${days.length ? `<div class="panel fc">${days.map((d) => `<div><small>${new Date(d.datetime).toLocaleDateString([], { weekday: "short" })}</small>${ic("mdi:" + (WX[d.condition] || "weather-cloudy"))}<br><b>${Math.round(d.temperature)}°</b> <em>${d.templow != null ? Math.round(d.templow) + "°" : ""}</em>${d.precipitation_probability ? `<small>${Math.round(d.precipitation_probability)}% rain</small>` : ""}</div>`).join("")}</div>` : ""}` : `<div class="empty">Set "weather" on the Home page's card to see the forecast.</div>`);
+      ${days.length ? `<div class="panel fc">${days.map((d) => `<div><small>${dayName(d.datetime)}</small>${ic("mdi:" + (WX[d.condition] || "weather-cloudy"))}<br><b>${Math.round(d.temperature)}°</b> <em>${d.templow != null ? Math.round(d.templow) + "°" : ""}</em>${d.precipitation_probability ? `<small>${Math.round(d.precipitation_probability)}% rain</small>` : ""}</div>`).join("")}</div>` : ""}` : `<div class="empty">Set "weather" on the Home page's card to see the forecast.</div>`);
     this._slot("ths", this._climates().map((i) => this._thermo(i)).join(""));
   }
 

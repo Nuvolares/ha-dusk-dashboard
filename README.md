@@ -44,7 +44,7 @@ cards:
     alarm: alarm_control_panel.home
 ```
 
-Home Assistant's top bar is hidden while a page is open. **Menu** in the side bar brings it back, for example to edit.
+Home Assistant's top bar and side bar are hidden while a page is open. **Menu** (bottom left, last button on phones) brings them back, for example to edit.
 
 ## Options
 
@@ -68,7 +68,7 @@ Options on the `home` page apply to all pages. All are optional.
 | `start_room` | Room opened first |
 | `low_battery` | Percent below which a battery is listed (default 25) |
 | `photo` | Your own picture instead of the drawn house |
-| `full_screen: false` | Keeps Home Assistant's top bar |
+| `full_screen: false` | Keeps Home Assistant's top bar and side bar |
 
 A room's picture in Settings → Areas is used on the rooms page.
 
