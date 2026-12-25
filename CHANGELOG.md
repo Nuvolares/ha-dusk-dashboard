@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — 2026-12-25
+
+- **Plugs and switches show up in their room by themselves**, like lights and everything else already did. Settings switches of other devices ("Do not disturb", "Auto drying") are left out. The label `show_in_room` adds one anyway, `hide_from_home` removes one.
+- Humidifiers and toggle helpers with a room show up too.
+- New areas without a floor that sound like outdoors (porch, driveway, patio, yard …) are listed under Outside without `outdoor`.
+
 ## 0.4.0 — 2026-12-25
 
 - New option `picture_pack`: use your own pictures of the house and its rooms, from your Home Assistant's media folder. Every light turns on its own lamp in the picture, as bright as it is dimmed; TVs light up and garage doors open too. `pictures` and `lamps` choose differently.

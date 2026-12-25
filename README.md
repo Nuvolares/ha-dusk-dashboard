@@ -63,7 +63,7 @@ Options on the `home` page apply to all pages. All are optional.
 | `main_cameras` | Cameras on the security overview |
 | `outdoor` | Area ids that are outside |
 | `rooms` | `entity: area_id`, to show something in another room |
-| `extra` | Switches and other entities to show in their room |
+| `extra` | More switches to show in their room. Plugs and wall switches are there by themselves; the label `show_in_room` (or `show_label`) does the same as `extra` |
 | `names` | `entity: name`, to rename something here only |
 | `hide`, `hide_label` | Entities to leave out, and a label that does the same (default `hide_from_home`) |
 | `start_room` | Room opened first |
@@ -100,7 +100,7 @@ picture_pack:
       lamps: { main: "." }
 ```
 
-A room uses the scene with the name of its kind: `living`, `kitchen`, `dining`, `hall`, `bed`, `kid…`, `bath`, `gym`, `office`, `media`, `basement`, `garage`, `patio`, `yard`, `porch`, `drive`. `front` is the home page (`frontp` on phones). Rooms without a scene are drawn.
+A room uses the scene with the name of its kind: `living`, `kitchen`, `dining`, `hall`, `bed`, `kid…`, `bath`, `laundry`, `gym`, `office`, `media`, `basement`, `garage`, `patio`, `yard`, `porch`, `drive`. `front` is the home page (`frontp` on phones). Rooms without a scene are drawn.
 
 `cards` pages take `columns`: a list of `title`, `icon`, `width`, `panel: true` (a panel behind the column; `full` makes it as tall as the page) and `cards` with normal card settings. `fill: true`, for the page or one column, stretches the cards over the full height (`phone_height` for phones: pixels, or `page` for the whole page); a card with its own height option can use `var(--dusk-h)`. Cards that are too tall are made smaller; if that isn't enough, only that column scrolls.
 

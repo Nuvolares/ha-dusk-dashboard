@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.4.0";
+const VERSION = "0.4.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -17,7 +17,8 @@ const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const dom = (id) => id.split(".")[0];
 const GONE = ["unavailable", "unknown", undefined, null];
-const CONTROLS = ["light", "fan", "media_player", "climate", "cover", "lock", "valve", "vacuum", "lawn_mower"];
+const CONTROLS = ["light", "fan", "humidifier", "media_player", "climate", "cover", "lock", "valve", "vacuum", "lawn_mower"];
+const SWITCHES = ["switch", "input_boolean"];
 
 export function greeting(hour) {
   return hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : hour < 22 ? "Good evening" : "Good night";
@@ -53,19 +54,33 @@ export function isHidden(hass, cfg, id) {
   return (cfg.hide || []).includes(id) || !!e?.hidden || !!e?.entity_category || (e?.labels || []).includes(cfg.hide_label || "hide_from_home");
 }
 
+/** Devices that do something else than switching: their switches are settings ("Do not disturb", "Auto drying"). */
+function busyDevices(hass) {
+  const s = new Set();
+  for (const e of Object.values(hass.entities || {})) if (e.device_id && !["switch_as_x", "group"].includes(e.platform) && [...CONTROLS, "camera", "alarm_control_panel", "water_heater"].includes(dom(e.entity_id || ""))) s.add(e.device_id);
+  return s;
+}
+/** Is this switch a plug or a wall switch, and not a setting of some device? */
+export function realSwitch(hass, cfg, id, busy = busyDevices(hass)) {
+  const e = hass.entities?.[id] || {}, st = hass.states[id];
+  if ((e.labels || []).includes(cfg.show_label || "show_in_room") || (cfg.extra || []).includes(id)) return true;
+  if (dom(id) === "input_boolean" || st.attributes.device_class === "outlet") return true;
+  return !busy.has(e.device_id) && !/do not disturb|\blearn\b|\bmute\b|child lock|\bled\b|indicator|firmware|update/i.test(st.attributes.friendly_name || "");
+}
+
 /** Floors with their rooms and what can be controlled in them, straight from Home Assistant's areas. */
 export function houseModel(hass, cfg = {}) {
   const outdoor = cfg.outdoor || [];
-  const rooms = {};
+  const rooms = {}, busy = busyDevices(hass);
   for (const [id, st] of Object.entries(hass.states)) {
     const d = dom(id);
     const motion = d === "binary_sensor" && ["motion", "occupancy"].includes(st.attributes.device_class);
     const opening = d === "binary_sensor" && ["door", "window", "garage_door", "opening"].includes(st.attributes.device_class);
-    if (!CONTROLS.includes(d) && !motion && !opening) continue;
+    if (!CONTROLS.includes(d) && !SWITCHES.includes(d) && !motion && !opening) continue;
     const area = cfg.rooms?.[id] || areaOf(hass, id);
-    if (!area || !hass.areas?.[area] || isHidden(hass, cfg, id)) continue;
+    if (!area || !hass.areas?.[area] || isHidden(hass, cfg, id) || (SWITCHES.includes(d) && !realSwitch(hass, cfg, id, busy))) continue;
     const r = (rooms[area] ||= { id: area, name: hass.areas[area].name, picture: hass.areas[area].picture || null, floor: hass.areas[area].floor_id,
-      outdoor: outdoor.includes(area), items: [], motion: false, open: 0, temp: null, humidity: null });
+      outdoor: outdoor.includes(area) || (!hass.areas[area].floor_id && OUTSIDE.includes(roomKind(hass.areas[area].name))), items: [], motion: false, open: 0, temp: null, humidity: null });
     if (motion) r.motion ||= st.state === "on";
     else if (opening) r.open += st.state === "on" ? 1 : 0;
     else r.items.push(id);
@@ -76,9 +91,9 @@ export function houseModel(hass, cfg = {}) {
   }
   for (const id of cfg.extra || []) {
     const area = cfg.rooms?.[id] || areaOf(hass, id);
-    if (rooms[area] && hass.states[id]) rooms[area].items.push(id);
+    if (rooms[area] && hass.states[id] && !rooms[area].items.includes(id)) rooms[area].items.push(id);
   }
-  const order = Object.fromEntries([...CONTROLS, "switch"].map((d, i) => [d, i]));
+  const order = Object.fromEntries([...CONTROLS, ...SWITCHES].map((d, i) => [d, i]));
   const list = Object.values(rooms).filter((r) => r.items.length);
   for (const r of list) {
     r.items.sort((a, b) => order[dom(a)] - order[dom(b)] || nameOf(hass, cfg, a).localeCompare(nameOf(hass, cfg, b)));
@@ -89,7 +104,7 @@ export function houseModel(hass, cfg = {}) {
   const level = (f) => hass.floors?.[f]?.level ?? { basement: -1, first_floor: 1, second_floor: 2, attic: 3 }[f] ?? 0;
   const floors = [...new Set(list.filter((r) => !r.outdoor).map((r) => r.floor))].sort((a, b) => level(b) - level(a))
     .map((f) => ({ id: f, name: hass.floors?.[f]?.name || "Other", rooms: list.filter((r) => !r.outdoor && r.floor === f).sort((a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name)) }));
-  const out = list.filter((r) => r.outdoor).sort((a, b) => outdoor.indexOf(a.id) - outdoor.indexOf(b.id));
+  const out = list.filter((r) => r.outdoor).sort((a, b) => (outdoor.indexOf(a.id) + 1 || 99) - (outdoor.indexOf(b.id) + 1 || 99));
   if (out.length) floors.push({ id: "_outside", name: "Outside", outdoor: true, rooms: out });
   return floors;
 }
@@ -395,9 +410,10 @@ export function artFiles(name) {
   return [["", own], ...Object.entries(a.more || {})].flatMap(([v, l]) => [...PHASES.map((p) => `${name}${v}-${p}`), ...l.map((k) => `${name}${v}+${k}`)]);
 }
 
-const KINDS = [["bath", /bath|toilet|wc|shower|laundry/], ["kitchen", /kitchen|pantry/], ["dining", /dining|breakfast/], ["gym", /gym|fitness|workout/], ["office", /office|study|desk/],
+const KINDS = [["laundry", /laundry|utility room/], ["bath", /bath|toilet|wc|shower/], ["kitchen", /kitchen|pantry/], ["dining", /dining|breakfast/], ["gym", /gym|fitness|workout/], ["office", /office|study|desk/],
   ["garage", /garage|workshop/], ["media", /media|tv\b/], ["basement", /basement|theat|cinema|game room|rec room/], ["porch", /porch/], ["drive", /drive|front yard|carport/], ["patio", /patio|terrace|deck|balcon|veranda/], ["yard", /yard|garden|pool|outside/],
   ["hall", /entr|hall|foyer|stair|landing|corridor/], ["living", /living|family room|lounge|den\b|great room|sitting/], ["kid", /nursery|kid|child|[’'‘]s room/], ["bed", /bed|guest|suite/]];
+const OUTSIDE = ["porch", "drive", "patio", "yard"];
 /** What kind of picture suits a room, from its name. */
 export function roomKind(name, outdoor = false) {
   const n = String(name || "").toLowerCase(), k = KINDS.find(([, re]) => re.test(n))?.[0];
@@ -580,7 +596,7 @@ export function bestCols(n, w, h) {
 /* The card                                                           */
 /* ================================================================== */
 const WX = { sunny: "weather-sunny", "clear-night": "weather-night", cloudy: "weather-cloudy", partlycloudy: "weather-partly-cloudy", rainy: "weather-rainy", pouring: "weather-pouring", snowy: "weather-snowy", "snowy-rainy": "weather-snowy-rainy", fog: "weather-fog", hail: "weather-hail", lightning: "weather-lightning", "lightning-rainy": "weather-lightning-rainy", windy: "weather-windy", "windy-variant": "weather-windy-variant", exceptional: "alert-circle-outline" };
-const ICON = { light: "mdi:lightbulb-outline", fan: "mdi:fan", media_player: "mdi:speaker", cover: "mdi:garage-variant", lock: "mdi:lock-outline", valve: "mdi:sprinkler-variant", vacuum: "mdi:robot-vacuum", lawn_mower: "mdi:robot-mower-outline", switch: "mdi:toggle-switch-outline", script: "mdi:play-circle-outline" };
+const ICON = { light: "mdi:lightbulb-outline", fan: "mdi:fan", media_player: "mdi:speaker", cover: "mdi:garage-variant", lock: "mdi:lock-outline", valve: "mdi:sprinkler-variant", vacuum: "mdi:robot-vacuum", lawn_mower: "mdi:robot-mower-outline", switch: "mdi:toggle-switch-outline", input_boolean: "mdi:toggle-switch-outline", humidifier: "mdi:air-humidifier", script: "mdi:play-circle-outline" };
 const hourName = (h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
 const ic = (n) => `<ha-icon icon="${esc(n)}"></ha-icon>`;
 let frame = []; // the parts of Home Assistant that are hidden: [element, css]
@@ -978,7 +994,7 @@ class DuskDashboardCard extends Base {
     else if (d === "cover") { on = false; act = "cover"; const cl = s.state === "closed"; cls = cl ? "" : "warn"; icon = cl ? "mdi:garage-variant" : "mdi:garage-open-variant"; text = sure ? `Tap again to ${cl ? "open" : "close"}` : gone ? "Unavailable" : cap(s.state); }
     else if (d === "media_player") { act = "more"; text = gone ? "Unavailable" : s.state === "playing" ? [s.attributes.media_title, s.attributes.media_artist].filter(Boolean).join(" · ") || "Playing" : cap(s.state); if (/tv|canvas/i.test(id + name)) { icon = "mdi:television"; } }
     else if (["vacuum", "lawn_mower", "valve"].includes(d)) { act = "more"; text = gone ? "Unavailable" : cap(s.state); }
-    else if (d === "switch") { act = "switch"; text = sure ? `Tap again to turn ${on ? "off" : "on"}` : text; }
+    else if (d === "switch") { act = "switch"; if (!s.attributes.icon && s.attributes.device_class === "outlet") icon = "mdi:power-socket-us"; text = sure ? `Tap again to turn ${on ? "off" : "on"}` : text; }
     const bright = d === "light" && !gone && (s.attributes.supported_color_modes || []).some((x) => !["onoff", "unknown"].includes(x));
     if (d === "light" && on && s.attributes.brightness) text = `${Math.round(s.attributes.brightness / 2.55)}%`;
     if (d === "light" && !gone && !on) text = "Tap to turn on";
@@ -1061,7 +1077,7 @@ class DuskDashboardCard extends Base {
     rp.style.backgroundImage = sel.picture ? `url("${encodeURI(sel.picture)}")` : "";
     if (sel.picture) { rp.replaceChildren(); rp._key = ""; } else {
       const ph = phaseOf(h.states["sun.sun"]), lit = sel.lights ? sel.lit / sel.lights : 0, k = roomKind(sel.name, sel.outdoor);
-      const draw = () => ["porch", "drive"].includes(k) ? this._house(new Date()) : roomSvg({ kid: "bed", basement: "media", patio: "yard" }[k] || k, ph, lit && 0.45 + 0.55 * lit);
+      const draw = () => ["porch", "drive"].includes(k) ? this._house(new Date()) : roomSvg({ kid: "bed", laundry: "bath", basement: "media", patio: "yard" }[k] || k, ph, lit && 0.45 + 0.55 * lit);
       if (scene) this._art(rp, artOf(h, c, floors, scene, sel, ph, this._doors()), draw);
       else this._drawing(rp, draw());
     }
@@ -1072,7 +1088,7 @@ class DuskDashboardCard extends Base {
       <div class="ri">${chip("mdi:thermometer", sel.temp != null && `${Math.round(sel.temp)}°`)}${chip("mdi:water-percent", sel.humidity != null && `${Math.round(sel.humidity)}%`)}${chip("mdi:lightbulb", sel.lit && `${sel.lit} light${sel.lit > 1 ? "s" : ""} on`)}${chip("mdi:motion-sensor", sel.motion && "Motion")}${chip("mdi:door-open", sel.open && `${sel.open} open`)}${chip("mdi:music", playing && (h.states[playing].attributes.media_title || "Playing"))}</div>
       ${this._pick ? `<div class="pk" role="listbox" aria-label="Rooms">${floors.map((f) => `<div><small>${esc(f.name)}</small>${f.rooms.map(row).join("")}</div>`).join("")}</div>` : ""}`);
     const grp = (t, ds) => { const l = sel.items.filter((i) => ds.includes(dom(i))); return l.length ? `<div class="grp">${t}${t === "Lights" && sel.lit ? `<button class="lk" data-a="roomoff" data-v="${esc(sel.id)}">All off</button>` : ""}</div><div class="col ${ds[0] !== "climate" && l.length > 1 && sel.items.length > 4 ? "duo" : ""}">${l.map((i) => (dom(i) === "climate" ? this._thermo(i) : this._item(i))).join("")}</div>` : ""; };
-    this._slot("det", `${grp("Lights", ["light"])}${grp("Climate", ["climate"])}${grp("Air & fans", ["fan"])}${grp("Doors", ["lock", "cover"])}${grp("Sound & TV", ["media_player"])}${grp("Devices", ["vacuum", "lawn_mower", "valve"])}${grp("Switches", ["switch"])}`);
+    this._slot("det", `${grp("Lights", ["light"])}${grp("Climate", ["climate"])}${grp("Air & fans", ["fan", "humidifier"])}${grp("Doors", ["lock", "cover"])}${grp("Sound & TV", ["media_player"])}${grp("Devices", ["vacuum", "lawn_mower", "valve"])}${grp("Plugs & switches", SWITCHES)}`);
   }
 
   _p_climate(h, c) {

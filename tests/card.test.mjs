@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { artFiles, artOf, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -128,7 +128,7 @@ test("energy: axis", () => {
 
 test("rooms get a fitting picture", () => {
   const k = (n, o) => roomKind(n, o);
-  assert.deepEqual([k("Master Bedroom"), k("Sam’s Room"), k("Bathroom"), k("Basement Bathroom"), k("Media Room"), k("Basement"), k("Dining Room"), k("Entrance"), k("Something")], ["bed", "kid", "bath", "bath", "media", "basement", "dining", "hall", "living"]);
+  assert.deepEqual([k("Master Bedroom"), k("Sam’s Room"), k("Bathroom"), k("Basement Bathroom"), k("Media Room"), k("Basement"), k("Laundry Room"), k("Dining Room"), k("Entrance"), k("Something")], ["bed", "kid", "bath", "bath", "media", "basement", "laundry", "dining", "hall", "living"]);
   assert.deepEqual([k("Patio", true), k("Porch", true), k("Driveway", true), k("Kitchen garden", true), k("Backyard", true)], ["patio", "porch", "drive", "yard", "yard"]);
 });
 
@@ -198,4 +198,24 @@ test("outside, every lamp and door is its own", () => {
 test("children's rooms take turns", () => {
   const a = art({ "Sam’s Room": { "light.a": "on" }, "Kim's Room": { "light.b": "on" } });
   assert.deepEqual(new Set([a.show("Sam’s Room")[0], a.show("Kim's Room")[0]]), new Set(["kid1-night", "kid2-night"]));
+});
+
+test("new devices and rooms show up by themselves", () => {
+  const { h, cfg } = art({ Office: { "light.desk": "off" }, Balcony: { floor: null, "light.string": "off" } });
+  const put = (id, device_id, more = {}, reg = {}) => { h.states[id] = { entity_id: id, state: "off", attributes: { friendly_name: id.split(".")[1].replace(/_/g, " "), ...more } }; h.entities[id] = { entity_id: id, device_id, area_id: "Office", platform: "x", ...reg }; };
+  put("switch.heater_plug", "plug", { device_class: "outlet" });
+  put("switch.wall_switch", "wall");
+  put("vacuum.robot", "robot"); put("switch.robot_auto_drying", "robot");
+  put("light.zone_1", "strip", {}, { platform: "switch_as_x" }); put("switch.zone_2", "strip");
+  put("switch.tablet_do_not_disturb", "tablet");
+  put("switch.plug_child_lock", "plug", {}, { entity_category: "config" });
+  put("switch.old_plug", "old", { device_class: "outlet" }, { labels: ["hide_from_home"] });
+  put("switch.robot_boost", "robot", {}, { labels: ["show_in_room"] });
+  put("humidifier.desk", "hum"); put("input_boolean.focus", null);
+  h.areas.New = { area_id: "New", name: "Hobby room", floor_id: "up" }; put("switch.saw", "saw", {}, { area_id: "New" });
+  const floors = houseModel(h, cfg), room = (n) => floors.flatMap((f) => f.rooms).find((r) => r.id === n);
+  assert.deepEqual(room("Office").items.filter((i) => /^(switch|input|hum)/.test(i)), ["humidifier.desk", "switch.heater_plug", "switch.robot_boost", "switch.wall_switch", "switch.zone_2", "input_boolean.focus"]);
+  assert.deepEqual(room("New").items, ["switch.saw"]);
+  assert.equal(room("Balcony").outdoor, true);
+  assert.equal(realSwitch(h, cfg, "switch.robot_auto_drying"), false);
 });
