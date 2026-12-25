@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.3.1";
+const VERSION = "0.3.2";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -423,7 +423,7 @@ input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; backgroun
 .xl { grid-column: 2; display: flex; } .xl span { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; align-items: flex-end; white-space: nowrap; }
 .tb { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 2px 16px; font-size: 14px; padding: 5px 0; border-bottom: 1px solid var(--line); } .en .fit { gap: 0; } .en .more { min-height: 32px; } .en .row { min-height: 36px; flex: none; font-size: 14px; } .en .row b, .en .row.on b { color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; } .en .row em { font-style: normal; font-size: 12.5px; color: var(--mut); }
 /* embedded cards */
-.cards { height: 100%; display: grid; gap: 14px; grid-template-rows: minmax(0,1fr); } .cw { min-width: 0; min-height: 0; } .cw.fill .cc { height: 100%; } .cw.fill .emb { flex: 1; min-height: 0; } .cw.fill .emb > * { display: block; height: 100%; min-height: 0; } .cc { display: flex; flex-direction: column; gap: 12px; min-width: 0; } .cc h3 { margin: 4px 4px -4px; font-size: 17px; font-weight: 500; display: flex; align-items: center; gap: 9px; } .cc h3 ha-icon { --mdc-icon-size: 21px; color: var(--gold); }
+.cards { height: 100%; display: grid; gap: 14px; grid-template-rows: minmax(0,1fr); } .cw { min-width: 0; min-height: 0; } .cc.panel { background: #36383d; } .cc.panel .emb { --ha-card-border-width: 0px; } .cw.fill .cc { height: 100%; } .cw.fill .emb { flex: 1; min-height: 0; } .cw.fill .emb > * { display: block; height: 100%; min-height: 0; } .cc { display: flex; flex-direction: column; gap: 12px; min-width: 0; } .cc h3 { margin: 4px 4px -4px; font-size: 17px; font-weight: 500; display: flex; align-items: center; gap: 9px; } .cc h3 ha-icon { --mdc-icon-size: 21px; color: var(--gold); }
 .emb { --ha-card-background: rgba(54,56,61,.93); --card-background-color: #303338; --primary-background-color: #1b1f26; --secondary-background-color: #3b3e44; --ha-card-border-color: var(--line); --ha-card-border-radius: 17px; --primary-text-color: #edf1f6; --secondary-text-color: #a9b3bf; --primary-color: #f2ce78; --accent-color: #f2ce78; --divider-color: rgba(255,255,255,.12); --text-primary-color: #2a2112; --state-icon-color: #dfe5ec; --ha-font-family-body: "Dusk Sans", system-ui, sans-serif; --tile-color: #f2ce78; color: var(--ink); color-scheme: dark; min-width: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 `;
@@ -746,6 +746,7 @@ class DuskDashboardCard extends Base {
     const inner = box.firstElementChild;
     if (!inner) return;
     inner.style.zoom = 1;
+    inner.style.minHeight = "";
     box.classList.remove("tight");
     if (this._phone || box.closest(".fill")) return;
     const H = box.clientHeight;
@@ -756,6 +757,7 @@ class DuskDashboardCard extends Base {
       inner.style.zoom = z = lo;
       if (inner.getBoundingClientRect().height > box.getBoundingClientRect().height + 1) box.classList.add("tight"); // never cut anything off
     }
+    if (inner.classList.contains("full")) inner.style.minHeight = `${H / z}px`; // neighbours end on the same line
   }
 
   /* ------------------------------ drawing ------------------------------ */
@@ -819,6 +821,7 @@ class DuskDashboardCard extends Base {
       (c.columns || []).forEach((col, i) => {
         const box = this.shadowRoot.querySelector(`[data-c="${i}"]`);
         box.classList.toggle("panel", !!col.panel);
+        box.classList.toggle("full", col.panel === "full");
         if (col.title) box.insertAdjacentHTML("beforeend", `<h3>${col.icon ? ic(col.icon) : ""}${esc(col.title)}</h3>`);
         for (const k of col.cards || []) {
           if (k.heading) box.insertAdjacentHTML("beforeend", `<h3>${k.icon ? ic(k.icon) : ""}${esc(k.heading)}</h3>`);

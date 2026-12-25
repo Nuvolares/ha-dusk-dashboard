@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 — 2026-12-25
+
+- `panel: full` makes a column's panel as tall as the page, so neighbours have the same height.
+
 ## 0.3.1 — 2026-12-25
 
 - `fill` also works for one column: its cards use the whole height. `phone_height` sets their height on phones.
