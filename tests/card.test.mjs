@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, shortName, silent } from "../dusk-dashboard-card.js";
+import { areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, roomSvg, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -124,4 +124,15 @@ test("energy: axis", () => {
   assert.deepEqual(axis(42), { top: 60, ticks: [0, 20, 40, 60] });
   assert.equal(axis(1953).top, 2000);
   assert.ok(axis(0).top > 0);
+});
+
+test("rooms get a fitting picture", () => {
+  const k = (n, o) => roomKind(n, o);
+  assert.deepEqual([k("Master Bedroom"), k("Sam’s Room"), k("Bathroom"), k("Media Room"), k("Dining Room"), k("Entrance"), k("Something")], ["bed", "bed", "bath", "media", "dining", "hall", "living"]);
+  assert.deepEqual([k("Patio", true), k("Porch", true), k("Driveway", true), k("Kitchen garden", true)], ["yard", "porch", "drive", "yard"]);
+  for (const kind of ["bed", "bath", "kitchen", "dining", "gym", "office", "garage", "media", "hall", "living", "yard"]) for (const p of ["night", "day"]) for (const lit of [0, 1]) {
+    const svg = roomSvg(kind, p, lit);
+    assert.match(svg, /^<svg[\s\S]*<\/svg>$/);
+    assert.doesNotMatch(svg, /NaN|undefined|@/);
+  }
 });

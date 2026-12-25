@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-12-25
+
+- New rooms page: one big picture with a room menu, instead of tiles. Rooms are drawn to fit their name, or use the area's own picture.
+- One button turns a room's lights on or off.
+- Bigger page bar on phones; it scrolls to the current page.
+- Long device lists of a room always fit.
+
 ## 0.2.1 — 2026-12-25
 
 - In the phone app, the header stays clear of the status bar and the camera.

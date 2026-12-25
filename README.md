@@ -13,7 +13,7 @@ One card fills one view. All views of the dashboard appear in the bar on the lef
 | `page` | Shows |
 |---|---|
 | `home` | House, people, alarm, locks, scenes, lights, thermostats and what is going on right now |
-| `rooms` | Every room by floor, with its lights and devices |
+| `rooms` | One room at a time: a picture, a menu with all rooms by floor, and its lights and devices |
 | `climate` | Weather, forecast and thermostats |
 | `security` | Alarm, locks, garage doors, doors and windows, cameras |
 | `energy` | Electricity: this month with a forecast, days and months, a usual day, smart plugs |
@@ -74,7 +74,7 @@ Options on the `home` page apply to all pages. All are optional.
 | `photo` | Your own picture instead of the drawn house |
 | `full_screen: false` | Keeps Home Assistant's top bar and side bar |
 
-A room's picture in Settings → Areas is used on the rooms page.
+Rooms are drawn to fit their name (bedroom, kitchen, office …). A picture set in Settings → Areas is used instead.
 
 `cards` pages take `columns`: a list of `title`, `icon`, `width`, `panel: true` (a panel behind the column) and `cards` with normal card settings. `fill: true` stretches one card over the page; a card with its own height option can use `var(--dusk-h)`. Cards that are too tall are made smaller; if that isn't enough, only that column scrolls.
 

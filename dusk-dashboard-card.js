@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.2.1";
+const VERSION = "0.3.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -389,14 +389,15 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .md { display: flex; gap: 6px; margin-top: 12px; } .md button { flex: 1; min-height: 40px; border-radius: 10px; text-align: center; font-size: 13px; font-weight: 600; background: rgba(20,24,30,.34); } .md .on { background: linear-gradient(105deg, #ffe7a3, var(--gold2)); color: #2a2112; }
 .mini { padding: 0 12px; min-height: 52px; background: var(--btn); display: flex; align-items: center; gap: 8px; border-radius: 11px; flex: none; } .mini .nm { flex: 1; min-width: 0; } .mini .nm b { display: block; font-size: 14px; font-weight: 600; } .mini .nm span { font-size: 12px; color: rgba(255,255,255,.75); } .mini .cur { font-size: 21px; font-weight: 500; font-variant-numeric: tabular-nums; } .mini .rb { width: 40px; height: 40px; border-radius: 10px; } .mini .stp { gap: 6px; } .mini .stp .v { min-width: 38px; font-size: 16px; }
 /* rooms */
-.rooms { height: 100%; display: grid; grid-template-columns: minmax(0,1.45fr) minmax(320px,1fr); gap: 16px; } .doll { display: flex; flex-direction: column; gap: 9px; min-height: 0; }
-.fl { flex: 1 1 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; } .fl > span { font-size: 12px; font-weight: 600; color: var(--mut); padding-left: 4px; } .fr { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 7px; }
-.rm { position: relative; min-width: 0; min-height: 0; padding: 12px 13px; border-radius: 13px; border: 1px solid var(--line); background: linear-gradient(160deg, #2c3442, #191f2b); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; background-size: cover; background-position: center; transition: border-color .2s; }
-.rm::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 85% 95% at 50% 0, rgba(255,205,115,.95), rgba(222,145,55,.55) 48%, rgba(120,70,30,.12) 100%); opacity: var(--lit, 0); transition: opacity .5s; } .rm.pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, rgba(8,11,18,.85)); }
-.rm > * { position: relative; z-index: 1; } .rm b { font-size: 14.5px; font-weight: 600; line-height: 1.2; } .rm small { font-size: 12px; color: #c4ccd6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; } .rm.lit { color: #fff; text-shadow: 0 1px 5px rgba(60,30,0,.8); } .rm.lit small { color: #fff3da; } .rm.sel { border: 2px solid var(--gold); padding: 11px 13px; }
-.rm .dots { position: absolute; top: 10px; right: 11px; display: flex; gap: 5px; } .rm .dots ha-icon { --mdc-icon-size: 17px; }
-.out .rm { background: linear-gradient(170deg, #26413c, #15231f); }
-.det { min-height: 0; overflow: hidden; } .zm { height: 100%; overflow: hidden; } .zm.tight { overflow: auto; scrollbar-width: none; } .det .col.duo { display: grid; grid-template-columns: 1fr 1fr; } .det h2 { margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -.6px; } .det .sub { color: var(--mut); font-size: 13px; margin: 3px 0 14px; } .det .grp { font-size: 14px; font-weight: 600; margin: 16px 0 8px; display: flex; align-items: center; min-height: 32px; } .det .grp .lk { margin-left: auto; color: var(--gold); font-size: 13px; padding: 8px 4px; }
+.rooms { height: 100%; display: grid; grid-template-columns: minmax(0,1.75fr) minmax(330px,1fr); gap: 14px; } .doll { position: relative; min-height: 0; }
+.rp { position: absolute; inset: 0; border-radius: 17px; overflow: hidden; border: 1px solid var(--line); background: #131924 center/cover; } .rp svg { width: 100%; height: 100%; display: block; } .rp.ph0::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45), transparent 28%, transparent 74%, rgba(0,0,0,.5)); }
+.det .th:not(.mini) .rw { flex-wrap: wrap; row-gap: 8px; } .det .th:not(.mini) .rd { flex: 1 0 110px; } .det .th:not(.mini) .rd:has(~ .stp ~ .stp) { flex-basis: 100%; }
+.rs { position: absolute; left: 20px; top: 20px; max-width: calc(100% - 110px); display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 4px 14px 4px 18px; border-radius: 17px; border: 1px solid rgba(255,255,255,.2); background: rgba(14,18,27,.42); font-size: 32px; font-weight: 500; letter-spacing: -1px; text-shadow: 0 1px 8px rgba(0,0,0,.5); } .rs span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rs ha-icon { --mdc-icon-size: 26px; transition: transform .2s; flex: none; } .rs[aria-expanded=true] ha-icon { transform: rotate(180deg); }
+.ra { position: absolute; right: 20px; top: 20px; width: 58px; height: 58px; border-radius: 17px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.2); background: rgba(24,28,37,.72); } .ra ha-icon { --mdc-icon-size: 27px; } .ra.on { background: linear-gradient(135deg, #ffe7a3, var(--gold2)); color: #2a2112; }
+.ri { position: absolute; left: 20px; right: 20px; bottom: 18px; display: flex; flex-wrap: wrap; gap: 8px; } .ri span { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 13px; border-radius: 12px; background: rgba(14,18,27,.62); border: 1px solid var(--line); font-size: 14px; font-weight: 500; } .ri ha-icon { --mdc-icon-size: 18px; color: var(--gold); }
+.pk { position: absolute; left: 20px; right: 20px; top: 88px; z-index: 5; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; padding: 14px; border-radius: 17px; border: 1px solid rgba(255,255,255,.2); background: rgba(33,36,42,.97); box-shadow: 0 18px 50px rgba(0,0,0,.55); } .pk small { display: block; padding: 0 10px 6px; font-size: 12.5px; font-weight: 600; color: var(--mut); }
+.pk button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px; padding: 4px 10px; border-radius: 11px; text-align: left; font-size: 15px; font-weight: 500; } .pk button span { flex: 1; min-width: 0; line-height: 1.15; } .pk button em { font-style: normal; font-size: 12.5px; color: var(--mut); white-space: nowrap; } .pk button ha-icon { --mdc-icon-size: 17px; color: var(--gold); flex: none; } .pk button.sel { background: rgba(242,206,120,.2); color: #ffe69a; }
+.det { min-height: 0; overflow: hidden; } .zm { height: 100%; overflow: hidden; } .zm.tight { overflow: auto; scrollbar-width: none; } .det .col.duo { display: grid; grid-template-columns: 1fr 1fr; } .det h2 { margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -.6px; } .det .sub { color: var(--mut); font-size: 13px; margin: 3px 0 14px; } .det .grp:first-child { margin-top: 0; } .det .grp { font-size: 14px; font-weight: 600; margin: 16px 0 8px; display: flex; align-items: center; min-height: 32px; } .det .grp .lk { margin-left: auto; color: var(--gold); font-size: 13px; padding: 8px 4px; }
 .sl { border-radius: 11px; background: var(--btn); box-shadow: var(--lift); padding-bottom: 12px; } .sl .b { background: none; box-shadow: none; } .sl.on { background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); } .sl.on .b { color: #2a2112; } .sl.on ha-icon { color: #3a2d14; } .sl.on .t span { color: #5b4a24; } .sl .rg { padding: 0 16px; }
 input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; background: none; margin: 0; cursor: pointer; touch-action: pan-y; }
 input[type=range]::-webkit-slider-runnable-track { height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--fc, var(--gold)) var(--p, 0%), rgba(10,14,22,.5) var(--p, 0%)); } input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6da, #e4c068 70%); box-shadow: 0 2px 6px rgba(0,0,0,.45); }
@@ -431,13 +432,89 @@ input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; backgroun
 const PHONE = `
 .app.phone { grid-template: minmax(64px,auto) minmax(0,1fr) auto / minmax(0,1fr); }
 .top { padding: 6px 16px; gap: 12px; } .top h1 { font-size: 22px; } .top .tt p { font-size: 12.5px; white-space: normal; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .main > .hc { display: block; max-width: none; } .main > .hc .emb { margin-bottom: 10px; width: auto; max-height: none; }
-.rail { order: 3; flex-direction: row; margin: 0 8px 8px; padding: 5px; border-radius: 20px; } .nv { flex: 1 0 64px; min-height: 52px; font-size: 10.5px; } .nv.menu { margin: 0; flex: 0 0 56px; border: 0; }
+.rail { order: 3; flex-direction: row; margin: 0 8px 8px; padding: 5px; border-radius: 20px; } .nv { flex: 1 0 78px; min-height: 66px; max-height: none; font-size: 12.5px; gap: 6px; } .nv ha-icon { --mdc-icon-size: 29px; } .nv.menu { margin: 0; flex: 0 0 70px; border: 0; }
 .main { padding: 0 12px 12px; overflow: auto; } .home, .rooms, .clim, .secu { display: flex; flex-direction: column; height: auto; gap: 12px; } .home > *, .rooms > *, .clim > *, .secu > * { flex: none; min-width: 0; align-self: stretch; }
 .hero { min-height: 292px; } .fc { grid-template-columns: repeat(6, minmax(0,1fr)); padding: 12px 6px; } .fc div { font-size: 12.5px; } .th:not(.mini) .rw { flex-wrap: wrap; row-gap: 10px; } .th:not(.mini) .rd { flex: 1 0 100%; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cards.fill .cc, .cards.fill .cc > *, .cards.fill .emb > * { height: auto; } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
-.doll { gap: 14px; } .fl { flex: none; } .fr { display: grid; grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .rm { min-height: 86px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
+.doll { height: 300px; } .rs { left: 12px; top: 12px; font-size: 24px; min-height: 50px; max-width: calc(100% - 86px); } .ra { right: 12px; top: 12px; width: 50px; height: 50px; } .ri { left: 12px; bottom: 12px; } .pk { left: 0; right: 0; top: 70px; grid-template-columns: 1fr 1fr; padding: 10px; gap: 10px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
 .cams { height: auto; grid-template-columns: 1fr; } .cam { aspect-ratio: 16/9; height: auto; } .drs { grid-template-columns: 1fr; } .row { min-height: 44px; font-size: 14px; } .grow { flex: none; } .mtabs { display: block !important; margin-bottom: 12px; } .mtabs .tabs { display: flex; } .mtabs button { flex: 1; justify-content: center; padding: 0 6px; }
 .en { height: auto; grid-template: none; grid-template-columns: 1fr 1fr; } .kp { grid-column: span 1; padding: 12px 14px; } .kp b { font-size: 27px; } .en .big, .en .us, .en .pl { grid-column: 1 / -1; } .en .ct { height: 210px; flex: none; } .en .ph { flex-wrap: wrap; } .ov { padding: 12px; } .rb, .mini .rb { width: 44px; height: 44px; }
 `.replace(/([^{}]+)\{/g, (_, s) => s.split(",").map((x) => (x.includes(".app.phone") ? x : ` .phone ${x.trim()}`)).join(",") + " {");
+
+/* ---- rooms ---- */
+const KINDS = [["bath", /bath|toilet|wc|shower|laundry/], ["kitchen", /kitchen|pantry/], ["dining", /dining|breakfast/], ["gym", /gym|fitness|workout/], ["office", /office|study|desk/],
+  ["garage", /garage|workshop/], ["media", /media|theat|cinema|tv/], ["porch", /porch/], ["drive", /drive|front yard|carport/], ["yard", /yard|garden|patio|terrace|deck|pool|balcon|outside/],
+  ["hall", /entr|hall|foyer|stair|landing|corridor/], ["living", /living|family room|lounge|basement|den\b|great room|sitting/], ["bed", /bed|nursery|kid|guest|[’']s room|suite/]];
+/** What kind of picture suits a room, from its name. */
+export function roomKind(name, outdoor = false) {
+  const n = String(name || "").toLowerCase(), k = KINDS.find(([, re]) => re.test(n))?.[0];
+  return outdoor ? (["porch", "drive"].includes(k) ? k : "yard") : k || "living";
+}
+
+/** A drawn room. lit: 0 (dark) to 1 (all lights on). Windows show the real time of day. */
+export function roomSvg(kind, phase, lit = 0) {
+  const c = SKY[phase] || SKY.dusk, r = rng(7), out = kind === "yard";
+  const dark = { day: 0.16, dawn: 0.42, dusk: 0.56, night: 0.72 }[phase] * (1 - 0.72 * lit);
+  const R = (x, y, w, h, fill, rx = 0, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${more}/>`;
+  const P = (d, fill, more = "") => `<path d="${d}" fill="${fill}" ${more}/>`, E = (x, y, a, b, fill, o = 1) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${fill}" opacity="${o}"/>`;
+  const shade = (x, y, w) => E(x + w / 2, y, w * 0.54, 13, "#000", 0.22);
+  const plant = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${[-52, -34, -16, 0, 16, 34, 52].map((a) => `<ellipse cx="0" cy="-92" rx="11" ry="58" fill="${a % 4 ? "#5c7350" : "#4b6244"}" transform="rotate(${a} 0 -34)"/>`).join("")}${P("M-27 -42H27L20 6H-20Z", "#c9b79c")}</g>`;
+  const frame = (x, y, w, h, a = "#8a7259") => R(x, y, w, h, "#3b3530", 2) + R(x + 6, y + 6, w - 12, h - 12, "#e9e2d6") + P(`M${x + 6} ${y + h - 6}L${x + w * 0.4} ${y + h * 0.45}L${x + w * 0.62} ${y + h * 0.7}L${x + w * 0.8} ${y + h * 0.5}L${x + w - 6} ${y + h * 0.72}V${y + h - 6}Z`, a);
+  const lights = []; // [x, y, reach], drawn last so they glow over the dark
+  const pendant = (x, y, w = 34) => { lights.push([x, y + 26, 190]); return R(x - 1.5, 0, 3, y, "#2c2723") + P(`M${x - w} ${y + 28}Q${x - w} ${y} ${x} ${y}T${x + w} ${y + 28}Z`, "#3a332d"); };
+  const lamp = (x, y, h) => { lights.push([x, y - h, 170]); return R(x - 2.5, y - h, 5, h, "#3a332d") + E(x, y, 24, 6, "#3a332d") + P(`M${x - 19} ${y - h - 36}H${x + 19}L${x + 31} ${y - h + 8}H${x - 31}Z`, "#efe3cb"); };
+  const table = (x, y, w, h, top = "#7d5a3f") => R(x, y, w, 13, top, 3) + R(x + 12, y + 13, 11, h, "#5f4430") + R(x + w - 23, y + 13, 11, h, "#5f4430");
+  const sofa = (x, y, w, a = "#d8cfc0", b = "#c7bdab") => shade(x, y + 128, w) + R(x + 16, y, w - 32, 90, a, 20) + R(x, y + 34, 50, 90, b, 18) + R(x + w - 50, y + 34, 50, 90, b, 18) + R(x + 42, y + 62, (w - 90) / 2, 46, "#e6dece", 10) + R(x + 48 + (w - 90) / 2, y + 62, (w - 90) / 2, 46, "#e6dece", 10) + R(x + 34, y + 104, w - 68, 20, b, 5) + `<g transform="rotate(-9 ${x + 86} ${y + 48})">${R(x + 62, y + 24, 50, 46, "#a4623f", 9)}</g><g transform="rotate(8 ${x + w - 90} ${y + 48})">${R(x + w - 114, y + 25, 50, 46, "#7d8b76", 9)}</g>`;
+  const win = (x, y, w, h, n = 2) => [`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${R(0, 0, w, h, "url(#rSky)")}${P(`M0 ${h * 0.66}Q${w * 0.3} ${h * 0.5} ${w * 0.55} ${h * 0.62}T${w} ${h * 0.56}V${h}H0Z`, c.far)}${Array.from({ length: Math.round(w / 34) }, (_, i) => pine(Math.round(i * 36 + r() * 16), h + 6, h * (0.34 + r() * 0.3), c.near, r)).join("")}${phase === "night" ? Array.from({ length: 14 }, () => `<circle cx="${(r() * w).toFixed(0)}" cy="${(r() * h * 0.45).toFixed(0)}" r="1.1" fill="#fff" opacity=".7"/>`).join("") : ""}</svg>`
+    + Array.from({ length: n - 1 }, (_, i) => R(x + (w * (i + 1)) / n - 3, y, 6, h, "#ece6da")).join("") + R(x, y + h * 0.3, w, 4, "#ece6da"), `<rect x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 14}" fill="none" stroke="#ece6da" stroke-width="13"/>` + R(x - 20, y + h + 10, w + 40, 12, "#ddd5c7", 2)];
+  let wins = [], wall = "#cfc6b8", floor = "#a98865", body = "";
+  const rug = (y = 640, w = 285) => E(400, y, w, 56, "#d9cdb9") + E(400, y, w - 22, 45, "#c9bba3");
+  if (kind === "bed") {
+    wins = [win(80, 170, 150, 210)]; wall = "#c3c5c6";
+    body = rug(660) + frame(385, 150, 92, 116) + frame(497, 150, 92, 116, "#6f8291") + R(290, 330, 380, 190, "#8d7058", 16) + shade(282, 668, 396) + R(284, 470, 392, 190, "#efe9df", 16) + R(318, 432, 142, 66, "#fbf8f2", 17) + R(498, 432, 142, 66, "#fbf8f2", 17) + P("M284 540Q480 512 676 540V648Q676 664 660 664H300Q284 664 284 648Z", "#8b9aa5") + R(284, 532, 392, 24, "#dfe3e5", 6) + table(688, 540, 92, 86) + table(178, 540, 92, 86) + lamp(224, 540, 46) + lamp(734, 540, 46);
+  } else if (kind === "kitchen") {
+    wins = [win(300, 180, 210, 150)]; wall = "#d9d3c8"; floor = "#b59570";
+    body = R(40, 130, 220, 160, "#8d9b8f", 4) + R(550, 130, 210, 160, "#8d9b8f", 4) + [113, 186, 620, 690].map((x) => R(x, 130, 2, 160, "#000", 0, 'opacity=".25"')).join("") + R(0, 430, 800, 150, "#8d9b8f") + R(0, 416, 800, 17, "#f1ede5") + R(590, 434, 130, 128, "#3d4145", 4) + R(604, 474, 102, 62, "#1c1f22", 4) + [0, 1, 2, 3].map((i) => E(616 + i * 26, 451, 6, 6, "#c9c9c9")).join("") + P("M395 416V372Q395 352 415 352T435 372", "none", 'stroke="#9a9a96" stroke-width="7"') + shade(140, 706, 520) + R(150, 548, 500, 158, "#efeae1", 4) + R(126, 532, 548, 20, "#5f4430", 4) + E(330, 520, 52, 16, "#a4623f") + [305, 330, 352].map((x, i) => E(x, 508 - (i % 2) * 5, 15, 14, ["#c8553d", "#d9a441", "#8aa05a"][i])).join("") + plant(560, 532, 0.6) + pendant(260, 190) + pendant(400, 190) + pendant(540, 190);
+  } else if (kind === "dining") {
+    wins = [win(110, 160, 250, 230, 3)];
+    const chair = (x) => R(x, 446, 70, 112, "#6d5a49", 12) + R(x + 4, 548, 62, 18, "#cabda8", 5) + R(x + 6, 566, 8, 78, "#4d3b2d") + R(x + 56, 566, 8, 78, "#4d3b2d");
+    body = rug(662, 330) + frame(500, 170, 180, 130) + [150, 270, 460, 580].map(chair).join("") + shade(110, 690, 580) + R(110, 520, 580, 20, "#7d5a3f", 5) + R(170, 540, 22, 146, "#5f4430") + R(608, 540, 22, 146, "#5f4430") + plant(400, 518, 0.7) + [220, 530].map((x) => E(x, 517, 40, 7, "#f4f0e8")).join("") + pendant(330, 200, 48) + pendant(470, 200, 48);
+  } else if (kind === "gym") {
+    wins = [win(90, 160, 260, 210, 3)]; wall = "#b9bcc0"; floor = "#5a5d62";
+    body = R(430, 130, 300, 300, "#d7dfe4", 4) + P("M450 430L620 130H680L510 430Z", "#fff", 'opacity=".35"') + shade(80, 668, 300) + P("M90 648L330 612L372 628L372 650L110 668Z", "#2b2e33") + R(330, 420, 13, 210, "#3b3f45", 4, 'transform="rotate(9 336 520)"') + R(292, 408, 86, 46, "#1f2226", 7) + R(301, 415, 68, 30, "#6fa7bd", 3) + shade(440, 640, 270) + [0, 1].map((k) => R(440, 500 + k * 74, 270, 10, "#3b3f45", 3) + [0, 1, 2].map((i) => { const x = 456 + i * 86, y = 480 + k * 74; return R(x, y, 18, 22, "#24272b", 4) + R(x + 44, y, 18, 22, "#24272b", 4) + R(x + 18, y + 8, 26, 6, "#9a9da2"); }).join("")).join("") + R(452, 500, 9, 140, "#3b3f45") + R(690, 500, 9, 140, "#3b3f45") + pendant(400, 90, 60);
+  } else if (kind === "office") {
+    wins = [win(110, 160, 230, 210)];
+    body = rug(666) + [0, 1, 2].map((k) => R(560, 170 + k * 74, 190, 9, "#6d4f38") + Array.from({ length: 9 }, (_, i) => R(568 + i * 17, 170 + k * 74 - 34 - (i * 7 + k * 5) % 16, 13, 34 + (i * 7 + k * 5) % 16, ["#8a5a44", "#5f7480", "#c9b27c", "#6e7f62", "#a9a295"][(i + k) % 5])).join("")).join("") + shade(180, 664, 470) + R(180, 500, 470, 18, "#7d5a3f", 4) + R(200, 518, 14, 142, "#4a4038") + R(616, 518, 14, 142, "#4a4038") + R(300, 364, 200, 118, "#23272d", 8) + R(309, 373, 182, 98, "#5d7f95", 3) + R(392, 480, 16, 16, "#23272d") + R(360, 494, 80, 7, "#23272d", 3) + R(350, 560, 108, 92, "#3c4148", 24) + R(396, 648, 14, 36, "#2a2d31") + E(403, 690, 52, 9, "#2a2d31") + lamp(585, 500, 78) + plant(92, 640, 1.1);
+  } else if (kind === "bath") {
+    wins = [win(90, 160, 150, 170)]; wall = "#cfd6d6"; floor = "#a7adad";
+    body = Array.from({ length: 7 }, (_, i) => R(0, 330 + i * 34, 800, 1.5, "#fff", 0, 'opacity=".4"')).join("") + R(480, 170, 220, 210, "#dfe9ec", 110) + R(440, 470, 300, 150, "#7d6350", 5) + R(430, 454, 320, 20, "#f3f1ec", 4) + E(590, 452, 66, 14, "#fff") + R(586, 414, 9, 34, "#b9b4a6", 4) + R(589, 540, 3, 60, "#4d3b2d") + shade(60, 676, 330) + P("M60 520H390L372 652Q368 670 350 670H100Q82 670 78 652Z", "#fbfaf7") + R(48, 508, 354, 18, "#fff", 9) + P("M112 508V466Q112 448 130 448H146", "none", 'stroke="#b9b4a6" stroke-width="8"') + pendant(590, 100, 30) + plant(415, 454, 0.4);
+  } else if (kind === "garage") {
+    wall = "#bdbcb8"; floor = "#8b8d8e";
+    body = R(70, 180, 470, 340, "#d9d6cf", 3) + [0, 1, 2, 3].map((i) => R(70, 262 + i * 84, 470, 3, "#000", 0, 'opacity=".2"') + [0, 1, 2, 3].map((k) => R(84 + k * 114, 194 + i * 84, 100, 56, "#000", 3, 'opacity=".05"')).join("")).join("") + [0, 1, 2].map((k) => R(590, 230 + k * 100, 180, 9, "#6d4f38") + R(604, 186 + k * 100, 60, 44, ["#a4623f", "#5f7480", "#8a7a5c"][k], 4) + R(680, 196 + k * 100, 70, 34, ["#c9b27c", "#6e7f62", "#5d6067"][k], 4)).join("") + shade(110, 676, 420) + P("M112 640Q104 560 150 552L196 470Q206 452 232 452H408Q434 452 444 470L490 552Q536 560 528 640Z", "#3f5668") + P("M212 540L240 482Q244 474 254 474H386Q396 474 400 482L428 540Z", "#a9c0cc") + R(124, 582, 68, 26, "#e9e4d6", 12) + R(448, 582, 68, 26, "#e9e4d6", 12) + R(228, 588, 184, 34, "#27343f", 8) + R(132, 636, 68, 44, "#202327", 10) + R(440, 636, 68, 44, "#202327", 10) + pendant(320, 80, 90);
+  } else if (kind === "media") {
+    wall = "#7a746f"; floor = "#6b5444";
+    body = R(190, 170, 420, 236, "#15181c", 6) + R(200, 180, 400, 216, "url(#rSky)", 2) + P("M200 330Q320 270 420 320T600 296V396H200Z", c.far) + [[80, "#3a3633"], [660, "#3a3633"]].map(([x, f]) => R(x, 250, 58, 190, f, 5) + E(x + 29, 296, 19, 19, "#17191c") + E(x + 29, 370, 24, 24, "#17191c")).join("") + R(150, 440, 500, 50, "#4d3b2d", 5) + rug(610, 330) + sofa(110, 556, 580, "#5f656d", "#535962") + lamp(738, 640, 170) + (lights.push([400, 160, 260]), "");
+  } else if (kind === "hall") {
+    wins = [win(500, 170, 130, 300)]; floor = "#b08d68";
+    body = R(200, 170, 180, 410, "#ece6da") + R(214, 184, 152, 396, "#8a5a3c", 3) + R(238, 212, 104, 130, "url(#rSky)", 3) + R(238, 372, 104, 170, "#000", 3, 'opacity=".14"') + E(350, 400, 8, 8, "#d9c48c") + E(290, 640, 190, 30, "#a4623f") + E(290, 640, 168, 22, "#b9775a") + R(60, 380, 90, 10, "#6d4f38") + [74, 104, 134].map((x, i) => R(x, 390, 5, 16, "#3a332d") + P(`M${x - 14} 406H${x + 18}L${x + 22} ${510 + i * 8}H${x - 18}Z`, ["#5f7480", "#a4623f", "#6e7f62"][i])).join("") + shade(470, 660, 220) + table(470, 540, 220, 110) + lamp(648, 540, 60) + plant(520, 540, 0.65) + pendant(290, 90, 42);
+  } else if (out) {
+    lights.push([240, 250, 200], [560, 250, 200]);
+    body = "";
+  } else {
+    wins = [win(110, 160, 150, 220), win(290, 160, 220, 220, 3), win(540, 160, 150, 220)];
+    body = rug() + sofa(150, 420, 480) + lamp(92, 600, 230) + plant(716, 610, 1.35) + shade(270, 690, 260) + R(260, 600, 280, 20, "#7d5a3f", 6) + R(282, 620, 14, 66, "#5f4430") + R(504, 620, 14, 66, "#5f4430") + E(390, 596, 42, 11, "#5f4430") + R(450, 588, 62, 7, "#e9e2d6", 2) + R(454, 581, 54, 7, "#5f7480", 2);
+  }
+  const defs = `<defs><linearGradient id="rSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.sky[0]}"/><stop offset=".45" stop-color="${c.sky[1]}"/><stop offset=".85" stop-color="${c.sky[2]}"/></linearGradient><radialGradient id="rGl"><stop offset="0" stop-color="#ffdf9e" stop-opacity=".85"/><stop offset=".25" stop-color="#ffc56b" stop-opacity=".4"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient><linearGradient id="rEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".26" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient></defs>`;
+  const glow = lit ? lights.map(([x, y, s]) => `<circle cx="${x}" cy="${y}" r="${s}" fill="url(#rGl)" opacity="${(0.45 + 0.55 * lit).toFixed(2)}"/>${E(x, y, out ? 5 : 13, out ? 6 : 8, "#fff3d2")}`).join("") : "";
+  const head = `<svg viewBox="0 0 800 740" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${defs}`;
+  if (out) { // terrace with a table, garden and a string of lights
+    const bulbs = Array.from({ length: 15 }, (_, i) => { const x = 20 + i * 54, y = 236 + 34 * Math.sin((i / 14) * Math.PI * 2 - Math.PI / 2) ** 2; return `<circle cx="${x}" cy="${y.toFixed(0)}" r="5.5" fill="${lit ? "#ffe9b8" : "#8d8a80"}"/>`; }).join("");
+    return `${head}${R(0, 0, 800, 740, "url(#rSky)")}${phase === "night" || phase === "dusk" ? Array.from({ length: 50 }, () => `<circle cx="${(r() * 800).toFixed(0)}" cy="${(r() * 230).toFixed(0)}" r="1.1" fill="#fff" opacity="${(r() * 0.8).toFixed(2)}"/>`).join("") : ""}${P("M0 380Q200 320 420 366T800 340V740H0Z", c.far)}${Array.from({ length: 13 }, (_, i) => pine(Math.round(i * 66 + r() * 26), 486, 150 + r() * 130, c.near, r)).join("")}${R(0, 470, 800, 270, c.grass)}
+      ${P("M0 590H800V740H0Z", "#9a7a5c")}${Array.from({ length: 6 }, (_, i) => R(0, 590 + i * 26, 800, 2, "#000", 0, 'opacity=".22"')).join("")}${R(396, 330, 8, 270, "#5f4430")}${P("M220 372Q400 250 580 372Z", "#c9b79c")}${P("M220 372Q400 340 580 372L560 384Q400 354 240 384Z", "#a8957a")}${shade(250, 684, 300)}${table(250, 560, 300, 112, "#8a6a4c")}${[150, 580].map((x) => R(x, 500, 72, 100, "#6d5a49", 10) + R(x, 594, 72, 16, "#cabda8", 4) + R(x + 6, 610, 8, 66, "#4d3b2d") + R(x + 58, 610, 8, 66, "#4d3b2d")).join("")}${plant(700, 700, 1.2)}${plant(80, 700, 1.1)}
+      ${R(0, 0, 800, 740, "#060a14", 0, `opacity="${(dark * 0.55).toFixed(2)}"`)}<path d="M0 236Q200 310 400 236T800 236" stroke="#2c2723" stroke-width="2" fill="none" opacity=".7"/>${bulbs}${glow}${R(0, 0, 800, 740, "url(#rEdge)")}</svg>`;
+  }
+  return `${head}${R(0, 0, 800, 560, wall)}${R(0, 0, 800, 62, "#e6dfd3")}${R(0, 58, 800, 8, "#000", 0, 'opacity=".12"')}${R(0, 536, 800, 26, "#e6dfd3")}${R(0, 560, 800, 180, floor)}${Array.from({ length: 6 }, (_, i) => R(0, 562 + i * i * 6, 800, 1.6, "#000", 0, 'opacity=".16"')).join("")}
+    ${wins.map((w) => w[0] + w[1]).join("")}<g>${body}</g>${R(0, 0, 800, 740, "#070b16", 0, `opacity="${dark.toFixed(2)}"`)}${lit ? R(0, 0, 800, 740, "#ffb35a", 0, `opacity="${(0.13 * lit).toFixed(2)}"`) : ""}${glow}${R(0, 0, 800, 740, "url(#rEdge)")}</svg>`;
+}
 
 /* ---- energy ---- */
 /** Date and hour in the home's own time zone, whatever the browser's is. */
@@ -639,6 +716,8 @@ class DuskDashboardCard extends Base {
     app.style.setProperty("--z", z);
     app.style.height = this._phone ? `calc(100dvh - ${top}px)` : `${h / z}px`;
     this._fitAll();
+    const rail = app.querySelector(".rail"), on = rail.querySelector(".nv.on"); // phones: the current page stays in sight
+    if (this._phone && on && this._railOn !== on.dataset.v) { this._railOn = on.dataset.v; rail.scrollLeft += on.getBoundingClientRect().left - rail.getBoundingClientRect().left - (rail.clientWidth - on.offsetWidth) / 2; }
   }
 
   /** Lists show what fits plus "+n more"; blocks of controls and embedded cards shrink to fit. */
@@ -688,7 +767,7 @@ class DuskDashboardCard extends Base {
     el.innerHTML = html;
     for (const [k, top] of keep) { const n = el.querySelector(`[data-keep="${k}"]`); if (n) n.scrollTop = top; }
     this._slots[name] = html;
-    if (el.querySelector(".fit,.zm,.cams") || el.matches(".zm")) this._refit = true;
+    if (el.querySelector(".fit,.zm,.cams") || el.closest(".zm")) this._refit = true;
   }
 
   _draw() {
@@ -727,6 +806,7 @@ class DuskDashboardCard extends Base {
     this._built = true;
     const app = this.shadowRoot.querySelector(".app");
     app.addEventListener("click", (ev) => this._click(ev));
+    app.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && (this._pick || this._all)) { this._pick = false; this._all = null; this._draw(); } });
     app.addEventListener("pointerover", (ev) => this._bar(ev));
     app.addEventListener("pointerdown", (ev) => this._bar(ev));
     app.addEventListener("pointerdown", (ev) => { if (ev.target.type === "range") this._drag = ev.target; });
@@ -828,12 +908,12 @@ class DuskDashboardCard extends Base {
       + `<button class="nv menu" data-a="menu" title="Show or hide Home Assistant's own menus">${ic(this._menu ? "mdi:chevron-up" : "mdi:menu")}<span>Menu</span></button>`;
   }
 
-  _house(now) {
+  _house(now, view) {
     const c = this.c, h = this._hass;
     if (c.photo) return `<div style="position:absolute;inset:0;background:url('${encodeURI(c.photo)}') center/cover"></div>`;
     const m = houseModel(h, c), ins = m.filter((f) => !f.outdoor), out = m.find((f) => f.outdoor)?.rooms || [];
     const garage = (c.garage || Object.keys(h.states).filter((i) => dom(i) === "cover" && h.states[i].attributes.device_class === "garage" && !isHidden(h, c, i))).filter((i) => h.states[i]).map((i) => ["open", "opening", "closing"].includes(h.states[i].state));
-    return houseSvg(phaseOf(h.states["sun.sun"], now), ins.map((f) => ({ lit: f.rooms.filter((r) => r.lights).map((r) => r.lit > 0) })), { garage, porch: out.slice(0, 1).some((r) => r.lit), yard: out.slice(1).some((r) => r.lit), style: c.house, view: this._phone ? "165 -200 930 2010" : c.page === "home" ? "0 62 1880 1058" : c.house === "gables" ? "70 0 1770 1106" : "0 0 1600 900" });
+    return houseSvg(phaseOf(h.states["sun.sun"], now), ins.map((f) => ({ lit: f.rooms.filter((r) => r.lights).map((r) => r.lit > 0) })), { garage, porch: out.slice(0, 1).some((r) => r.lit), yard: out.slice(1).some((r) => r.lit), style: c.house, view: view ? view : this._phone ? "165 -200 930 2010" : c.page === "home" ? "0 62 1880 1058" : c.house === "gables" ? "70 0 1770 1106" : "0 0 1600 900" });
   }
 
   /* ---- pieces ---- */
@@ -926,14 +1006,19 @@ class DuskDashboardCard extends Base {
     if (want && all.some((r) => r.id === want) && this._hash !== want) this._room = this._hash = want;
     const sel = all.find((r) => r.id === this._room) || all.find((r) => r.lit) || all.find((r) => r.id === c.start_room) || all[0];
     this._room = sel.id;
-    this._slot("doll", floors.map((f) => `<div class="fl ${f.outdoor ? "out" : ""}"><span>${esc(f.name)}</span><div class="fr">${f.rooms.map((r) => {
-      const info = [r.temp != null ? `${Math.round(r.temp)}°` : "", r.lit ? `${r.lit} light${r.lit > 1 ? "s" : ""} on` : r.lights ? "Lights off" : `${r.items.length} device${r.items.length > 1 ? "s" : ""}`].filter(Boolean).join(" · ");
-      return `<button class="rm ${r.lit ? "lit" : ""} ${r.id === sel.id ? "sel" : ""} ${r.picture ? "pic" : ""}" style="--lit:${r.lit ? (r.picture ? 0.35 : 0.55 + 0.45 * (r.lit / r.lights)) : 0};${r.picture ? `background-image:url('${esc(r.picture)}')` : ""}" data-a="room" data-v="${esc(r.id)}" aria-pressed="${r.id === sel.id}">
-        <span class="dots">${r.motion ? ic("mdi:motion-sensor") : ""}${r.open ? ic("mdi:door-open") : ""}${r.items.some((i) => h.states[i].state === "playing") ? ic("mdi:music") : ""}</span><b>${esc(r.name)}</b><small>${info}</small></button>`;
-    }).join("")}</div></div>`).join(""));
+    const lit = sel.lights ? sel.lit / sel.lights : 0, kind = roomKind(sel.name, sel.outdoor), phase = phaseOf(h.states["sun.sun"]);
+    const playing = sel.items.find((i) => h.states[i].state === "playing");
+    const view = c.house === "gables" && { porch: "650 300 480 400", drive: "150 250 720 620" }[kind]; // these two can be seen on the house itself
+    const pic = sel.picture ? "" : view ? this._house(new Date(), view) : roomSvg(kind, phase, lit && 0.45 + 0.55 * lit);
+    const chip = (i, x) => (x ? `<span>${ic(i)}${esc(x)}</span>` : "");
+    const row = (r) => `<button class="${r.id === sel.id ? "sel" : ""}" role="option" aria-selected="${r.id === sel.id}" data-a="room" data-v="${esc(r.id)}"><span>${esc(r.name)}</span>${r.motion ? ic("mdi:motion-sensor") : ""}${r.open ? ic("mdi:door-open") : ""}${r.lit ? ic("mdi:lightbulb") : ""}${r.temp != null ? `<em>${Math.round(r.temp)}°</em>` : ""}</button>`;
+    this._slot("doll", `<div class="rp ${sel.picture ? "ph0" : ""}" ${sel.picture ? `style="background-image:url('${esc(sel.picture)}')"` : ""}>${pic}</div>
+      <button class="rs" data-a="pick" aria-haspopup="listbox" aria-expanded="${!!this._pick}"><span>${esc(sel.name)}</span>${ic("mdi:chevron-down")}</button>
+      ${sel.lights ? `<button class="ra ${sel.lit ? "on" : ""}" data-a="roomlight" data-v="${esc(sel.id)}" aria-pressed="${!!sel.lit}" aria-label="${sel.lit ? "Turn all lights off here" : "Turn all lights on here"}">${ic(sel.lit ? "mdi:lightbulb-on" : "mdi:lightbulb-outline")}</button>` : ""}
+      <div class="ri">${chip("mdi:thermometer", sel.temp != null && `${Math.round(sel.temp)}°`)}${chip("mdi:water-percent", sel.humidity != null && `${Math.round(sel.humidity)}%`)}${chip("mdi:lightbulb", sel.lit && `${sel.lit} light${sel.lit > 1 ? "s" : ""} on`)}${chip("mdi:motion-sensor", sel.motion && "Motion")}${chip("mdi:door-open", sel.open && `${sel.open} open`)}${chip("mdi:music", playing && (h.states[playing].attributes.media_title || "Playing"))}</div>
+      ${this._pick ? `<div class="pk" role="listbox" aria-label="Rooms">${floors.map((f) => `<div><small>${esc(f.name)}</small>${f.rooms.map(row).join("")}</div>`).join("")}</div>` : ""}`);
     const grp = (t, ds) => { const l = sel.items.filter((i) => ds.includes(dom(i))); return l.length ? `<div class="grp">${t}${t === "Lights" && sel.lit ? `<button class="lk" data-a="roomoff" data-v="${esc(sel.id)}">All off</button>` : ""}</div><div class="col ${ds[0] !== "climate" && l.length > 1 && sel.items.length > 4 ? "duo" : ""}">${l.map((i) => (dom(i) === "climate" ? this._thermo(i) : this._item(i))).join("")}</div>` : ""; };
-    const bits = [sel.temp != null ? `${Math.round(sel.temp)}°` : "", sel.humidity != null ? `${Math.round(sel.humidity)}% humidity` : "", sel.motion ? "Motion now" : "", sel.open ? `${sel.open} open` : ""].filter(Boolean).join(" · ");
-    this._slot("det", `<h2>${esc(sel.name)}</h2><div class="sub">${esc(bits || (h.floors?.[sel.floor]?.name ?? ""))}</div>${grp("Lights", ["light"])}${grp("Climate", ["climate"])}${grp("Air & fans", ["fan"])}${grp("Doors", ["lock", "cover"])}${grp("Sound & TV", ["media_player"])}${grp("Devices", ["vacuum", "lawn_mower", "valve"])}${grp("Switches", ["switch"])}`);
+    this._slot("det", `${grp("Lights", ["light"])}${grp("Climate", ["climate"])}${grp("Air & fans", ["fan"])}${grp("Doors", ["lock", "cover"])}${grp("Sound & TV", ["media_player"])}${grp("Devices", ["vacuum", "lawn_mower", "valve"])}${grp("Switches", ["switch"])}`);
   }
 
   _p_climate(h, c) {
@@ -1071,6 +1156,11 @@ class DuskDashboardCard extends Base {
 
   _click(ev) {
     const b = ev.composedPath().find((n) => n.dataset?.a);
+    if (this._pick && !["pick", "room"].includes(b?.dataset.a)) { // a tap next to the open room list only closes it
+      if (ev.composedPath().some((n) => n.classList?.contains("pk"))) return;
+      this._pick = false;
+      if (b?.dataset.a !== "nav") return this._draw();
+    }
     if (!b || b.disabled || (b.classList.contains("ov") && ev.composedPath()[0] !== b)) return;
     const v = b.dataset.v, h = this._hass, st = h.states[v]?.state;
     const go = {
@@ -1085,7 +1175,9 @@ class DuskDashboardCard extends Base {
       reset: () => this._call("counter", "reset", { entity_id: v }),
       alloff: () => this._confirm("alloff") && this._call("light", "turn_off", { entity_id: lightsOn(h, this.c) }),
       roomoff: () => { const r = houseModel(h, this.c).flatMap((f) => f.rooms).find((x) => x.id === v); this._call("light", "turn_off", { entity_id: r.items.filter((i) => dom(i) === "light" && h.states[i].state === "on") }); },
-      room: () => { this._room = v; if (this._phone) requestAnimationFrame(() => this.shadowRoot.querySelector(".det").scrollIntoView({ behavior: "smooth" })); },
+      room: () => { this._room = v; this._pick = false; },
+      pick: () => { this._pick = !this._pick; },
+      roomlight: () => { const r = houseModel(h, this.c).flatMap((f) => f.rooms).find((x) => x.id === v), l = r.items.filter((i) => dom(i) === "light" && !GONE.includes(h.states[i].state)); this._call("light", r.lit ? "turn_off" : "turn_on", { entity_id: r.lit ? l.filter((i) => h.states[i].state === "on") : l }); },
       tab: () => { this._tab = v; },
       span: () => { this._span = v; },
       all: () => { this._all = v; },
