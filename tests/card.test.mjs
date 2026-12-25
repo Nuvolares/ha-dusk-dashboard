@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { areaOf, attention, bestCols, cap, climateView, dayName, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, nameOf, phaseOf, shortName, silent } from "../dusk-dashboard-card.js";
+import { areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -79,8 +79,8 @@ test("cameras use the space", () => {
 });
 
 test("the house can be drawn for every time of day", () => {
-  for (const p of ["night", "dusk", "dawn", "day"]) {
-    const svg = houseSvg(p, [{ lit: [true, false] }, { lit: [] }], { garage: [true, false], porch: true, yard: true });
+  for (const style of ["modern", "gables"]) for (const p of ["night", "dusk", "dawn", "day"]) {
+    const svg = houseSvg(p, [{ lit: [true, false] }, { lit: [] }], { garage: [true, false], porch: true, yard: true, style });
     assert.match(svg, /<svg[\s\S]*<\/svg>/);
     assert.doesNotMatch(svg, /NaN|undefined/);
   }
@@ -91,4 +91,37 @@ test("a daily forecast keeps its date in every time zone", () => {
   assert.equal(dayName("2026-12-25T00:00:00+00:00"), fri);
   assert.equal(dayName("2026-12-25T00:00:00Z"), fri);
   assert.equal(dayName(new Date(2026, 11, 25, 12).toISOString()), fri);
+});
+
+const T = (day, h = 0) => Date.parse(`${day}T05:00:00Z`) + h * 36e5; // midnight in New York, winter
+const NY = "America/New_York";
+const range = (month, from, to, v) => Array.from({ length: to - from + 1 }, (_, i) => ({ start: T(`${month}-${String(from + i).padStart(2, "0")}`), change: v }));
+
+test("energy: days and hours are the home's, not the browser's", () => {
+  assert.deepEqual(localParts(T("2026-12-24"), NY), { day: "2026-12-24", hour: 0 });
+  assert.deepEqual(localParts(T("2026-12-24", 23), NY), { day: "2026-12-24", hour: 23 });
+});
+
+test("energy: an unfinished last day stays out of sums and comparisons", () => {
+  const v = energyView([...range("2026-11", 1, 30, 20), ...range("2026-12", 1, 10, 30), { start: T("2026-12-11"), change: 4 }], [{ start: T("2026-12-11", 6), change: 1 }], NY);
+  assert.equal(v.last.k, "2026-12-10");
+  assert.equal(v.partial.v, 4);
+  assert.equal(v.month, 300);
+  assert.deepEqual(v.compare, { pct: 50, month: "2026-11", day: 10 });
+  assert.equal(Math.round(v.expect), Math.round(300 + ((3 * 20 * 0 + 7 * 30) / 7) * 21));
+  assert.deepEqual(v.months.map((m) => [m.k, m.v, m.partial]), [["2026-11", 600, false], ["2026-12", 304, true]]);
+});
+
+test("energy: missing days give no comparison and no forecast, resets never count negative", () => {
+  const v = energyView([...range("2026-11", 5, 30, 20), ...range("2026-12", 3, 10, 30), { start: T("2026-12-11"), change: -500 }], [], NY);
+  assert.equal(v.compare, undefined);
+  assert.equal(v.expect, undefined);
+  assert.equal(v.last.v, 0);
+  assert.equal(energyView([], [], NY), null);
+});
+
+test("energy: axis", () => {
+  assert.deepEqual(axis(42), { top: 60, ticks: [0, 20, 40, 60] });
+  assert.equal(axis(1953).top, 2000);
+  assert.ok(axis(0).top > 0);
 });

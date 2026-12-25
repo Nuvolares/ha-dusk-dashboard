@@ -16,6 +16,7 @@ One card fills one view. All views of the dashboard appear in the bar on the lef
 | `rooms` | Every room by floor, with its lights and devices |
 | `climate` | Weather, forecast and thermostats |
 | `security` | Alarm, locks, garage doors, doors and windows, cameras |
+| `energy` | Electricity: this month with a forecast, days and months, a usual day, smart plugs |
 | `cards` | Any other Home Assistant cards, in columns |
 
 Rooms, lights, doors and thermostats come from your areas and floors. New devices show up on their own.
@@ -67,6 +68,9 @@ Options on the `home` page apply to all pages. All are optional.
 | `hide`, `hide_label` | Entities to leave out, and a label that does the same (default `hide_from_home`) |
 | `start_room` | Room opened first |
 | `low_battery` | Percent below which a battery is listed (default 25) |
+| `house` | The drawing: `modern` (default) or `gables` |
+| `garage` | Garage door entities from left to right in the drawing |
+| `energy` | `grid` (a statistic) and `price` per kWh. Default: what Home Assistant's Energy dashboard uses |
 | `photo` | Your own picture instead of the drawn house |
 | `full_screen: false` | Keeps Home Assistant's top bar and side bar |
 

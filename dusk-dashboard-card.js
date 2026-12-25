@@ -3,12 +3,12 @@
  *
  * One card fills one panel view; every view of the dashboard shows up in the side rail.
  *   type: custom:dusk-dashboard-card
- *   page: home | rooms | climate | security | cards
+ *   page: home | rooms | climate | security | energy | cards
  *
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.1.2";
+const VERSION = "0.2.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -193,8 +193,76 @@ function pine(x, base, h, color, r) {
   return `<path fill="${color}" d="M${x} ${base - h} ${l} L${x - 3} ${base} L${x + 3} ${base} ${pts.map((p) => "L" + p).join(" ")}Z"/>`;
 }
 
-/** floors: [{lit:[bool…]}] top to bottom; garage: [open…] */
-export function houseSvg(phase, floors, { garage = [], porch = false, yard = false, view = "0 0 1600 900" } = {}) {
+const PAINT = { // extra colours of the "gables" house
+  night: { brick: "#262d3b", siding: "#2c3444", trim: "#3d475b", door: "#1d2029", shingle: "#11151e", drive: "#1b212b", lawn: "#10181a", shrub: "#0a1412" },
+  dusk: { brick: "#47475a", siding: "#50506a", trim: "#7c7a91", door: "#37343e", shingle: "#201e2a", drive: "#3a3945", lawn: "#22261f", shrub: "#121b18" },
+  dawn: { brick: "#757789", siding: "#7f8196", trim: "#b3b0be", door: "#565259", shingle: "#34323d", drive: "#605f6b", lawn: "#3a4034", shrub: "#1e2b25" },
+  day: { brick: "#d5d5d7", siding: "#c6c8cd", trim: "#f6f5f2", door: "#8b8178", shingle: "#5d534e", drive: "#a5a29b", lawn: "#8c8a58", shrub: "#3f6636" },
+};
+
+/** A two-storey house with gables, a single and a double garage and a front porch. Drawn on a 640 x 460 grid. */
+function gables(phase, c, F, { garage, porch, yard, below }) {
+  const p = PAINT[phase] || PAINT.dusk, up = F(0, 3), main = F(1, 2);
+  const box = (x, y, w, h, fill, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${more}/>`;
+  const glow = (x, y, rx, ry, o = 1) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#hGlow)" opacity="${o}"/>`;
+  const shutter = (x, y, h) => box(x, y, 9, h, p.door) + box(x + 1.5, y + 2, 6, h / 2 - 3, "#000", 'opacity=".14"') + box(x + 1.5, y + h / 2 + 1, 6, h / 2 - 3, "#000", 'opacity=".14"');
+  const pane = (x, y, w, h, on, cols, rows) => {
+    let s = (on ? glow(x + w / 2, y + h / 2, w * 1.05, h) : "") + box(x - 2.5, y - 2.5, w + 5, h + 5, p.trim) + box(x, y, w, h, `url(#${on ? "hOn" : "hOff"})`);
+    for (let i = 1; i < cols; i++) s += box(x + (w * i) / cols - 0.5, y, cols === 4 && i === 2 ? 2 : 1, h, p.trim);
+    for (let i = 1; i < rows; i++) s += box(x, y + (h * i) / rows - 0.5, w, 1, p.trim);
+    return s;
+  };
+  // wide window with shutters; a closed gable end with white boards; carriage doors with an X
+  const gable = (ax, ay, x0, x1, y) => `<path d="M${ax} ${ay}L${x1} ${y}H${x0}Z" fill="${p.siding}"/>${Array.from({ length: 14 }, (_, i) => { const yy = ay + 14 + i * 7, k = (yy - ay) / (y - ay); return yy < y - 2 ? `<path d="M${(ax - (ax - x0) * k).toFixed(1)} ${yy}H${(ax + (x1 - ax) * k).toFixed(1)}" stroke="#000" stroke-width=".6" opacity=".13"/>` : ""; }).join("")}
+    <path d="M${x0 - 5} ${y + 3}L${ax} ${ay - 2}L${x1 + 5} ${y + 3}" fill="none" stroke="${p.trim}" stroke-width="7"/><path d="M${x0 - 9} ${y + 1}L${ax} ${ay - 7}L${x1 + 9} ${y + 1}" fill="none" stroke="${c.roof}" stroke-width="2.4"/>`;
+  const leaf = (x, y, w, h) => box(x, y, w, h, p.door) + `<path d="M${x + 2} ${y + 13}L${x + w - 2} ${y + h - 2}M${x + w - 2} ${y + 13}L${x + 2} ${y + h - 2}" stroke="${p.trim}" stroke-width="2.6" opacity=".62"/><path d="M${x + 1} ${y + 11}H${x + w - 1}M${x + w / 2} ${y + 1}V${y + 10}" stroke="${p.trim}" stroke-width="1.6" opacity=".62"/><rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" fill="none" stroke="${p.trim}" stroke-width="1.8" opacity=".62"/>`;
+  const gdoor = (x, y, w, h, n, open) => box(x - 3, y - 3, w + 6, h + 3, p.trim) + (open
+    ? box(x, y, w, h, "url(#hOn)") + box(x, y, w, 8, p.door) + box(x + w * 0.12, y + h * 0.55, w * 0.76, h * 0.45, "#5b3214", 'opacity=".4"') + glow(x + w / 2, y + h, w * 0.7, 20)
+    : Array.from({ length: n }, (_, i) => leaf(x + (w * i) / n, y, w / n - 0.6, h)).join(""));
+  const lamp = (x, y) => (porch ? glow(x, y + 6, 24, 34) + `<path d="M${x - 4} ${y + 6}l-13 58h34l-13-58z" fill="url(#hSpot)" opacity=".55"/>` : "") + box(x - 3, y, 6, 9, porch ? "#ffe9b8" : c.glass[0]) + `<path d="M${x - 4.5} ${y}L${x} ${y - 5}L${x + 4.5} ${y}Z" fill="${c.roof}"/>` + box(x - 3.5, y + 9, 7, 1.6, c.roof);
+  const courses = (x, y, w, h) => Array.from({ length: Math.floor(h / 5) }, (_, i) => box(x, y + 5 + i * 5, w, 0.5, "#000", 'opacity=".09"')).join("");
+  const wall = (x, y, w, h) => box(x, y, w, h, p.brick) + courses(x, y, w, h);
+  const shrub = (x, y, w, h) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${p.shrub}"/><ellipse cx="${x - w * 0.2}" cy="${y - h * 0.3}" rx="${w * 0.6}" ry="${h * 0.5}" fill="#fff" opacity=".05"/>`;
+  const rail = (y0, k) => { // the white railing on the right, going downhill
+    let s = "";
+    for (let x = 500; x < 1100; x += 7) { const y = y0 + (x - 500) * k; s += box(x, y, 1.5, 26, p.trim); }
+    for (let x = 500; x < 1100; x += 56) { const y = y0 + (x - 500) * k; s += box(x - 1, y - 5, 5, 36, p.trim); }
+    return s + `<path d="M498 ${y0}L1100 ${y0 + 602 * k}M498 ${y0 + 26}L1100 ${y0 + 26 + 602 * k}" stroke="${p.trim}" stroke-width="3.4"/>`;
+  };
+  return `<g transform="translate(104.5 115) scale(1.9)">
+    <path d="M-60 256H505L760 330L1100 370V760H-60Z" fill="${p.lawn}"/>
+    ${below ? glow(545, 262, 90, 46) + glow(640, 285, 90, 40, 0.7) : ""}${rail(238, 0.17)}
+    <!-- main roof and back walls -->
+    ${wall(108, 96, 110, 62)}<path d="M98 99L128 67H360L392 99Z" fill="${p.shingle}"/><path d="M96 100H220" stroke="${c.roof}" stroke-width="2.6"/>
+    ${wall(322, 94, 154, 62)}${gable(395, 25, 324, 466, 95)}${box(322, 95, 60, 3, p.trim)}
+    ${shutter(332, 111, 31)}${pane(344, 112, 14, 29, up[1], 2, 4)}${shutter(361, 111, 31)}
+    ${wall(377, 90, 98, 62)}${gable(427, 42, 379, 475, 91)}${box(384, 90, 86, 4, p.trim)}
+    ${shutter(390, 106, 43)}${pane(403, 108, 41, 39, up[2], 4, 4)}${shutter(448, 106, 43)}
+    <!-- porch -->
+    ${wall(338, 160, 146, 90)}${box(338, 160, 146, 90, "#000", 'opacity=".16"')}
+    ${pane(344, 180, 22, 7, main[0] || porch, 3, 1)}${box(343, 190, 24, 58, p.trim)}${box(346, 192, 18, 56, c.wood)}${box(349, 197, 12, 30, main[0] ? "url(#hOn)" : "url(#hOff)")}${main[0] ? glow(355, 212, 26, 40) : ""}
+    ${shutter(391, 181, 48)}${pane(404, 183, 41, 45, main[1], 4, 4)}${shutter(449, 181, 48)}
+    ${box(330, 247, 172, 7, p.drive)}${box(330, 252, 172, 3, "#000", 'opacity=".3"')}
+    ${lamp(385, 172)}${lamp(465, 172)}
+    ${[371, 474].map((x) => box(x, 164, 11, 84, p.trim) + box(x - 2, 164, 15, 5, p.trim) + box(x - 2, 240, 15, 8, p.trim) + box(x + 7, 169, 4, 71, "#000", 'opacity=".12"')).join("")}
+    <path d="M338 158L350 147H492L503 160H338Z" fill="${p.shingle}"/>${box(336, 158, 168, 5, p.trim)}${box(335, 157, 170, 2, c.roof)}
+    <!-- single garage -->
+    ${wall(55, 164, 78, 87)}<path d="M41 162L62 153H134V162Z" fill="${p.shingle}"/>${box(42, 162, 92, 4, p.trim)}${box(40, 160.5, 94, 2.2, c.roof)}
+    ${gdoor(79, 191, 47, 59, 2, garage[0])}${lamp(103, 175)}
+    <!-- double garage -->
+    ${wall(130, 134, 212, 117)}${gable(232, 36, 134, 338, 134)}${box(130, 133, 212, 5, p.trim)}<path d="M126 133L136 128H336L346 133Z" fill="${p.shingle}"/>
+    ${pane(225, 80, 15, 26, up[0], 2, 3)}
+    ${gdoor(156, 187, 154, 63, 4, garage.length > 1 ? garage[1] : garage[0])}${lamp(232, 168)}
+    <!-- drive, walk, planting -->
+    <path d="M55 251H318Q352 330 330 760H-240Q-60 330 55 251Z" fill="${p.drive}"/><path d="M155 251Q100 340 40 760M236 251L238 760" stroke="#000" stroke-width="1" opacity=".14" fill="none"/>
+    <path d="M318 251H400L372 262H322Z" fill="${p.drive}"/>
+    ${shrub(400, 246, 9, 11)}${shrub(431, 249, 13, 7)}${shrub(462, 250, 12, 7)}${shrub(487, 252, 9, 7)}${shrub(40, 247, 15, 9)}${shrub(530, 276, 26, 10)}${shrub(575, 300, 32, 12)}${shrub(500, 288, 22, 9)}
+    ${yard ? [[348, 268], [358, 300], [360, 340], [30, 275], [4, 305], [470, 272]].map(([x, y]) => `<ellipse cx="${x}" cy="${y + 12}" rx="34" ry="9" fill="#ffd98f" opacity=".3"/>` + box(x - 0.8, y, 1.6, 12, c.roof) + `<circle cx="${x}" cy="${y}" r="2.6" fill="#ffe9b8"/>`).join("") : ""}
+  </g>`;
+}
+
+/** floors: [{lit:[bool…]}] top to bottom; garage: [open…], left to right; style: modern | gables */
+export function houseSvg(phase, floors, { garage = [], porch = false, yard = false, view = "0 0 1600 900", style = "modern" } = {}) {
   const c = SKY[phase] || SKY.dusk, r = rng(11);
   const win = (x, y, w, h, on, panes = 2) => {
     let s = on ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * 0.95}" ry="${h * 1.05}" fill="url(#hGlow)"/>` : "";
@@ -232,7 +300,7 @@ export function houseSvg(phase, floors, { garage = [], porch = false, yard = fal
     ${trees(46, -30, 2200, 505, 120, 230, c.far)}
     ${trees(12, 1080, 2200, 560, 250, 400, c.near)}${trees(4, -40, 200, 570, 260, 420, c.near)}
     <path d="M0 545 Q500 520 900 548 T1600 540 T2200 535 V1300 H0Z" fill="${c.grass}"/>
-    <!-- lower level -->
+    ${style === "gables" ? gables(phase, c, F, { garage, porch, yard, below: (floors[2]?.lit || []).some(Boolean) }) : `<!-- lower level -->
     <rect x="250" y="470" width="720" height="98" fill="${c.stone}"/><rect x="250" y="470" width="720" height="98" fill="url(#hSide)"/>
     ${win(290, 488, 118, 76, low[0], 2)}${win(432, 488, 118, 76, low[1], 2)}${win(574, 488, 104, 76, low[2], 2)}${win(702, 488, 66, 76, low[3], 1)}
     <!-- main level -->
@@ -252,7 +320,7 @@ export function houseSvg(phase, floors, { garage = [], porch = false, yard = fal
     <path d="M200 568 H1010 L1090 610 H150Z" fill="${c.stone}" opacity=".85"/><path d="M640 610 H760 L1040 1300 H380Z" fill="${c.stone}" opacity=".35"/>
     ${[...low].map((on, i) => (on ? `<ellipse cx="${350 + i * 140}" cy="588" rx="110" ry="20" fill="#ffc56b" opacity=".22"/>` : "")).join("")}
     ${yard ? [180, 330, 480, 940, 1090, 1240].map((x) => `<ellipse cx="${x}" cy="640" rx="80" ry="26" fill="#ffd98f" opacity=".28"/><rect x="${x - 2}" y="616" width="4" height="24" fill="${c.roof}"/><circle cx="${x}" cy="614" r="5" fill="#ffe9b8"/>`).join("") : ""}
-    ${Array.from({ length: 16 }, (_, i) => { const x = i < 8 ? 40 + i * 24 : 1060 + (i - 8) * 62; return `<ellipse cx="${x}" cy="${606 + r() * 14}" rx="${28 + r() * 22}" ry="${16 + r() * 12}" fill="${c.near}"/>`; }).join("")}
+    ${Array.from({ length: 16 }, (_, i) => { const x = i < 8 ? 40 + i * 24 : 1060 + (i - 8) * 62; return `<ellipse cx="${x}" cy="${606 + r() * 14}" rx="${28 + r() * 22}" ry="${16 + r() * 12}" fill="${c.near}"/>`; }).join("")}`}
     <rect y="560" width="2200" height="400" fill="url(#hShade)"/><rect y="960" width="2200" height="400" fill="#000" opacity=".55"/></svg>`;
 }
 
@@ -344,6 +412,14 @@ input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; backgroun
 .drs { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 14px; align-content: start; }
 .cam { position: relative; min-height: 0; height: 100%; border-radius: 14px; overflow: hidden; background: #0d131d; border: 1px solid var(--line); display: block; width: 100%; } .cam img { width: 100%; height: 100%; object-fit: cover; display: block; } .cam span { position: absolute; left: 10px; top: 10px; padding: 5px 11px; border-radius: 9px; background: rgba(12,16,24,.78); font-size: 13px; font-weight: 600; } .cam.mv { border-color: var(--gold); } .cam em { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mut); font-style: normal; font-size: 13px; }
 .row { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 30px; font-size: 13px; } .row ha-icon { --mdc-icon-size: 19px; color: var(--mut); } .row span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .row b { font-weight: 600; font-size: 12px; color: var(--ok); } .row b.ok { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); } .row.w b { color: var(--warn); } .row.u b { color: var(--mut); }
+/* energy */
+.en { height: 100%; display: grid; grid-template: auto minmax(0,1.5fr) minmax(0,1fr) / repeat(12, minmax(0,1fr)); gap: 12px; } .en > * { min-height: 0; }
+.kp { grid-column: span 3; padding: 14px 18px; } .kp small { display: block; font-size: 13px; color: var(--mut); } .kp b { display: block; font-size: 34px; font-weight: 500; letter-spacing: -1px; line-height: 1.25; white-space: nowrap; } .kp b i { font-style: normal; font-size: 16px; color: var(--mut); letter-spacing: 0; } .kp span { font-size: 13px; color: #d3dae2; }
+.en .big { grid-column: 1 / -1; } .en .us { grid-column: span 7; } .en .pl { grid-column: span 5; } .en .pan { display: flex; flex-direction: column; } .en .ph { flex: none; margin-bottom: 6px; } .en .ro { font-size: 14px; font-weight: 500; color: var(--ink); letter-spacing: 0; } .en .ph .tabs { padding: 3px; } .en .ph .tabs button { min-height: 38px; padding: 0 14px; font-size: 13px; }
+.ct { flex: 1; min-height: 90px; display: grid; grid-template: minmax(0,1fr) 20px / 38px minmax(0,1fr); font-size: 11.5px; color: var(--mut); font-variant-numeric: tabular-nums; } .ax { position: relative; } .ax span { position: absolute; right: 8px; transform: translateY(50%); }
+.pt { position: relative; display: flex; } .pt hr { position: absolute; left: 0; right: 0; margin: 0; border: 0; height: 1px; background: rgba(255,255,255,.1); } .bc { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; } .bc i { width: min(24px, calc(100% - 2px)); min-height: 1px; border-radius: 4px 4px 0 0; background: var(--gold); } .bc.pa i { opacity: .45; } .bc.sel { background: rgba(255,255,255,.07); border-radius: 6px 6px 0 0; } .bc.sel i { background: #ffe9b0; }
+.xl { grid-column: 2; display: flex; } .xl span { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; align-items: flex-end; white-space: nowrap; }
+.tb { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 2px 16px; font-size: 14px; padding: 5px 0; border-bottom: 1px solid var(--line); } .en .fit { gap: 0; } .en .more { min-height: 32px; } .en .row { min-height: 36px; flex: none; font-size: 14px; } .en .row b, .en .row.on b { color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; } .en .row em { font-style: normal; font-size: 12.5px; color: var(--mut); }
 /* embedded cards */
 .cards { height: 100%; display: grid; gap: 14px; grid-template-rows: minmax(0,1fr); } .cw { min-width: 0; min-height: 0; } .cards.fill .cc, .cards.fill .cc > *, .cards.fill .emb > * { height: 100%; min-height: 0; } .cc { display: flex; flex-direction: column; gap: 12px; min-width: 0; } .cc h3 { margin: 4px 4px -4px; font-size: 17px; font-weight: 500; display: flex; align-items: center; gap: 9px; } .cc h3 ha-icon { --mdc-icon-size: 21px; color: var(--gold); }
 .emb { --ha-card-background: rgba(54,56,61,.93); --card-background-color: #303338; --primary-background-color: #1b1f26; --secondary-background-color: #3b3e44; --ha-card-border-color: var(--line); --ha-card-border-radius: 17px; --primary-text-color: #edf1f6; --secondary-text-color: #a9b3bf; --primary-color: #f2ce78; --accent-color: #f2ce78; --divider-color: rgba(255,255,255,.12); --text-primary-color: #2a2112; --state-icon-color: #dfe5ec; --ha-font-family-body: "Dusk Sans", system-ui, sans-serif; --tile-color: #f2ce78; color: var(--ink); color-scheme: dark; min-width: 0; }
@@ -359,8 +435,56 @@ const PHONE = `
 .hero { min-height: 232px; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cards.fill .cc, .cards.fill .cc > *, .cards.fill .emb > * { height: auto; } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
 .doll { gap: 14px; } .fl { flex: none; } .fr { display: grid; grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .rm { min-height: 86px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
 .cams { height: auto; grid-template-columns: 1fr; } .cam { aspect-ratio: 16/9; height: auto; } .drs { grid-template-columns: 1fr; } .row { min-height: 44px; font-size: 14px; } .grow { flex: none; } .mtabs { display: block !important; margin-bottom: 12px; } .mtabs .tabs { display: flex; } .mtabs button { flex: 1; justify-content: center; padding: 0 6px; }
-.ov { padding: 12px; } .rb, .mini .rb { width: 44px; height: 44px; }
+.en { height: auto; grid-template: none; grid-template-columns: 1fr 1fr; } .kp { grid-column: span 1; padding: 12px 14px; } .kp b { font-size: 27px; } .en .big, .en .us, .en .pl { grid-column: 1 / -1; } .en .ct { height: 210px; flex: none; } .en .ph { flex-wrap: wrap; } .ov { padding: 12px; } .rb, .mini .rb { width: 44px; height: 44px; }
 `.replace(/([^{}]+)\{/g, (_, s) => s.split(",").map((x) => (x.includes(".app.phone") ? x : ` .phone ${x.trim()}`)).join(",") + " {");
+
+/* ---- energy ---- */
+/** Date and hour in the home's own time zone, whatever the browser's is. */
+export function localParts(ms, tz) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
+}
+
+const dim = (m) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate();
+const sum = (l) => l.reduce((a, x) => a + x.v, 0);
+
+/** Days, months and the usual day from recorder statistics. A last day without its evening is "partial" and left out of averages and comparisons. */
+export function energyView(dayRows, hourRows, tz) {
+  const days = (dayRows || []).filter((x) => x.change != null).map((x) => ({ k: localParts(x.start, tz).day, v: Math.max(0, x.change) }));
+  if (!days.length) return null;
+  const lastH = hourRows?.length ? localParts(hourRows.at(-1).start, tz) : null, last = days.at(-1);
+  if (lastH && lastH.day === last.k && lastH.hour < 23) last.partial = true;
+  const full = days.filter((d) => !d.partial), months = [];
+  for (const d of days) {
+    const k = d.k.slice(0, 7);
+    if (months.at(-1)?.k !== k) months.push({ k, v: 0, n: 0 });
+    const m = months.at(-1);
+    m.v += d.v; m.n += 1;
+  }
+  for (const m of months) m.partial = m.n < dim(m.k) || (m === months.at(-1) && !!last.partial);
+  const end = full.at(-1), cur = end && full.filter((d) => d.k.startsWith(end.k.slice(0, 7))), res = { days, months, last: end, partial: last.partial ? last : null };
+  if (end) {
+    const m = end.k.slice(0, 7), dd = +end.k.slice(8), pm = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5) - 2, 1)).toISOString().slice(0, 7);
+    const upto = Math.min(dd, dim(pm)), prev = full.filter((d) => d.k.startsWith(pm) && +d.k.slice(8) <= upto), same = cur.filter((d) => +d.k.slice(8) <= upto), w = full.slice(-7);
+    res.month = sum(cur);
+    res.avg = sum(full.slice(-30)) / Math.min(30, full.length);
+    if (prev.length === upto && same.length === upto && sum(prev) > 0) res.compare = { pct: Math.round((sum(same) / sum(prev) - 1) * 100), month: pm, day: upto };
+    if (cur.length === dd) res.expect = res.month + (sum(w) / w.length) * (dim(m) - dd);
+  }
+  if (hourRows?.length) {
+    const h = Array.from({ length: 24 }, () => []);
+    for (const x of hourRows) if (x.change != null) h[localParts(x.start, tz).hour].push(Math.max(0, x.change));
+    if (h.every((l) => l.length)) res.hours = h.map((l, i) => ({ k: i, v: l.reduce((a, b) => a + b, 0) / l.length }));
+  }
+  return res;
+}
+
+/** Round axis top and its lines: 42 -> 60 in steps of 20. */
+export function axis(max) {
+  const raw = (max || 1) / 3, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map((x) => x * p).find((x) => x >= raw - 1e-9);
+  const n = Math.max(1, Math.ceil((max || 1) / step - 1e-9));
+  return { top: step * n, ticks: Array.from({ length: n + 1 }, (_, i) => +(step * i).toFixed(6)) };
+}
 
 /** Columns that give n cameras the biggest 16:9 pictures in a w x h space. */
 export function bestCols(n, w, h) {
@@ -377,6 +501,7 @@ export function bestCols(n, w, h) {
 /* ================================================================== */
 const WX = { sunny: "weather-sunny", "clear-night": "weather-night", cloudy: "weather-cloudy", partlycloudy: "weather-partly-cloudy", rainy: "weather-rainy", pouring: "weather-pouring", snowy: "weather-snowy", "snowy-rainy": "weather-snowy-rainy", fog: "weather-fog", hail: "weather-hail", lightning: "weather-lightning", "lightning-rainy": "weather-lightning-rainy", windy: "weather-windy", "windy-variant": "weather-windy-variant", exceptional: "alert-circle-outline" };
 const ICON = { light: "mdi:lightbulb-outline", fan: "mdi:fan", media_player: "mdi:speaker", cover: "mdi:garage-variant", lock: "mdi:lock-outline", valve: "mdi:sprinkler-variant", vacuum: "mdi:robot-vacuum", lawn_mower: "mdi:robot-mower-outline", switch: "mdi:toggle-switch-outline", script: "mdi:play-circle-outline" };
+const hourName = (h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
 const ic = (n) => `<ha-icon icon="${esc(n)}"></ha-icon>`;
 let frame = []; // the parts of Home Assistant that are hidden: [element, css]
 const live = new Set(); // Dusk pages on screen
@@ -395,7 +520,7 @@ class DuskDashboardCard extends Base {
   getCardSize() { return 12; }
 
   setConfig(config) {
-    const pages = ["home", "rooms", "climate", "security", "cards"];
+    const pages = ["home", "rooms", "climate", "security", "energy", "cards"];
     if (!pages.includes(config?.page || "home")) throw new Error(`'page' must be one of: ${pages.join(", ")}`);
     this._own = { page: "home", ...config };
     this._built = false;
@@ -588,6 +713,7 @@ class DuskDashboardCard extends Base {
         <div class="panel third" data-s="lights"></div><div class="panel third" data-s="clim"></div><div class="panel third" data-s="now"></div></div>`,
       rooms: `<div class="rooms"><div class="doll" data-s="doll"></div><div class="panel det"><div class="zm"><div data-s="det"></div></div></div></div>`,
       climate: `<div class="clim"><div class="wxl" data-s="wxl"></div><div class="zm"><div class="col" style="gap:10px"><div class="col" style="gap:10px" data-s="ths"></div><div class="set" data-e="settings_cards"></div></div></div></div>`,
+      energy: `<div class="en" data-s="en"></div>`,
       security: `<div class="mtabs" data-s="mtabs"></div><div class="secw" data-s="secu"></div>`,
       cards: `<div class="cards ${c.fill ? "fill" : ""}" style="grid-template-columns:${(c.columns || [{}]).map((x) => `minmax(0,${Number(x.width) || 1}fr)`).join(" ")}">${(c.columns || []).map((_, i) => `<div class="cw zm"><div class="cc" data-c="${i}"></div></div>`).join("")}</div>`,
     }[c.page];
@@ -597,6 +723,8 @@ class DuskDashboardCard extends Base {
     this._built = true;
     const app = this.shadowRoot.querySelector(".app");
     app.addEventListener("click", (ev) => this._click(ev));
+    app.addEventListener("pointerover", (ev) => this._bar(ev));
+    app.addEventListener("pointerdown", (ev) => this._bar(ev));
     app.addEventListener("pointerdown", (ev) => { if (ev.target.type === "range") this._drag = ev.target; });
     const drop = () => { this._drag = null; };
     app.addEventListener("pointerup", drop);
@@ -700,8 +828,8 @@ class DuskDashboardCard extends Base {
     const c = this.c, h = this._hass;
     if (c.photo) return `<div style="position:absolute;inset:0;background:url('${encodeURI(c.photo)}') center/cover"></div>`;
     const m = houseModel(h, c), ins = m.filter((f) => !f.outdoor), out = m.find((f) => f.outdoor)?.rooms || [];
-    const garage = Object.keys(h.states).filter((i) => dom(i) === "cover" && h.states[i].attributes.device_class === "garage" && !isHidden(h, c, i)).map((i) => ["open", "opening", "closing"].includes(h.states[i].state));
-    return houseSvg(phaseOf(h.states["sun.sun"], now), ins.map((f) => ({ lit: f.rooms.filter((r) => r.lights).map((r) => r.lit > 0) })), { garage, porch: out.slice(0, 1).some((r) => r.lit), yard: out.slice(1).some((r) => r.lit), view: c.page === "home" ? "0 62 1880 1058" : "0 0 1600 900" });
+    const garage = (c.garage || Object.keys(h.states).filter((i) => dom(i) === "cover" && h.states[i].attributes.device_class === "garage" && !isHidden(h, c, i))).filter((i) => h.states[i]).map((i) => ["open", "opening", "closing"].includes(h.states[i].state));
+    return houseSvg(phaseOf(h.states["sun.sun"], now), ins.map((f) => ({ lit: f.rooms.filter((r) => r.lights).map((r) => r.lit > 0) })), { garage, porch: out.slice(0, 1).some((r) => r.lit), yard: out.slice(1).some((r) => r.lit), style: c.house, view: c.page === "home" ? "0 62 1880 1058" : c.house === "gables" ? "70 0 1770 1106" : "0 0 1600 900" });
   }
 
   /* ---- pieces ---- */
@@ -840,6 +968,69 @@ class DuskDashboardCard extends Base {
     this._cams(true);
   }
 
+  /* ---- energy page ---- */
+  async _loadEnergy() {
+    const h = this._hass, c = this.c.energy || {};
+    const key = JSON.stringify(c);
+    if (this._enK === key && Date.now() - this._enT < 15 * 60000) return;
+    this._enK = key;
+    this._enT = Date.now();
+    try {
+      const prefs = await h.callWS({ type: "energy/get_prefs" }).catch(() => ({})), g = (prefs.energy_sources || []).find((x) => x.type === "grid") || {};
+      const grid = c.grid || g.stat_energy_from, price = c.price ?? g.number_energy_price;
+      const meters = JSON.stringify(prefs.energy_sources || []); // the house's own meters are not plugs
+      const plugs = Object.keys(h.states).filter((i) => i !== grid && dom(i) === "sensor" && h.states[i].attributes.device_class === "energy" && h.states[i].attributes.state_class === "total_increasing" && !meters.includes(`"${i}"`) && !(this.c.hide || []).includes(i));
+      const ask = (period, days, ids) => h.callWS({ type: "recorder/statistics_during_period", start_time: new Date(Date.now() - days * 864e5).toISOString(), statistic_ids: ids, period, types: ["change"], units: { energy: "kWh" } });
+      const [d, hr] = await Promise.all([ask("day", 366, [grid, ...plugs].filter(Boolean)), grid ? ask("hour", 31, [grid]) : {}]);
+      this._en = { view: energyView(d[grid], hr[grid], h.config?.time_zone), price, plugs: plugs.map((id) => ({ id, v: (d[id] || []).filter((x) => x.start > Date.now() - 30 * 864e5).reduce((a, x) => a + Math.max(0, x.change || 0), 0) })).sort((a, b) => b.v - a.v) };
+    } catch (err) { this._en ||= { error: err?.message || String(err) }; this._enT = Date.now() - 14 * 60000; }
+    this._draw();
+  }
+
+  _p_energy() {
+    this._loadEnergy();
+    const e = this._en, h = this._hass, v = e?.view;
+    if (!v) return this._slot("en", `<div class="panel empty big">${!e ? "Loading…" : e.error ? `The energy history could not be read: ${esc(e.error)}` : "No electricity history yet. Set up Home Assistant's Energy dashboard first, or name a statistic under energy: grid."}</div>`);
+    const n0 = (x) => Math.round(x).toLocaleString(), usd = (x) => (e.price == null ? "" : (x * e.price).toLocaleString([], { style: "currency", currency: h.config?.currency || "USD", maximumFractionDigits: x * e.price < 10 ? 2 : 0 }));
+    const day = (k, o = { month: "short", day: "numeric" }) => new Date(`${k}T12:00:00Z`).toLocaleDateString([], { timeZone: "UTC", ...o }), mon = (k, o = { month: "short" }) => day(`${k}-15`, o);
+    const cost = (x) => (e.price == null ? "" : ` · about ${usd(x)}`), L = v.last, cmp = v.compare;
+    const tile = (a, b, u, s) => `<div class="panel kp"><small>${a}</small><b>${b}${u ? ` <i>${u}</i>` : ""}</b><span>${s}</span></div>`;
+    const tiles = !L ? "" : tile(mon(L.k.slice(0, 7), { month: "long" }), n0(v.month), "kWh", `${e.price == null ? "" : `About ${usd(v.month)} · `}up to ${day(L.k)}`)
+      + tile("Expected by month end", v.expect == null ? "–" : n0(v.expect), v.expect == null ? "" : "kWh", v.expect == null ? "Some days are missing" : `${e.price == null ? "" : `About ${usd(v.expect)} · `}at last week's pace`)
+      + tile(cmp ? `Compared with ${mon(cmp.month, { month: "long" })}` : "Compared with last month", cmp ? (cmp.pct ? `${Math.abs(cmp.pct)}%` : "Same") : "–", cmp?.pct ? (cmp.pct > 0 ? "more" : "less") : "", cmp ? `First ${cmp.day} days of both months` : "Not enough history yet")
+      + tile(day(L.k, { weekday: "long", month: "short", day: "numeric" }), n0(L.v), "kWh", `30-day average: ${n0(v.avg)} kWh`);
+    const chart = (name, rows, lab) => {
+      const a = axis(Math.max(...rows.map((x) => x.v)));
+      (this._bars ||= {})[name] = rows;
+      return `<div class="ct"><div class="ax">${a.ticks.map((x) => `<span style="bottom:${(x / a.top) * 100}%">${x.toLocaleString()}</span>`).join("")}</div>
+        <div class="pt" role="img" aria-label="${esc(name)}, kWh. All values are under Table.">${a.ticks.map((x) => `<hr style="bottom:${(x / a.top) * 100}%">`).join("")}${rows.map((x, i) => `<div class="bc ${x.partial ? "pa" : ""}" data-b="${name}|${i}"><i style="height:${(x.v / a.top) * 100}%"></i></div>`).join("")}</div>
+        <div class="xl">${rows.map((x, i) => `<span>${lab(x, i)}</span>`).join("")}</div></div>`;
+    };
+    const span = this._span || "d", every = this._phone ? 7 : 3;
+    const rows = span === "d" ? v.days.slice(-30).map((x) => ({ ...x, t: `${day(x.k, { weekday: "short", month: "short", day: "numeric" })}: ${n0(x.v)} kWh${cost(x.v)}${x.partial ? " · day not complete" : ""}` }))
+      : v.months.slice(-12).map((x) => ({ ...x, t: `${mon(x.k, { month: "long", year: "numeric" })}: ${n0(x.v)} kWh${cost(x.v)}${x.partial ? ` · ${x.n} days` : ""}` }));
+    const total = sum(rows), hrs = (v.hours || []).map((x) => ({ ...x, t: `${hourName(x.k)} to ${hourName((x.k + 1) % 24)}: ${x.v.toFixed(1)} kWh` })), peak = hrs.length ? hrs.reduce((a, b) => (b.v > a.v ? b : a)) : null;
+    const table = (name, l) => { (this._lists ||= {})[name] = l.map((x) => { const [a, ...b] = x.t.split(": "); return `<div class="tb"><span>${esc(a)}</span><b>${esc(b.join(": "))}</b></div>`; }).join(""); return `<button class="lk" data-a="all" data-v="${name}">Table</button>`; };
+    const watts = (id) => { const dev = h.entities?.[id]?.device_id, p = dev && Object.keys(h.states).find((i) => h.entities?.[i]?.device_id === dev && h.states[i].attributes.device_class === "power" && h.states[i].attributes.unit_of_measurement === "W" && !/demand/.test(i)); return p && !GONE.includes(h.states[p].state) ? `${Math.round(h.states[p].state)} W now` : ""; };
+    const plugs = e.plugs.map((x) => { const s = h.states[x.id], name = this.c.names?.[x.id] || String(s?.attributes.friendly_name || x.id).replace(/\s*(summation delivered|energy|total energy)$/i, "").replace(/\s+/g, " "); return `<button class="row" data-a="more" data-v="${esc(x.id)}">${ic("mdi:power-socket-us")}<span>${esc(name)}</span><em>${watts(x.id)}</em><b>${x.v < 0.05 ? "0" : x.v.toFixed(1)} kWh</b></button>`; });
+    this._slot("en", `${tiles}
+      <div class="panel big pan"><div class="ph">${ic("mdi:lightning-bolt-outline")}Electricity<span class="sp"></span><span class="ro" data-ro="${span === "d" ? "Days" : "Months"}" data-rest="${span === "d" ? "Last 30 days" : `Last ${rows.length} months`}: ${n0(total)} kWh${cost(total)}"></span><div class="tabs"><button class="${span === "d" ? "on" : ""}" data-a="span" data-v="d" aria-pressed="${span === "d"}">Days</button><button class="${span === "m" ? "on" : ""}" data-a="span" data-v="m" aria-pressed="${span === "m"}">Months</button></div>${table(span === "d" ? "Days" : "Months", [...rows].reverse())}</div>
+        ${chart(span === "d" ? "Days" : "Months", rows, (x, i) => (span === "m" ? mon(x.k) : (rows.length - 1 - i) % every === 0 ? day(x.k) : ""))}</div>
+      <div class="panel us pan"><div class="ph">${ic("mdi:clock-outline")}A usual day<span class="sp"></span>${peak ? `<span class="ro" data-ro="Hours" data-rest="Most used around ${hourName(peak.k)}"></span>${table("Hours", hrs)}` : ""}</div>${peak ? chart("Hours", hrs, (x) => (x.k % 3 === 0 ? hourName(x.k) : "")) : `<div class="empty">Needs hourly data.</div>`}</div>
+      <div class="panel pl pan"><div class="ph">${ic("mdi:power-socket-us")}Smart plugs<span class="sp"></span><span class="lk">Last 30 days</span></div>${plugs.length ? this._fitList("Smart plugs", plugs) : `<div class="empty">No plug that measures energy.</div>`}</div>`);
+    this.shadowRoot.querySelectorAll("[data-ro]").forEach((x) => { if (!x.textContent) x.textContent = x.dataset.rest; });
+  }
+
+  /** Touch or point at a column: its value replaces the summary above the chart. */
+  _bar(ev) {
+    if (this.c.page !== "energy") return;
+    const b = ev.composedPath().find((n) => n.dataset?.b), sr = this.shadowRoot;
+    sr.querySelectorAll(".bc.sel").forEach((x) => x !== b && x.classList.remove("sel"));
+    const [name, i] = b ? b.dataset.b.split("|") : [];
+    b?.classList.add("sel");
+    sr.querySelectorAll("[data-ro]").forEach((x) => { x.textContent = x.dataset.ro === name ? this._bars[name][i].t : x.dataset.rest; });
+  }
+
   /** Camera pictures: loaded when new, refreshed every 20 s while visible. */
   _cams(onlyNew) {
     if (!this._hass || document.hidden) return;
@@ -892,6 +1083,7 @@ class DuskDashboardCard extends Base {
       roomoff: () => { const r = houseModel(h, this.c).flatMap((f) => f.rooms).find((x) => x.id === v); this._call("light", "turn_off", { entity_id: r.items.filter((i) => dom(i) === "light" && h.states[i].state === "on") }); },
       room: () => { this._room = v; if (this._phone) requestAnimationFrame(() => this.shadowRoot.querySelector(".det").scrollIntoView({ behavior: "smooth" })); },
       tab: () => { this._tab = v; },
+      span: () => { this._span = v; },
       all: () => { this._all = v; },
       close: () => { this._all = null; },
       scene: () => { const x = this.c.scenes.find((s) => s.name === v); if (x.confirm && !this._confirm(`scene:${v}`)) return; const d = dom(x.entity); this._call(d, d === "script" ? x.entity.split(".")[1] : "turn_on", d === "script" ? x.data || {} : { entity_id: x.entity }); },

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-12-25
+
+- New page `energy`: this month, forecast, comparison with last month, days and months, a usual day, smart plugs.
+- A second house, `house: gables`: two storeys, gables, a single and a double garage and a front porch.
+- `garage` sets which garage door is which in the drawing.
+
 ## 0.1.2 — 2026-12-25
 
 - The climate page shows the `settings_cards`.
