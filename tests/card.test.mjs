@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -218,4 +218,18 @@ test("new devices and rooms show up by themselves", () => {
   assert.deepEqual(room("New").items, ["switch.saw"]);
   assert.equal(room("Balcony").outdoor, true);
   assert.equal(realSwitch(h, cfg, "switch.robot_auto_drying"), false);
+});
+
+test("envelope: what is new, and the event list", () => {
+  const h = hass(), later = new Date(Date.now() + 36e5).toISOString(), gone = new Date(Date.now() - 36e5).toISOString();
+  h.states["sensor.nws"] = s("2", { Alerts: [{ Event: "Tornado Warning", Expires: later }, { Event: "Wind Advisory", Expires: gone }] });
+  h.states["event.bell"] = s("x", { device_class: "doorbell", event_types: ["ring"] });
+  h.states["event.cam"] = s("x", { event_types: ["person", "pet"] });
+  h.states["event.button"] = s("x", { event_types: ["press"] });
+  const l = inbox(h, cfg);
+  assert.deepEqual(l.map((x) => [x.id, x.n, !!x.urgent]), [["binary_sensor.leak", 1, true], ["sensor.nws", 1, true], ["counter.motion", 3, false]]);
+  assert.deepEqual(eventIds(h, cfg), ["event.bell", "event.cam"]);
+  const T = Date.parse("2026-01-02T12:00:00Z"), r = (m, type) => ({ s: new Date(T - m * 6e4).toISOString(), a: { event_type: type } });
+  const log = eventLog({ "event.cam": [r(3000, "person"), r(45, "person"), r(20, "person"), r(0, "person"), r(0, "person"), r(10, "pet")], "event.bell": [r(5, "ring"), { s: "unavailable" }] }, T - 864e5);
+  assert.deepEqual(log.map((x) => [x.type, x.n]), [["person", 3], ["ring", 1], ["pet", 1]]);
 });

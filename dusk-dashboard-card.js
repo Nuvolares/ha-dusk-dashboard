@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.4.1";
+const VERSION = "0.5.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -138,6 +138,51 @@ export function attention(hass, cfg) {
 export function silent(hass, cfg) {
   return Object.entries(hass.states).filter(([id, s]) => GONE.includes(s.state) && !isHidden(hass, cfg, id) && (dom(id) === "lock" || (dom(id) === "cover")
     || (dom(id) === "binary_sensor" && ["door", "window", "garage_door", "opening", "smoke", "gas", "carbon_monoxide"].includes(s.attributes.device_class)))).map(([id]) => id);
+}
+
+/** What the envelope in the header lists: water and smoke, weather alerts, then the `notices`. */
+export function inbox(hass, cfg) {
+  const out = attention(hass, cfg).filter((x) => x.rank === 0).map((x) => ({ ...x, n: 1, urgent: true, name: nameOf(hass, cfg, x.id, false) }));
+  for (const [id, s] of Object.entries(hass.states)) {
+    if (dom(id) !== "sensor" || !Array.isArray(s.attributes.Alerts) || isHidden(hass, cfg, id)) continue;
+    for (const a of s.attributes.Alerts) {
+      const end = Date.parse(a.Ends || a.Expires || "");
+      if (end < Date.now()) continue;
+      out.push({ id, n: 1, weather: true, urgent: /warning|emergency/i.test(a.Event), icon: "mdi:weather-lightning-rainy", name: a.Event || "Weather alert", text: end ? `Until ${new Date(end).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: hass.config?.time_zone })}` : "Active now" });
+    }
+  }
+  for (const n of cfg.notices || []) {
+    const s = hass.states[n.entity]?.state, num = Number(s);
+    if (s === "on" || num > 0) out.push({ id: n.entity, n: num > 0 ? num : 1, name: n.name || nameOf(hass, cfg, n.entity, false), text: num > 0 ? `${num} new` : n.text || "Yes", icon: n.icon || "mdi:bell", reset: dom(n.entity) === "counter" });
+  }
+  return out;
+}
+
+const SEEN = { ring: ["Doorbell rang", "mdi:doorbell"], person: ["Person", "mdi:account"], stranger: ["Stranger", "mdi:account-question"], motion: ["Motion", "mdi:motion-sensor"], vehicle: ["Vehicle", "mdi:car"], pet: ["Pet", "mdi:paw"], dog: ["Dog", "mdi:dog-side"], package_delivered: ["Package delivered", "mdi:package-variant-closed"], package_taken: ["Package picked up", "mdi:package-variant"], package_stranded: ["Package still there", "mdi:package-variant-closed"], crying: ["Crying", "mdi:emoticon-cry-outline"], sound: ["Sound", "mdi:volume-high"] };
+
+/** Doorbells and cameras that report what they see. New ones are found by themselves. */
+export function eventIds(hass, cfg) {
+  return Object.keys(hass.states).filter((i) => {
+    const a = hass.states[i].attributes;
+    return dom(i) === "event" && !isHidden(hass, cfg, i) && (["doorbell", "motion"].includes(a.device_class) || (a.event_types || []).some((t) => ["person", "ring", "motion"].includes(t)));
+  });
+}
+
+/** Their history as a list, newest first; the same thing again within half an hour is one line. */
+export function eventLog(history, since) {
+  const all = [], seen = new Set();
+  for (const [id, rows] of Object.entries(history || {})) for (const r of rows) {
+    const t = Date.parse(r.s), type = r.a?.event_type;
+    if (!(t >= since) || !type || seen.has(`${id}${t}`)) continue;
+    seen.add(`${id}${t}`);
+    all.push({ id, t, type, n: 1 });
+  }
+  const out = [];
+  for (const e of all.sort((a, b) => b.t - a.t)) {
+    const same = out.find((o) => o.id === e.id && o.type === e.type && o.first - e.t < 18e5);
+    if (same) { same.n++; same.first = e.t; } else out.push({ ...e, first: e.t });
+  }
+  return out;
 }
 
 const APPLIANCE_IDLE = ["off", "power_off", "standby", "idle", "end", "initial", "sleep", "error_state", "unavailable", "unknown", "docked", "none", "complete", "completed"];
@@ -291,6 +336,9 @@ button:disabled { cursor: default; opacity: .45; }
 .top .tt { flex: 1; min-width: 0; } .top .tt p { margin: 1px 0 0; font-size: 13.5px; color: #dbe1e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 10px rgba(0,0,0,.8); }
 .top h1 { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 12px rgba(0,0,0,.45); }
 .wx { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 500; text-shadow: 0 1px 12px rgba(0,0,0,.45); } .wx ha-icon { --mdc-icon-size: 24px; color: var(--gold); }
+.ib { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #dbe1e8; } .ib ha-icon { --mdc-icon-size: 25px; } .ib.new { color: var(--gold); } .ib.hot { color: var(--warn); }
+.ib i { position: absolute; right: 0; top: 1px; min-width: 18px; padding: 0 4px; border-radius: 10px; background: #f2ce78; color: #23262c; font: 700 11px/18px inherit; font-family: inherit; font-style: normal; } .ib.hot i { background: var(--warn); }
+.ibx { grid-column: 1 / -1; } .ibx .b { width: 100%; } .ibx .b.ur ha-icon { color: var(--warn); } .ibx .mid { justify-content: center; margin-top: 8px; } .ibx h4 { margin: 18px 0 6px; font-size: 14px; font-weight: 600; } .ibx .row { min-height: 44px; font-size: 14px; text-align: left; border-bottom: 1px solid var(--line); } .ibx em { font-style: normal; color: var(--mut); } .ibx time { color: var(--mut); font-variant-numeric: tabular-nums; }
 .ck { text-align: right; line-height: 1.15; text-shadow: 0 1px 12px rgba(0,0,0,.45); } .ck b { display: block; font-size: 22px; font-weight: 500; letter-spacing: -.5px; } .ck span { font-size: 12px; color: #cfd6de; }
 .rail { position: relative; margin: 0 0 12px 8px; padding: 8px 6px; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; overflow: auto; scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
@@ -325,7 +373,7 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .sec .b { min-height: 47px; } .sec .al { min-height: 46px; } .sec .ph, .third .ph { margin-bottom: 8px; }
 .third { grid-column: span 4; display: flex; flex-direction: column; min-height: 0; padding-bottom: 12px; } .third .ph { flex: none; } .fit { flex: 1; min-height: 0; overflow: hidden; } .fit.two { align-content: start; } .third .b { flex: none; min-height: 52px; } .third .fit:not(.two) { gap: 7px; }
 .b.more { background: none; box-shadow: none; color: var(--gold); min-height: 40px; justify-content: center; font-size: 13px; font-weight: 600; } .two .b.more { min-height: 52px; }
-.ov { position: absolute; inset: 0; z-index: 9; background: rgba(6,9,15,.72); display: grid; place-items: center; padding: 28px; } .app > .ov { top: calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) / var(--z, 1)); bottom: calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) / var(--z, 1)); } .ov .panel { width: min(980px, 100%); max-height: 100%; overflow: auto; } .ov .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.ov { position: absolute; inset: 0; z-index: 9; background: rgba(6,9,15,.72); display: grid; place-items: center; padding: 28px; } .app > .ov { top: calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) / var(--z, 1)); bottom: calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) / var(--z, 1)); } .ov .panel { background: #2b2e34; width: min(980px, 100%); max-height: 100%; overflow: auto; } .ov .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
 /* thermostat */
 .th { border-radius: 14px; padding: 12px 16px; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--lift); min-width: 0; }
 .th.heat { background: linear-gradient(200deg, #d9772d, #8f4c1f 60%, #4a3529); border-color: #e79a5c; } .th.cool { background: linear-gradient(200deg, #3aa3c9, #27647f 55%, #2b3e49); border-color: #6cc3e2; }
@@ -378,7 +426,7 @@ input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; backgroun
 /* Phones scroll; everything else always fits the screen. */
 const PHONE = `
 .app.phone { grid-template: minmax(64px,auto) minmax(0,1fr) auto / minmax(0,1fr); }
-.top { padding: 6px 16px; gap: 12px; } .top h1 { font-size: 22px; } .top .tt p { font-size: 12.5px; white-space: normal; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .main > .hc { display: block; max-width: none; } .main > .hc .emb { margin-bottom: 10px; width: auto; max-height: none; }
+.top { padding: 6px 12px 6px 16px; gap: 8px; } .top h1 { font-size: 21px; } .ib { margin: 0 -6px; } .wx { gap: 5px; } .wx ha-icon { --mdc-icon-size: 21px; } .top .tt p { font-size: 12.5px; white-space: normal; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .main > .hc { display: block; max-width: none; } .main > .hc .emb { margin-bottom: 10px; width: auto; max-height: none; }
 .rail { order: 3; flex-direction: row; margin: 0 8px 8px; padding: 5px; border-radius: 20px; } .nv { flex: 1 0 78px; min-height: 66px; max-height: none; font-size: 12.5px; gap: 6px; } .nv ha-icon { --mdc-icon-size: 29px; } .nv i { left: calc(50% + 7px); top: calc(50% - 30px); font-size: 12.5px; line-height: 20px; min-width: 20px; border-radius: 10px; } .nv.menu { margin: 0; flex: 0 0 70px; border: 0; }
 .main { padding: 0 12px 12px; overflow: auto; } .home, .rooms, .clim, .secu { display: flex; flex-direction: column; height: auto; gap: 12px; } .home > *, .rooms > *, .clim > *, .secu > * { flex: none; min-width: 0; align-self: stretch; }
 .hero { min-height: 292px; } .fc { grid-template-columns: repeat(6, minmax(0,1fr)); padding: 12px 6px; } .fc div { font-size: 12.5px; } .th:not(.mini) .rw { flex-wrap: wrap; row-gap: 10px; } .th:not(.mini) .rd { flex: 1 0 100%; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cw.fill .cc { height: auto; } .cw.fill .emb, .cw.fill .emb > * { flex: none; height: var(--ph, auto); } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
@@ -601,6 +649,7 @@ const hourName = (h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
 const ic = (n) => `<ha-icon icon="${esc(n)}"></ha-icon>`;
 let frame = []; // the parts of Home Assistant that are hidden: [element, css]
 const live = new Set(); // Dusk pages on screen
+const NOTES = "Notifications";
 const boards = {}; // dashboard path -> {views, shared}, one copy for all pages
 
 class DuskDashboardCard extends Base {
@@ -730,7 +779,7 @@ class DuskDashboardCard extends Base {
     const z = this._phone ? 1 : Math.max(0.6, Math.min(1, h / 770, w / 1180));
     app.classList.toggle("phone", this._phone);
     const hc = app.querySelector(".hc"), home = app.querySelector(this._phone ? ".main" : ".top"); // alerts: in the header, on phones above the page
-    if (hc && hc.parentNode !== home) home.insertBefore(hc, this._phone ? home.firstChild : home.querySelector(".wx"));
+    if (hc && hc.parentNode !== home) home.insertBefore(hc, this._phone ? home.firstChild : home.querySelector("[data-s=ib]"));
     app.style.zoom = z;
     app.style.setProperty("--z", z);
     app.style.height = this._phone ? `calc(100dvh - ${top}px)` : `${h / z}px`;
@@ -801,14 +850,14 @@ class DuskDashboardCard extends Base {
     const w = st[c.weather];
     this._slot("wx", w ? `${ic("mdi:" + (WX[w.state] || "thermometer"))}<span>${GONE.includes(w.state) ? "–" : Math.round(w.attributes.temperature)}°</span>` : "");
     this._slot("ck", `<b>${now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</b><span>${now.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}</span>`);
+    this._inbox();
     this._slot("rail", this._rail());
     const front = !c.photo && [this._phone && "frontp", "front"].find((x) => ART[x]);
     if (front) {
       const fl = houseModel(h, c);
       this._art(this.shadowRoot.querySelector(".bg"), artOf(h, c, fl, front, null, phaseOf(st["sun.sun"], now), this._doors()), () => this._house(now));
     } else this._slot("bg", this._house(now));
-    if (c.page === "cards") return;
-    this[`_p_${c.page}`](h, c, now);
+    if (c.page !== "cards") this[`_p_${c.page}`](h, c, now);
     this._overlay();
     if (this._refit) { this._refit = false; this._fitAll(); }
   }
@@ -817,6 +866,7 @@ class DuskDashboardCard extends Base {
     const c = this.c;
     this._slots = {};
     this._emb = [];
+    this._wxCard = null;
     const body = {
       home: `<div class="home"><div class="hero" data-s="hero"></div><div class="panel sec" data-s="sec"></div><div class="panel scn" data-s="scn"></div>
         <div class="panel third" data-s="lights"></div><div class="panel third" data-s="clim"></div><div class="panel third" data-s="now"></div></div>`,
@@ -827,7 +877,7 @@ class DuskDashboardCard extends Base {
       cards: `<div class="cards" style="grid-template-columns:${(c.columns || [{}]).map((x) => `minmax(0,${Number(x.width) || 1}fr)`).join(" ")}">${(c.columns || []).map((x, i) => `<div class="cw zm ${c.fill || x.fill ? "fill" : ""}" ${x.phone_height === "page" ? "data-ph" : Number(x.phone_height) ? `style="--ph:${Number(x.phone_height)}px"` : ""}><div class="cc" data-c="${i}"></div></div>`).join("")}</div>`,
     }[c.page];
     this.shadowRoot.innerHTML = `<style>${CSS}${PHONE}</style><div class="app"><div class="bg ${c.page === "home" || c.page === "climate" ? "" : "dim"}" data-s="bg"></div>
-      <header class="top"><div class="tt" data-s="title"></div><div data-s="tabs"></div>${c.page === "home" ? `<div class="hc" data-e="home_cards"></div>` : ""}<div class="wx" data-s="wx"></div><div class="ck" data-s="ck"></div></header>
+      <header class="top"><div class="tt" data-s="title"></div><div data-s="tabs"></div>${c.page === "home" ? `<div class="hc" data-e="home_cards"></div>` : ""}<div data-s="ib"></div><div class="wx" data-s="wx"></div><div class="ck" data-s="ck"></div></header>
       <nav class="rail" data-s="rail" aria-label="Pages"></nav><main class="main">${body}</main></div>`;
     this._built = true;
     const app = this.shadowRoot.querySelector(".app");
@@ -883,6 +933,55 @@ class DuskDashboardCard extends Base {
     const h = this._hass, c = this.c, on = lightsOn(h, c), att = attention(h, c), mute = silent(h, c);
     const shell = att.length === 1 ? `${nameOf(h, c, att[0].id, false)}: ${att[0].text.toLowerCase()}` : att.length ? `${att.length} doors, windows or locks need a look` : mute.length ? `${mute.length} door or lock sensor${mute.length > 1 ? "s aren't" : " isn't"} reporting` : "Everything is closed and locked";
     return `${shell} · ${on.length ? `${on.length} light${on.length > 1 ? "s" : ""} on` : "all lights off"}`;
+  }
+
+  /** The envelope: always there, with a number when something is new. */
+  _inbox() {
+    const h = this._hass, c = this.c;
+    if (c.inbox === false) return this._slot("ib", "");
+    const l = inbox(h, c), n = sum(l.map((x) => ({ v: x.n }))), hot = l.some((x) => x.urgent);
+    this._slot("ib", `<button class="ib ${n ? "new" : ""} ${hot ? "hot" : ""}" data-a="inbox" aria-label="Notifications${n ? `, ${n} new` : ""}">${ic(n ? "mdi:email" : "mdi:email-outline")}${n ? `<i>${n > 99 ? "99+" : n}</i>` : ""}</button>`);
+    if (this._wxCard) this._wxCard.hass = h;
+    if (this._all !== NOTES) return;
+    this._loadLog();
+    const tz = { timeZone: h.config?.time_zone }, time = (t) => { const d = new Date(t), today = d.toLocaleDateString([], tz) === new Date().toLocaleDateString([], tz); return d.toLocaleString([], { ...tz, ...(today ? {} : { weekday: "short" }), hour: "numeric", minute: "2-digit" }); };
+    const where = (id) => c.names?.[id] || nameOf(h, c, id, false).replace(/\s*(detection|doorbell|events?)$/i, "") || nameOf(h, c, id, false);
+    const fresh = l.map((x) => `<button class="b ${x.urgent ? "ur" : ""}" data-a="${x.weather ? "weather" : x.reset ? "reset" : "more"}" data-v="${esc(x.id)}">${ic(x.icon)}<span class="t"><b>${esc(x.name)}</b><span>${esc(x.text)}${x.reset ? " · tap to clear" : ""}</span></span></button>`).join("");
+    const log = this._log?.map((e) => { const [w, i] = SEEN[e.type] || [cap(e.type), "mdi:bell-outline"]; return `<button class="row" data-a="more" data-v="${esc(e.id)}">${ic(i)}<span>${esc(w)} · ${esc(where(e.id))}${e.n > 1 ? ` <em>${e.n} times</em>` : ""}</span><time>${esc(time(e.t))}</time></button>`; }).join("");
+    (this._lists ||= {})[NOTES] = `<div class="ibx">${fresh ? `<div class="col">${fresh}</div>${l.filter((x) => x.reset).length > 1 ? `<button class="b mid" data-a="resetall">Clear all counts</button>` : ""}` : `<div class="empty">Nothing new.</div>`}
+      <h4>Doorbell and cameras, last 24 hours</h4>${log == null ? `<div class="empty">${this._logErr ? "The history could not be read." : "Loading…"}</div>` : log || `<div class="empty">No doorbell or camera events.</div>`}</div>`;
+  }
+
+  async _loadLog() {
+    const h = this._hass, ids = eventIds(h, this.c), key = ids.map((i) => h.states[i].state).join();
+    if (this._logK === key && Date.now() - this._logT < 6e4) return;
+    this._logK = key;
+    this._logT = Date.now();
+    const since = Date.now() - 864e5;
+    try {
+      this._log = ids.length ? eventLog(await h.callWS({ type: "history/history_during_period", start_time: new Date(since).toISOString(), entity_ids: ids, minimal_response: false, no_attributes: false }), since) : [];
+      this._logErr = false;
+    } catch { this._logErr = true; this._log = null; }
+    this._draw();
+  }
+
+  /** The weather alerts card's own window, from any page. */
+  _weather(id) {
+    const cfg = (this.c.home_cards || []).find((x) => x.type === "custom:nws-alerts-card") || {};
+    try {
+      if (!this._wxCard) {
+        this._wxCard = document.createElement("nws-alerts-card");
+        this._wxCard.setConfig({ ...cfg, type: "custom:nws-alerts-card", entity: id });
+        this._wxCard.hass = this._hass;
+        this._wxCard.style.display = "none";
+        this.shadowRoot.appendChild(this._wxCard);
+      }
+      this._wxCard._open();
+    } catch {
+      this._wxCard?.remove?.();
+      this._wxCard = null;
+      this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
+    }
   }
 
   /** Everything behind a "+n more". */
@@ -1251,6 +1350,9 @@ class DuskDashboardCard extends Base {
       tab: () => { this._tab = v; },
       span: () => { this._span = v; },
       all: () => { this._all = v; },
+      inbox: () => { this._all = NOTES; },
+      weather: () => { this._all = null; this._weather(v); },
+      resetall: () => this._call("counter", "reset", { entity_id: inbox(h, this.c).filter((x) => x.reset).map((x) => x.id) }),
       close: () => { this._all = null; },
       scene: () => { const x = this.c.scenes.find((s) => s.name === v); if (x.confirm && !this._confirm(`scene:${v}`)) return; const d = dom(x.entity); this._call(d, d === "script" ? x.entity.split(".")[1] : "turn_on", d === "script" ? x.data || {} : { entity_id: x.entity }); },
       mode: () => { const [id, m] = v.split("|"); this._call("climate", "set_hvac_mode", { entity_id: id, hvac_mode: m }); },

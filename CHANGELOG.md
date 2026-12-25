@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 — 2026-12-25
+
+- **An envelope beside the weather, on every page**: how much is new (doorbell, motion, packages, weather alerts, water and smoke), and on a tap what doorbells and cameras saw in the last 24 hours. New cameras are found by themselves. A tap on a weather alert opens the NWS Alerts card's window. `inbox: false` hides it.
+
 ## 0.4.1 — 2026-12-25
 
 - **Plugs and switches show up in their room by themselves**, like lights and everything else already did. Settings switches of other devices ("Do not disturb", "Auto drying") are left out. The label `show_in_room` adds one anyway, `hide_from_home` removes one.
