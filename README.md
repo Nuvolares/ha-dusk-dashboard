@@ -76,7 +76,7 @@ Options on the `home` page apply to all pages. All are optional.
 
 Rooms are drawn to fit their name (bedroom, kitchen, office …). A picture set in Settings → Areas is used instead.
 
-`cards` pages take `columns`: a list of `title`, `icon`, `width`, `panel: true` (a panel behind the column) and `cards` with normal card settings. `fill: true` stretches one card over the page; a card with its own height option can use `var(--dusk-h)`. Cards that are too tall are made smaller; if that isn't enough, only that column scrolls.
+`cards` pages take `columns`: a list of `title`, `icon`, `width`, `panel: true` (a panel behind the column) and `cards` with normal card settings. `fill: true`, for the page or one column, stretches the cards over the full height (`phone_height` in pixels for phones); a card with its own height option can use `var(--dusk-h)`. Cards that are too tall are made smaller; if that isn't enough, only that column scrolls.
 
 `custom:dusk-stats-card` shows numbers with bars: `title`, `icon`, `entities` (each `entity`, `name`, `max`, `warn`).
 

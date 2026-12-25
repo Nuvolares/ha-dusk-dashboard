@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.3.0";
+const VERSION = "0.3.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -423,7 +423,7 @@ input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; backgroun
 .xl { grid-column: 2; display: flex; } .xl span { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; align-items: flex-end; white-space: nowrap; }
 .tb { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 2px 16px; font-size: 14px; padding: 5px 0; border-bottom: 1px solid var(--line); } .en .fit { gap: 0; } .en .more { min-height: 32px; } .en .row { min-height: 36px; flex: none; font-size: 14px; } .en .row b, .en .row.on b { color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; } .en .row em { font-style: normal; font-size: 12.5px; color: var(--mut); }
 /* embedded cards */
-.cards { height: 100%; display: grid; gap: 14px; grid-template-rows: minmax(0,1fr); } .cw { min-width: 0; min-height: 0; } .cards.fill .cc, .cards.fill .cc > *, .cards.fill .emb > * { height: 100%; min-height: 0; } .cc { display: flex; flex-direction: column; gap: 12px; min-width: 0; } .cc h3 { margin: 4px 4px -4px; font-size: 17px; font-weight: 500; display: flex; align-items: center; gap: 9px; } .cc h3 ha-icon { --mdc-icon-size: 21px; color: var(--gold); }
+.cards { height: 100%; display: grid; gap: 14px; grid-template-rows: minmax(0,1fr); } .cw { min-width: 0; min-height: 0; } .cw.fill .cc { height: 100%; } .cw.fill .emb { flex: 1; min-height: 0; } .cw.fill .emb > * { display: block; height: 100%; min-height: 0; } .cc { display: flex; flex-direction: column; gap: 12px; min-width: 0; } .cc h3 { margin: 4px 4px -4px; font-size: 17px; font-weight: 500; display: flex; align-items: center; gap: 9px; } .cc h3 ha-icon { --mdc-icon-size: 21px; color: var(--gold); }
 .emb { --ha-card-background: rgba(54,56,61,.93); --card-background-color: #303338; --primary-background-color: #1b1f26; --secondary-background-color: #3b3e44; --ha-card-border-color: var(--line); --ha-card-border-radius: 17px; --primary-text-color: #edf1f6; --secondary-text-color: #a9b3bf; --primary-color: #f2ce78; --accent-color: #f2ce78; --divider-color: rgba(255,255,255,.12); --text-primary-color: #2a2112; --state-icon-color: #dfe5ec; --ha-font-family-body: "Dusk Sans", system-ui, sans-serif; --tile-color: #f2ce78; color: var(--ink); color-scheme: dark; min-width: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 `;
@@ -434,7 +434,7 @@ const PHONE = `
 .top { padding: 6px 16px; gap: 12px; } .top h1 { font-size: 22px; } .top .tt p { font-size: 12.5px; white-space: normal; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .main > .hc { display: block; max-width: none; } .main > .hc .emb { margin-bottom: 10px; width: auto; max-height: none; }
 .rail { order: 3; flex-direction: row; margin: 0 8px 8px; padding: 5px; border-radius: 20px; } .nv { flex: 1 0 78px; min-height: 66px; max-height: none; font-size: 12.5px; gap: 6px; } .nv ha-icon { --mdc-icon-size: 29px; } .nv.menu { margin: 0; flex: 0 0 70px; border: 0; }
 .main { padding: 0 12px 12px; overflow: auto; } .home, .rooms, .clim, .secu { display: flex; flex-direction: column; height: auto; gap: 12px; } .home > *, .rooms > *, .clim > *, .secu > * { flex: none; min-width: 0; align-self: stretch; }
-.hero { min-height: 292px; } .fc { grid-template-columns: repeat(6, minmax(0,1fr)); padding: 12px 6px; } .fc div { font-size: 12.5px; } .th:not(.mini) .rw { flex-wrap: wrap; row-gap: 10px; } .th:not(.mini) .rd { flex: 1 0 100%; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cards.fill .cc, .cards.fill .cc > *, .cards.fill .emb > * { height: auto; } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
+.hero { min-height: 292px; } .fc { grid-template-columns: repeat(6, minmax(0,1fr)); padding: 12px 6px; } .fc div { font-size: 12.5px; } .th:not(.mini) .rw { flex-wrap: wrap; row-gap: 10px; } .th:not(.mini) .rd { flex: 1 0 100%; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cw.fill .cc { height: auto; } .cw.fill .emb, .cw.fill .emb > * { flex: none; height: var(--ph, auto); } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
 .doll { height: 300px; } .rs { left: 12px; top: 12px; font-size: 24px; min-height: 50px; max-width: calc(100% - 86px); } .ra { right: 12px; top: 12px; width: 50px; height: 50px; } .ri { left: 12px; bottom: 12px; } .pk { left: 0; right: 0; top: 70px; grid-template-columns: 1fr 1fr; padding: 10px; gap: 10px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
 .cams { height: auto; grid-template-columns: 1fr; } .cam { aspect-ratio: 16/9; height: auto; } .drs { grid-template-columns: 1fr; } .row { min-height: 44px; font-size: 14px; } .grow { flex: none; } .mtabs { display: block !important; margin-bottom: 12px; } .mtabs .tabs { display: flex; } .mtabs button { flex: 1; justify-content: center; padding: 0 6px; }
 .en { height: auto; grid-template: none; grid-template-columns: 1fr 1fr; } .kp { grid-column: span 1; padding: 12px 14px; } .kp b { font-size: 27px; } .en .big, .en .us, .en .pl { grid-column: 1 / -1; } .en .ct { height: 210px; flex: none; } .en .ph { flex-wrap: wrap; } .ov { padding: 12px; } .rb, .mini .rb { width: 44px; height: 44px; }
@@ -725,7 +725,7 @@ class DuskDashboardCard extends Base {
     const sr = this.shadowRoot;
     sr.querySelectorAll(".cams").forEach((g) => g.style.setProperty("--n", bestCols(g.children.length || 1, g.clientWidth, g.clientHeight)));
     // cards that want a height can use var(--dusk-h) on "fill" pages
-    sr.querySelectorAll(".cards.fill .cw").forEach((x) => (this._phone ? x.style.removeProperty("--dusk-h") : x.style.setProperty("--dusk-h", `${x.clientHeight}px`)));
+    sr.querySelectorAll(".cw.fill").forEach((x) => (this._phone ? x.style.removeProperty("--dusk-h") : x.style.setProperty("--dusk-h", `${x.clientHeight}px`)));
     sr.querySelectorAll(".fit").forEach((box) => {
       const more = box.querySelector(".more"), items = [...box.children].filter((x) => x !== more);
       items.forEach((x) => (x.hidden = false));
@@ -798,7 +798,7 @@ class DuskDashboardCard extends Base {
       climate: `<div class="clim"><div class="wxl" data-s="wxl"></div><div class="zm"><div class="col" style="gap:10px"><div class="col" style="gap:10px" data-s="ths"></div><div class="set" data-e="settings_cards"></div></div></div></div>`,
       energy: `<div class="en" data-s="en"></div>`,
       security: `<div class="mtabs" data-s="mtabs"></div><div class="secw" data-s="secu"></div>`,
-      cards: `<div class="cards ${c.fill ? "fill" : ""}" style="grid-template-columns:${(c.columns || [{}]).map((x) => `minmax(0,${Number(x.width) || 1}fr)`).join(" ")}">${(c.columns || []).map((_, i) => `<div class="cw zm"><div class="cc" data-c="${i}"></div></div>`).join("")}</div>`,
+      cards: `<div class="cards" style="grid-template-columns:${(c.columns || [{}]).map((x) => `minmax(0,${Number(x.width) || 1}fr)`).join(" ")}">${(c.columns || []).map((x, i) => `<div class="cw zm ${c.fill || x.fill ? "fill" : ""}" ${Number(x.phone_height) ? `style="--ph:${Number(x.phone_height)}px"` : ""}><div class="cc" data-c="${i}"></div></div>`).join("")}</div>`,
     }[c.page];
     this.shadowRoot.innerHTML = `<style>${CSS}${PHONE}</style><div class="app"><div class="bg ${c.page === "home" || c.page === "climate" ? "" : "dim"}" data-s="bg"></div>
       <header class="top"><div class="tt" data-s="title"></div><div data-s="tabs"></div>${c.page === "home" ? `<div class="hc" data-e="home_cards"></div>` : ""}<div class="wx" data-s="wx"></div><div class="ck" data-s="ck"></div></header>

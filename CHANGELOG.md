@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-12-25
+
+- `fill` also works for one column: its cards use the whole height. `phone_height` sets their height on phones.
+
 ## 0.3.0 — 2026-12-25
 
 - New rooms page: one big picture with a room menu, instead of tiles. Rooms are drawn to fit their name, or use the area's own picture.
