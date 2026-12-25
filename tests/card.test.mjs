@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -232,4 +232,34 @@ test("envelope: what is new, and the event list", () => {
   const T = Date.parse("2026-01-02T12:00:00Z"), r = (m, type) => ({ s: new Date(T - m * 6e4).toISOString(), a: { event_type: type } });
   const log = eventLog({ "event.cam": [r(3000, "person"), r(45, "person"), r(20, "person"), r(0, "person"), r(0, "person"), r(10, "pet")], "event.bell": [r(5, "ring"), { s: "unavailable" }] }, T - 864e5);
   assert.deepEqual(log.map((x) => [x.type, x.n]), [["person", 3], ["ring", 1], ["pet", 1]]);
+});
+
+test("what doesn't answer is left out, and listed for repair", () => {
+  const h = hass(), put = (id, state, device_id, more = {}) => { h.states[id] = { state, attributes: { friendly_name: id.split(".")[1] } }; h.entities[id] = { device_id, area_id: "den", platform: "zha", ...more }; };
+  h.devices.lamp = { name: "Old lamp", area_id: "den" }; h.devices.robot = { name: "Robot" }; h.devices.leak = { name: "Leak", name_by_user: "Leak sensor" }; h.devices.svc = { name: "Cloud", entry_type: "service" };
+  put("light.dead", "unavailable", "lamp"); put("button.dead_identify", "unknown", "lamp", { entity_category: "diagnostic" });
+  put("vacuum.robot", "docked", "robot"); put("switch.robot_extra", "unavailable", "robot");
+  put("sensor.leak_battery", "unavailable", "leak"); put("sensor.cloud", "unavailable", "svc"); put("switch.alone", "unavailable", null);
+  assert.deepEqual([away(h, "light.dead"), away(h, "light.den_lamp"), away(h, "vacuum.robot")], [true, false, false]);
+  const den = houseModel(h, cfg).flatMap((f) => f.rooms).find((r) => r.id === "den");
+  assert.ok(!den.items.includes("light.dead") && den.items.includes("light.den_lamp") && !den.items.includes("switch.alone"));
+  assert.deepEqual(offline(h, cfg).map((x) => x.name).sort(), ["Leak sensor", "Old lamp", "alone"]);
+  assert.deepEqual(offline(h, { hide: ["lamp"] }).map((x) => x.name).sort(), ["Leak sensor", "alone"]);
+  h.states["light.den_ceiling"].state = h.states["light.den_lamp"].state = "unavailable"; h.states["climate.den"].state = h.states["media_player.den"].state = h.states["switch.den_pump"].state = "unavailable";
+  assert.ok(houseModel(h, cfg).flatMap((f) => f.rooms).some((r) => r.id === "den" && !r.items.filter((i) => !i.startsWith("vacuum")).length));
+});
+
+test("when a device last answered", () => {
+  assert.deepEqual(lastValue([{ s: "on", lu: 100 }, { s: "unavailable", lu: 200 }, { s: "unknown", lu: 300 }, { s: "unavailable", lu: 400 }]), { t: 200000 });
+  assert.deepEqual(lastValue([{ s: "unavailable", lu: 100 }, { s: "unavailable", lu: 200 }]), { before: 100000 });
+  assert.deepEqual(lastValue([]), {});
+  assert.equal(new Date(zoned("2026-12-21T16:47:48", "America/New_York")).toISOString(), "2026-12-21T21:47:48.000Z");
+  assert.equal(zoned("2026-12-21T16:47:48+00:00", "America/New_York"), Date.parse("2026-12-21T16:47:48Z"));
+  assert.deepEqual([ago(3e4), ago(5 * 6e4), ago(3 * 36e5), ago(4 * 864e5), ago(97 * 864e5)], ["Just now", "5 minutes ago", "3 hours ago", "4 days ago", "3 months ago"]);
+});
+
+test("updates that wait", () => {
+  const h = hass(), u = (id, state, more) => { h.states[id] = { state, attributes: { friendly_name: `${id.slice(7)} Update`, installed_version: "1", latest_version: "2", ...more } }; };
+  u("update.b", "on"); u("update.a", "on", { in_progress: 40 }); u("update.done", "off"); u("update.gone", "unavailable"); u("update.secret", "on"); h.entities["update.secret"] = { hidden: true };
+  assert.deepEqual(updates(h).map((x) => [x.name, x.from, x.to, x.busy]), [["a", "1", "2", true], ["b", "1", "2", false]]);
 });

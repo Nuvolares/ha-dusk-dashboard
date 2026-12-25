@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.6.1";
+const VERSION = "0.7.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -19,6 +19,11 @@ const dom = (id) => id.split(".")[0];
 const GONE = ["unavailable", "unknown", undefined, null];
 const CONTROLS = ["light", "fan", "humidifier", "media_player", "climate", "cover", "lock", "valve", "vacuum", "lawn_mower"];
 const SWITCHES = ["switch", "input_boolean"];
+/** Something to control that doesn't answer. It is left out everywhere until it is back; the dusk-offline-card lists it. */
+export function away(hass, id) {
+  const s = hass.states[id]?.state, d = id.split(".")[0];
+  return s === "unavailable" || (s === "unknown" && ["light", "switch", "fan", "lock", "cover"].includes(d));
+}
 
 export function greeting(hour) {
   return hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : hour < 22 ? "Good evening" : "Good night";
@@ -83,7 +88,8 @@ export function houseModel(hass, cfg = {}) {
       outdoor: outdoor.includes(area) || (!hass.areas[area].floor_id && OUTSIDE.includes(roomKind(hass.areas[area].name))), items: [], motion: false, open: 0, temp: null, humidity: null });
     if (motion) r.motion ||= st.state === "on";
     else if (opening) r.open += st.state === "on" ? 1 : 0;
-    else r.items.push(id);
+    else if (!away(hass, id)) r.items.push(id);
+    else r.away = true;
     if (d === "climate" && st.attributes.current_temperature != null) {
       r.temp = st.attributes.current_temperature;
       r.humidity = st.attributes.current_humidity ?? null;
@@ -91,10 +97,10 @@ export function houseModel(hass, cfg = {}) {
   }
   for (const id of cfg.extra || []) {
     const area = cfg.rooms?.[id] || areaOf(hass, id);
-    if (rooms[area] && hass.states[id] && !rooms[area].items.includes(id)) rooms[area].items.push(id);
+    if (rooms[area] && hass.states[id] && !away(hass, id) && !rooms[area].items.includes(id)) rooms[area].items.push(id);
   }
   const order = Object.fromEntries([...CONTROLS, ...SWITCHES].map((d, i) => [d, i]));
-  const list = Object.values(rooms).filter((r) => r.items.length);
+  const list = Object.values(rooms).filter((r) => r.items.length || r.away); // a room stays, even if nothing in it answers
   for (const r of list) {
     r.items.sort((a, b) => order[dom(a)] - order[dom(b)] || nameOf(hass, cfg, a).localeCompare(nameOf(hass, cfg, b)));
     const lights = r.items.filter((i) => dom(i) === "light");
@@ -346,7 +352,7 @@ button:disabled { cursor: default; opacity: .45; }
 .nv { position: relative; } .nv i { position: absolute; left: calc(50% + 5px); top: calc(50% - 25px); min-width: 17px; padding: 0 4px; border-radius: 9px; background: #f2ce78; color: #23262c; font: 700 11px/17px inherit; font-family: inherit; font-style: normal; } .nv ha-icon { --mdc-icon-size: 23px; } .nv.on { color: #ffe69a; background: linear-gradient(160deg, rgba(242,206,120,.3), rgba(242,206,120,.1)); }
 .nv.menu { margin-top: auto; flex: 0 0 48px; color: var(--mut); border-top: 1px solid var(--line); border-radius: 0; }
 .main { position: relative; min-width: 0; min-height: 0; padding: 0 18px 12px 18px; overflow: hidden; }
-[hidden] { display: none !important; }
+[hidden], .emb.gone { display: none !important; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 17px; padding: 14px 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 26px rgba(0,0,0,.28); min-width: 0; }
 .ph { display: flex; align-items: center; gap: 9px; min-height: 26px; margin-bottom: 10px; font-size: 17px; font-weight: 500; letter-spacing: -.2px; } .ph ha-icon { --mdc-icon-size: 21px; color: var(--gold); }
 .ph .sp { flex: 1; } .ph .lk { font-size: 13px; color: #d3dae2; font-weight: 500; display: flex; align-items: center; min-height: 32px; } .ph .lk ha-icon { --mdc-icon-size: 18px; color: inherit; }
@@ -867,6 +873,7 @@ class DuskDashboardCard extends Base {
       this._art(this.shadowRoot.querySelector(".bg"), artOf(h, c, fl, front, null, phaseOf(st["sun.sun"], now), this._doors()), () => this._house(now));
     } else if (this._ready()) this._slot("bg", this._house(now));
     if (c.page !== "cards") this[`_p_${c.page}`](h, c, now);
+    else this._columns();
     this._overlay();
     if (this._refit) { this._refit = false; this._fitAll(); }
   }
@@ -908,7 +915,13 @@ class DuskDashboardCard extends Base {
         if (col.title) box.insertAdjacentHTML("beforeend", `<h3>${col.icon ? ic(col.icon) : ""}${esc(col.title)}</h3>`);
         for (const k of col.cards || []) {
           if (k.heading) box.insertAdjacentHTML("beforeend", `<h3>${k.icon ? ic(k.icon) : ""}${esc(k.heading)}</h3>`);
-          else this._embed(box, k);
+          else if (k.panel) { // a group of cards with its own frame
+            const p = document.createElement("div");
+            p.className = "cc panel";
+            p.innerHTML = k.title ? `<h3>${k.icon ? ic(k.icon) : ""}${esc(k.title)}</h3>` : "";
+            box.appendChild(p);
+            for (const x of k.cards || []) this._embed(p, x);
+          } else this._embed(box, k);
         }
       });
     }
@@ -1009,10 +1022,26 @@ class DuskDashboardCard extends Base {
     return `<div class="${cls || "col"} fit">${items.join("")}<button class="b more" data-a="all" data-v="${esc(name)}" hidden></button></div>`;
   }
 
+  /** Cards of a device that doesn't answer are left out, and columns without any card with them. */
+  _columns() {
+    const sr = this.shadowRoot, cols = [...sr.querySelectorAll(".cw")];
+    let turned = false;
+    for (const w of sr.querySelectorAll(".emb[data-dev]")) { const gone = away(this._hass, w.dataset.dev); if (w.classList.contains("gone") !== gone) { w.classList.toggle("gone", gone); turned = true; } }
+    const show = cols.map((x) => { const e = [...x.querySelectorAll(".emb")]; return !e.some((w) => w.classList.contains("gone")) || e.some((w) => !w.classList.contains("gone") && !w.hidden); });
+    if (!turned && cols.every((x, i) => x.hidden === !show[i])) return;
+    cols.forEach((x, i) => (x.hidden = !show[i]));
+    const g = sr.querySelector(".cards");
+    g.style.gridTemplateColumns = (this.c.columns || []).filter((x, i) => show[i]).map((x) => `minmax(0,${Number(x.width) || 1}fr)`).join(" ");
+    g.querySelector(".none")?.remove();
+    if (cols.length && !show.some(Boolean)) g.insertAdjacentHTML("beforeend", `<div class="panel empty none">Nothing to control here right now.</div>`);
+    this._refit = true;
+  }
+
   /** Any Home Assistant card, with its own visibility rules. */
   async _embed(box, config) {
     const wrap = document.createElement("div");
     wrap.className = "emb";
+    if (typeof config?.entity === "string" && [...CONTROLS, ...SWITCHES, "camera"].includes(dom(config.entity))) wrap.dataset.dev = config.entity;
     box.appendChild(wrap);
     let el;
     try {
@@ -1145,17 +1174,17 @@ class DuskDashboardCard extends Base {
         const n = esc((c.names?.[i] || st[i].attributes.friendly_name || i).split(" ")[0]), pic = st[i].attributes.entity_picture, w = st[i].state;
         return `<button class="chip ${w === "home" ? "on" : ""}" data-a="more" data-v="${esc(i)}"><i ${pic ? `style="background-image:url('${esc(pic)}')"` : ""}>${pic ? "" : n[0]}</i><span>${n}<br><small>${w === "home" ? "Home" : w === "not_home" ? "Away" : w === "unknown" || w === "unavailable" ? "No location" : esc(w)}</small></span></button>`;
       }).join("")}${c.guest_mode && st[c.guest_mode] ? `<button class="chip ${st[c.guest_mode].state === "on" ? "on" : ""}" data-a="toggle" data-v="${esc(c.guest_mode)}" aria-pressed="${st[c.guest_mode].state === "on"}"><i>${ic("mdi:account-multiple-plus-outline")}</i><span>Guests<br><small>${st[c.guest_mode].state === "on" ? "Guest mode on" : "Off"}</small></span></button>` : ""}</div>`);
-    const doors = Object.keys(st).filter((i) => (dom(i) === "lock" || (dom(i) === "cover" && st[i].attributes.device_class === "garage")) && !isHidden(h, c, i)).sort((a, b) => (dom(a) < dom(b) ? 1 : -1));
+    const doors = Object.keys(st).filter((i) => (dom(i) === "lock" || (dom(i) === "cover" && st[i].attributes.device_class === "garage")) && !isHidden(h, c, i) && !away(h, i)).sort((a, b) => (dom(a) < dom(b) ? 1 : -1));
     const sensors = att.filter((a) => !doors.includes(a.id));
     this._slot("sec", `<div class="ph">${ic("mdi:shield-home-outline")}Security<span class="sp"></span>${this._link("security")}</div><div class="col">${this._alarm()}<div class="two">${doors.map((i) => this._item(i, { sec: true })).join("")}</div>
       ${sensors.length ? `<button class="b warn" data-a="${sensors.length > 1 ? "nav" : "more"}" data-v="${esc(sensors.length > 1 ? this._path("security") : sensors[0].id)}">${ic(sensors[0].icon)}<span class="t"><b>${esc(sensors.length > 1 ? `${sensors.length} open` : nameOf(h, c, sensors[0].id, false))}</b><span>${esc(sensors.length > 1 ? sensors.map((x) => nameOf(h, c, x.id, false)).join(", ") : sensors[0].text)}</span></span></button>` : ""}</div>`);
-    const sc = (c.scenes || []).filter((x) => st[x.entity]);
+    const sc = (c.scenes || []).filter((x) => st[x.entity] && !(away(h, x.entity)));
     this.shadowRoot.querySelector('[data-s="scn"]').hidden = !sc.length;
     this._slot("scn", `<div class="sgrid">${sc.map((x) => {
       const k = `scene:${x.name}`, run = st[x.entity].state === "on" && dom(x.entity) === "script";
       return `<button class="b ${this._sure(k) ? "sure" : run ? "on" : ""}" data-a="scene" data-v="${esc(x.name)}">${ic(x.icon || "mdi:creation-outline")}<span class="t"><b>${esc(this._sure(k) ? "Tap again to run" : x.name)}</b>${run ? "<span>Running</span>" : ""}</span></button>`;
     }).join("")}</div>`);
-    const fav = (c.favorite_lights || []).filter((i) => st[i] && !on.includes(i));
+    const fav = (c.favorite_lights || []).filter((i) => st[i] && !away(h, i) && !on.includes(i));
     const where = (i) => h.areas?.[c.rooms?.[i] || areaOf(h, i)]?.name || "";
     this._slot("lights", `<div class="ph">${ic("mdi:lightbulb-outline")}Lights<span class="sp"></span>${on.length ? `<button class="lk" data-a="alloff">${this._sure("alloff") ? "Tap again" : "All off"}</button>` : ""}${this._link("rooms")}</div>${on.length || fav.length ? this._fitList("Lights", [...on, ...fav].map((i) => this._item(i, { sub: where(i) || " " })), "two") : `<div class="empty">All lights are off. Open Rooms to turn one on.</div>`}`);
     const cl = this._climates();
@@ -1166,7 +1195,7 @@ class DuskDashboardCard extends Base {
 
   _climates() {
     const h = this._hass, lv = (i) => { const f = h.areas?.[areaOf(h, i)]?.floor_id; return h.floors?.[f]?.level ?? { second_floor: 2, first_floor: 1, basement: -1 }[f] ?? 0; };
-    return Object.keys(h.states).filter((i) => dom(i) === "climate" && !isHidden(h, this.c, i)).sort((a, b) => lv(b) - lv(a));
+    return Object.keys(h.states).filter((i) => dom(i) === "climate" && !isHidden(h, this.c, i) && !away(h, i)).sort((a, b) => lv(b) - lv(a));
   }
 
   get firstPage() { return boards[this._base]?.views?.[0]?.path || ""; }
@@ -1223,7 +1252,7 @@ class DuskDashboardCard extends Base {
     const tabs = `<div class="tabs" role="tablist"><button class="${tab === "o" ? "on" : ""}" data-a="tab" data-v="o">${ic("mdi:shield-home-outline")}Overview</button>${groups.map((g, i) => `<button class="${tab === String(i) ? "on" : ""}" data-a="tab" data-v="${i}">${ic(g.icon || "mdi:cctv")}${esc(g.name)}</button>`).join("")}</div>`;
     this._slot("tabs", tabs);
     this._slot("mtabs", tabs);
-    const list = (g) => (g?.entities || Object.keys(st).filter((i) => dom(i) === "camera" && h.entities?.[i]?.platform === g?.integration)).filter((i) => st[i] && !isHidden(h, c, i));
+    const list = (g) => (g?.entities || Object.keys(st).filter((i) => dom(i) === "camera" && h.entities?.[i]?.platform === g?.integration)).filter((i) => st[i] && !isHidden(h, c, i) && !away(h, i));
     const cam = (i) => {
       const dev = h.entities?.[i]?.device_id, mv = dev && Object.keys(st).some((x) => h.entities?.[x]?.device_id === dev && dom(x) === "binary_sensor" && ["motion", "occupancy"].includes(st[x].attributes.device_class) && st[x].state === "on");
       return `<button class="cam ${mv ? "mv" : ""}" data-a="more" data-v="${esc(i)}">${GONE.includes(st[i].state) && st[i].state !== "unknown" ? "<em>Camera unavailable</em>" : `<img alt="" loading="lazy" data-cam="${esc(i)}">`}<span>${esc(nameOf(h, c, i, false))}${mv ? " · Motion" : ""}</span></button>`;
@@ -1232,11 +1261,11 @@ class DuskDashboardCard extends Base {
     else {
       const sens = Object.keys(st).filter((i) => dom(i) === "binary_sensor" && ["door", "window", "garage_door", "opening"].includes(st[i].attributes.device_class) && !isHidden(h, c, i))
         .sort((a, b) => (st[b].state === "on") - (st[a].state === "on") || (st[a].attributes.device_class === "window") - (st[b].attributes.device_class === "window") || nameOf(h, c, a, false).localeCompare(nameOf(h, c, b, false)));
-      const openN = sens.filter((i) => st[i].state === "on").length;
-      const doors = Object.keys(st).filter((i) => (dom(i) === "lock" || (dom(i) === "cover" && st[i].attributes.device_class === "garage")) && !isHidden(h, c, i)).sort((a, b) => (dom(a) < dom(b) ? 1 : -1));
-      const main = (c.main_cameras || list(groups[0]).slice(0, 4)).filter((i) => st[i]);
+      const openN = sens.filter((i) => st[i].state === "on").length, mute = sens.filter((i) => GONE.includes(st[i].state)).length;
+      const doors = Object.keys(st).filter((i) => (dom(i) === "lock" || (dom(i) === "cover" && st[i].attributes.device_class === "garage")) && !isHidden(h, c, i) && !away(h, i)).sort((a, b) => (dom(a) < dom(b) ? 1 : -1));
+      const main = (c.main_cameras || list(groups[0]).slice(0, 4)).filter((i) => st[i] && !away(h, i));
       this._slot("secu", `<div class="secu"><div class="col" style="gap:12px"><div class="panel col">${this._alarm()}</div><div class="panel"><div class="ph">${ic("mdi:lock-outline")}Locks & garage</div><div class="two">${doors.map((i) => this._item(i, { sec: true })).join("")}</div></div>
-        <div class="panel grow"><div class="ph">${ic("mdi:door")}Doors & windows<span class="sp"></span><span class="lk">${openN ? `${openN} open` : "All closed"}</span></div>${this._fitList("Doors & windows", sens.map((i) => { const o = st[i].state === "on", u = GONE.includes(st[i].state), win = st[i].attributes.device_class === "window"; return `<button class="row ${o ? "w" : u ? "u" : ""}" data-a="more" data-v="${esc(i)}">${ic(win ? (o ? "mdi:window-open-variant" : "mdi:window-closed-variant") : o ? "mdi:door-open" : "mdi:door-closed")}<span>${esc(nameOf(h, c, i, false))}</span>${o ? "<b>Open</b>" : u ? "<b>No signal</b>" : `<b class="ok" role="img" aria-label="Closed"></b>`}</button>`; }), "drs")}</div></div>
+        <div class="panel grow"><div class="ph">${ic("mdi:door")}Doors & windows<span class="sp"></span><span class="lk">${[openN && `${openN} open`, mute && `${mute} not reporting`].filter(Boolean).join(" · ") || "All closed"}</span></div>${this._fitList("Doors & windows", sens.filter((i) => !GONE.includes(st[i].state)).map((i) => { const o = st[i].state === "on", win = st[i].attributes.device_class === "window"; return `<button class="row ${o ? "w" : ""}" data-a="more" data-v="${esc(i)}">${ic(win ? (o ? "mdi:window-open-variant" : "mdi:window-closed-variant") : o ? "mdi:door-open" : "mdi:door-closed")}<span>${esc(nameOf(h, c, i, false))}</span>${o ? "<b>Open</b>" : `<b class="ok" role="img" aria-label="Closed"></b>`}</button>`; }), "drs")}</div></div>
         <div class="cams">${main.map(cam).join("")}</div></div>`);
     }
     this._cams(true);
@@ -1423,6 +1452,145 @@ class DuskStatsCard extends Base {
   }
 }
 
+/* ---- devices that don't answer ---- */
+const MAIN = [...CONTROLS, "camera", "alarm_control_panel", "siren", "water_heater"];
+const SIDE = ["button", "event", "update", "scene", "notify", "tts", "stt", "conversation"];
+
+/** Devices whose main entities are all unavailable: [{key, name, area, platform, ids, main}]. One dead extra of a working device doesn't count. */
+export function offline(hass, cfg = {}) {
+  const by = {}, out = [];
+  for (const [id, st] of Object.entries(hass.states)) {
+    const e = hass.entities?.[id];
+    if (!e) continue;
+    if (e.device_id) (by[e.device_id] ||= []).push(id);
+    else if (st.state === "unavailable" && [...MAIN, "switch"].includes(dom(id))) out.push({ key: id, name: nameOf(hass, cfg, id, false), area: hass.areas?.[e.area_id]?.name, platform: e.platform, ids: [id], main: id });
+  }
+  const dead = (i) => hass.states[i].state === "unavailable";
+  for (const [key, ids] of Object.entries(by)) {
+    const d = hass.devices?.[key] || {};
+    if (d.entry_type === "service" || !ids.some(dead)) continue;
+    const top = ids.filter((i) => MAIN.includes(dom(i)) && !hass.entities[i].entity_category), main = top.length ? top : ids.filter((i) => !SIDE.includes(dom(i)));
+    if (!main.length || !main.every(dead)) continue;
+    const plat = (i) => hass.entities[i].platform;
+    out.push({ key, device: true, name: String(d.name_by_user || d.name || nameOf(hass, cfg, main[0], false)).replace(/\s+/g, " "), area: hass.areas?.[d.area_id || hass.entities[main[0]].area_id]?.name, platform: ids.map(plat).find((p) => p && p !== "switch_as_x") || plat(main[0]), ids: ids.filter(dead), main: main[0] });
+  }
+  return out.filter((x) => !(cfg.hide || []).includes(x.key) && !(cfg.hide || []).includes(x.main));
+}
+
+/** From a history: when the entity last had a value ({t}), or since when it surely hasn't ({before}). Times in ms. */
+export function lastValue(rows) {
+  let t = 0;
+  const at = (r) => (r.lc ?? r.lu) * 1000;
+  for (let i = 0; i + 1 < (rows || []).length; i++) if (!["unavailable", "unknown", ""].includes(rows[i].s)) t = Math.max(t, at(rows[i + 1]));
+  return t ? { t } : rows?.length ? { before: at(rows[0]) } : {};
+}
+
+/** "2026-12-21T16:47:48" as Home Assistant writes local times without a zone. */
+export function zoned(text, tz) {
+  const u = Date.parse(/Z|[+-]\d\d:?\d\d$/.test(text) ? text : `${text}Z`);
+  if (!tz || u !== Date.parse(`${text}Z`)) return u;
+  const off = (x) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(x).map((q) => [q.type, +q.value])); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - x; };
+  return u - off(u - off(u));
+}
+
+export function ago(ms) {
+  const m = Math.round(ms / 6e4), h = Math.round(m / 60), d = Math.round(h / 24), n = (x, w) => `${x} ${w}${x === 1 ? "" : "s"} ago`;
+  return m < 2 ? "Just now" : m < 60 ? n(m, "minute") : h < 36 ? n(h, "hour") : d < 60 ? n(d, "day") : n(Math.round(d / 30.4), "month");
+}
+
+/** A list of rows {key, a, b, c, d}: name and place on the left, two lines on the right. More than `max` rows open in a window. */
+class DuskList extends Base {
+  constructor() { super(); this.attachShadow({ mode: "open" }); }
+  setConfig(c) { this.c = c || {}; this._h = null; }
+  getCardSize() { return 6; }
+  _show(head, rows) {
+    const max = Number(this.c.max) || 99, row = (x) => `<button data-v="${esc(x.key)}"><span><b>${esc(x.a)}</b><small>${esc(x.b)}</small></span><span class="r"><b>${esc(x.c)}</b><small>${esc(x.d)}</small></span></button>`;
+    const cut = rows.length > max ? max - 1 : rows.length, left = rows.length - cut;
+    const html = `<p>${esc(head)}</p>${rows.slice(0, cut).map(row).join("")}${left ? `<button class="m" data-m>+${left} more</button>` : ""}`, all = rows.map(row).join("");
+    if (html + all === this._h) return;
+    this._h = html + all;
+    const open = this.shadowRoot.querySelector("dialog")?.open;
+    this.shadowRoot.innerHTML = `<style>:host{display:block}:host,dialog{color:#edf1f6;font-family:"Dusk Sans",system-ui,sans-serif}p{margin:0 0 4px;font-size:13.5px;color:#c9d0d8}button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:12px;align-items:center;min-height:46px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1);cursor:pointer}button:focus-visible{outline:2px solid #f2ce78;border-radius:8px}
+      b,small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}b{font-size:14px;font-weight:600}small{font-size:12.5px;color:#c9d0d8}.r{text-align:right}.m{display:block;text-align:center;font-size:14px;font-weight:600;color:#f2ce78;line-height:34px}
+      dialog{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 48px);overflow:auto;padding:16px 20px;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:#36383d}dialog::backdrop{background:rgba(8,12,18,.6)}</style>${html}<dialog aria-label="${esc(head)}"><p>${esc(head)}</p>${all}<button class="m" data-x>Close</button></dialog>`;
+    const dl = this.shadowRoot.querySelector("dialog");
+    this.shadowRoot.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { dl.close(); this._open(b.dataset.v); }));
+    const m = this.shadowRoot.querySelector("[data-m]");
+    if (m) m.onclick = () => dl.showModal();
+    dl.querySelector("[data-x]").onclick = () => dl.close();
+    dl.onclick = (ev) => { if (ev.target === dl) dl.close(); };
+    if (open && left) dl.showModal();
+  }
+}
+
+/** Updates that wait to be installed: [{id, name, from, to, busy}] */
+export function updates(hass, cfg = {}) {
+  return Object.entries(hass.states).filter(([id, s]) => dom(id) === "update" && s.state === "on" && !hass.entities?.[id]?.hidden && !(cfg.hide || []).includes(id)).map(([id, s]) => {
+    const a = s.attributes, f = String(a.friendly_name || id).replace(/\s+(update|firmware)$/i, "");
+    return { id, name: f || a.title, from: a.installed_version || "?", to: a.latest_version || "?", busy: a.in_progress === true || typeof a.in_progress === "number", platform: hass.entities?.[id]?.platform };
+  }).sort((x, y) => x.name.localeCompare(y.name));
+}
+
+class DuskUpdatesCard extends DuskList {
+  set hass(h) {
+    this._hass = h;
+    const l = updates(h, this.c);
+    this._show(l.length ? `${l.length} waiting · tap to read or install` : "Everything is up to date.", l.map((x) => ({ key: x.id, a: x.name, b: h.localize?.(`component.${x.platform}.title`) || cap(x.platform), c: x.busy ? "Installing…" : x.to, d: `now ${x.from}` })));
+  }
+  _open(id) { this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true })); }
+}
+
+class DuskOfflineCard extends DuskList {
+  constructor() { super(); this._seen = {}; }
+  set hass(h) {
+    this._hass = h;
+    if (this._st === h.states) return;
+    this._st = h.states;
+    this._list = offline(h, this.c);
+    const key = this._list.map((x) => x.key).sort().join();
+    if (key !== this._key || Date.now() - this._t > 15 * 6e4) { this._key = key; this._t = Date.now(); this._load(); }
+    this._draw();
+  }
+
+  async _load() {
+    const h = this._hass, l = this._list, ids = l.flatMap((x) => x.ids), start = (days) => new Date(Date.now() - days * 864e5).toISOString();
+    if (!ids.length) return;
+    const sens = ids.filter((i) => h.states[i].attributes.state_class);
+    const [his, sta, zha] = await Promise.all([
+      h.callWS({ type: "history/history_during_period", start_time: start(60), entity_ids: ids, minimal_response: true, no_attributes: true, significant_changes_only: false }).catch(() => ({})),
+      sens.length ? h.callWS({ type: "recorder/statistics_during_period", start_time: start(730), statistic_ids: sens, period: "day", types: ["state", "mean"] }).catch(() => ({})) : {},
+      l.some((x) => x.platform === "zha") ? h.callWS({ type: "zha/devices" }).catch(() => []) : [],
+    ]);
+    for (const x of l) {
+      const z = zha.find?.((d) => d.device_reg_id === x.key)?.last_seen, v = x.ids.map((i) => lastValue(his[i])), t = Math.max(0, ...v.map((q) => q.t || 0));
+      const s = Math.max(0, ...x.ids.map((i) => sta[i]?.at(-1)?.start || 0)), b = v.map((q) => q.before).filter(Boolean);
+      const zt = typeof z === "number" ? z * 1000 : z ? zoned(z, h.config?.time_zone) : 0;
+      this._seen[x.key] = zt ? { t: zt } : t ? { t } : s ? { t: s, day: true } : b.length ? { before: Math.min(...b) } : {};
+    }
+    this._draw();
+  }
+
+  _draw() {
+    const h = this._hass, tz = h.config?.time_zone, now = Date.now(), seen = (x) => this._seen[x.key] || {};
+    const date = (t, time) => new Date(t).toLocaleString([], { month: "short", day: "numeric", ...(now - t > 300 * 864e5 ? { year: "numeric" } : {}), ...(time ? { hour: "numeric", minute: "2-digit" } : {}), timeZone: tz });
+    const l = [...this._list].sort((a, b) => (seen(b).t || 0) - (seen(a).t || 0) || a.name.localeCompare(b.name));
+    this._show(l.length ? `${l.length} device${l.length > 1 ? "s" : ""} · last contact` : "Every device answers.", l.map((x) => {
+      const s = seen(x), w = s.t ? [ago(now - s.t), date(s.t, !s.day)] : s.before ? [`Before ${date(s.before)}`, "No older record"] : this._seen[x.key] ? ["Unknown", "No record"] : ["…", ""];
+      return { key: x.key, a: x.name, b: [x.area, h.localize?.(`component.${x.platform}.title`) || cap(x.platform)].filter(Boolean).join(" · "), c: w[0], d: w[1] };
+    }));
+  }
+
+  /** Admins get the device's own settings page, everybody else its details. */
+  _open(key) {
+    const x = this._list.find((q) => q.key === key);
+    if (!x) return;
+    if (x.device && this._hass.user?.is_admin) {
+      history.pushState(null, "", `/config/devices/device/${key}`);
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+    } else this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: x.main }, bubbles: true, composed: true }));
+  }
+}
+
 if (typeof customElements !== "undefined") {
   if (!document.getElementById("dusk-font")) {
     const s = document.createElement("style");
@@ -1432,7 +1600,9 @@ if (typeof customElements !== "undefined") {
   }
   if (!customElements.get("dusk-dashboard-card")) customElements.define("dusk-dashboard-card", DuskDashboardCard);
   if (!customElements.get("dusk-stats-card")) customElements.define("dusk-stats-card", DuskStatsCard);
-  (window.customCards ||= []).push({ type: "dusk-dashboard-card", name: "Dusk Dashboard", description: "A full-screen page: home, rooms, climate, security or your own cards.", preview: false }, { type: "dusk-stats-card", name: "Dusk Stats", description: "Sensor values with bars.", preview: false });
+  if (!customElements.get("dusk-offline-card")) customElements.define("dusk-offline-card", DuskOfflineCard);
+  if (!customElements.get("dusk-updates-card")) customElements.define("dusk-updates-card", DuskUpdatesCard);
+  (window.customCards ||= []).push({ type: "dusk-updates-card", name: "Dusk Updates", description: "Updates that wait to be installed.", preview: false }, { type: "dusk-offline-card", name: "Dusk Not Responding", description: "Devices that do not answer, and when they last did.", preview: false }, { type: "dusk-dashboard-card", name: "Dusk Dashboard", description: "A full-screen page: home, rooms, climate, security or your own cards.", preview: false }, { type: "dusk-stats-card", name: "Dusk Stats", description: "Sensor values with bars.", preview: false });
   console.info(`%c DUSK %c ${VERSION} `, "background:#c9a24b;color:#2a2112;border-radius:3px 0 0 3px", "background:#333;color:#fff;border-radius:0 3px 3px 0");
 }
 

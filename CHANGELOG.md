@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — 2026-12-25
+
+- **What doesn't respond is no longer shown**: lights, plugs, switches, locks, thermostats, speakers, cameras and robots disappear from every page while they are unavailable and come back by themselves. The line under the greeting still says when a door or lock sensor isn't reporting.
+- **New card `custom:dusk-offline-card`**: a repair list of all devices that don't respond, with room, integration and when they last did (from history, long-term statistics or ZHA). A tap opens the device's page. `hide` leaves out devices or entities.
+- **New card `custom:dusk-updates-card`**: all updates that wait to be installed; a tap opens the notes and the install button. Both lists take `max`; the rest opens in a window.
+- `cards` pages: a column can hold framed groups, `{panel: true, title, icon, cards}`.
+
 ## 0.6.1 — 2026-12-25
 
 - With your own pictures, the drawings no longer flash up while a page opens.
