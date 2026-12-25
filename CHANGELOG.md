@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 — 2026-12-25
+
+- **New page `lights`**: every light in the house by floor, with its room, dimmers, how many are on and "All off" per floor or for everything (second tap). New lights appear by themselves. "View all" next to Lights on the home page opens it when the dashboard has such a view.
+
 ## 0.8.0 — 2026-12-25
 
 - **The greeting uses your name**: "Good morning, Kim" for logins that belong to a person in Home Assistant. Logins without a person, such as a wall tablet's, keep the plain greeting. `greet_names: false` turns names off.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -280,4 +280,13 @@ test("the greeting knows people, not shared logins", () => {
   assert.equal(firstName(h, { greet_names: false }), "");
   assert.equal(firstName({ ...h, user: { id: "wall" } }), "");
   assert.equal(firstName({ states: h.states }), "");
+});
+
+test("lights page: all lights by floor, without hidden or silent ones", () => {
+  const h = hass(), f = lightFloors(h, cfg);
+  assert.deepEqual(f.map((x) => [x.name, x.lights.map((l) => l.id).sort(), x.on, x.cols]), [["Top", ["light.attic"], [], 1], ["Ground", ["light.den_ceiling", "light.den_lamp"], ["light.den_lamp"], 1], ["Outside", ["light.path"], ["light.path"], 1]]);
+  h.states["light.attic"] = s("unavailable");
+  assert.equal(lightFloors(h, cfg).some((x) => x.name === "Top"), false);
+  for (let i = 0; i < 9; i++) { h.states[`light.x${i}`] = s("off"); h.entities[`light.x${i}`] = { area_id: "den" }; }
+  assert.equal(lightFloors(h, cfg).find((x) => x.name === "Ground").cols, 2);
 });

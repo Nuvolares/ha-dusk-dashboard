@@ -3,12 +3,12 @@
  *
  * One card fills one panel view; every view of the dashboard shows up in the side rail.
  *   type: custom:dusk-dashboard-card
- *   page: home | rooms | climate | security | energy | cards
+ *   page: home | rooms | lights | climate | security | energy | cards
  *
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.8.0";
+const VERSION = "0.9.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -128,6 +128,13 @@ export function nameOf(hass, cfg, id, short = true) {
   return short ? shortName(n, hass.areas?.[cfg.rooms?.[id] || areaOf(hass, id)]?.name) : n.replace(/\s+/g, " ").trim();
 }
 
+/** All lights by floor, each with its room; a floor with many lights gets more columns. */
+export function lightFloors(hass, cfg) {
+  return houseModel(hass, cfg).map((f) => {
+    const l = f.rooms.flatMap((r) => r.items.filter((i) => dom(i) === "light").map((id) => ({ id, room: r.name })));
+    return { id: f.id, name: f.name, lights: l, on: l.filter((x) => hass.states[x.id].state === "on").map((x) => x.id), cols: Math.min(3, Math.ceil(l.length / 8)) };
+  }).filter((f) => f.lights.length);
+}
 export function lightsOn(hass, cfg) {
   return Object.keys(hass.states).filter((i) => dom(i) === "light" && hass.states[i].state === "on" && !isHidden(hass, cfg, i));
 }
@@ -411,6 +418,9 @@ input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; hei
 input[type=range]::-webkit-slider-runnable-track { height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--fc, var(--gold)) var(--p, 0%), rgba(10,14,22,.5) var(--p, 0%)); } input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6da, #e4c068 70%); box-shadow: 0 2px 6px rgba(0,0,0,.45); }
 input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; background: rgba(10,14,22,.5); } input[type=range]::-moz-range-progress { height: 7px; border-radius: 4px; background: var(--fc, var(--gold)); } input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #ecd08a; }
 .sl.on { --fc: #7a5a1d; }
+/* lights */
+.lts { display: grid; gap: 12px; } .lts > * { min-width: 0; } .lts .panel { align-self: start; padding: 12px; } .lts .ph { margin: 0 4px 8px; } .lts .ph .lk { color: var(--gold); white-space: nowrap; } .lg { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 8px; align-items: start; } .lg .b { min-height: 52px; padding: 7px 12px; gap: 10px; } .lg .sl { padding-bottom: 8px; } .lg .sl .b { min-height: 48px; } .lf { display: flex; flex-direction: column; gap: 14px; } .lts .lf .panel { align-self: stretch; }
+.lsum { margin-top: auto; padding: 4px 6px; } .lsum .huge { font-size: clamp(56px, 7vw, 92px); letter-spacing: -4px; line-height: .95; text-shadow: 0 4px 24px rgba(0,0,0,.5); } .lsum .cond { font-size: 17px; font-weight: 500; text-shadow: 0 2px 12px rgba(0,0,0,.6); margin: 4px 0 12px; }
 /* climate */
 .clim { height: 100%; display: grid; grid-template-columns: minmax(0,1.1fr) minmax(340px,1fr); gap: 18px; } .clim > * { min-height: 0; } .wxl { display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; padding: 4px 6px; } .wxl .huge { font-size: clamp(64px, 9vw, 112px); font-weight: 400; letter-spacing: -5px; line-height: .95; text-shadow: 0 4px 24px rgba(0,0,0,.5); } .wxl .huge sup { font-size: .32em; letter-spacing: 0; } .wxl .cond { font-size: 20px; font-weight: 500; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
 .fc { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); } .fc div { text-align: center; font-size: 13px; line-height: 1.5; } .fc small { color: var(--mut); display: block; } .fc ha-icon { --mdc-icon-size: 26px; color: var(--gold); margin: 5px 0; } .fc b { font-weight: 600; } .fc em { font-style: normal; color: var(--mut); }
@@ -443,7 +453,7 @@ const PHONE = `
 .rail { order: 3; flex-direction: row; margin: 0 8px 8px; padding: 5px; border-radius: 20px; } .nv { flex: 1 0 78px; min-height: 66px; max-height: none; font-size: 12.5px; gap: 6px; } .nv ha-icon { --mdc-icon-size: 29px; } .nv i { left: calc(50% + 7px); top: calc(50% - 30px); font-size: 12.5px; line-height: 20px; min-width: 20px; border-radius: 10px; } .nv.menu { margin: 0; flex: 0 0 70px; border: 0; }
 .main { padding: 0 12px 12px; overflow: auto; } .home, .rooms, .clim, .secu { display: flex; flex-direction: column; height: auto; gap: 12px; } .home > *, .rooms > *, .clim > *, .secu > * { flex: none; min-width: 0; align-self: stretch; }
 .hero { min-height: 292px; } .fc { grid-template-columns: repeat(6, minmax(0,1fr)); padding: 12px 6px; } .fc div { font-size: 12.5px; } .th:not(.mini) .rw { flex-wrap: wrap; row-gap: 10px; } .th:not(.mini) .rd { flex: 1 0 100%; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cw.fill .cc { height: auto; } .cw.fill .emb, .cw.fill .emb > * { flex: none; height: var(--ph, auto); } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
-.doll { height: 300px; } .rs { left: 12px; top: 12px; font-size: 24px; min-height: 50px; max-width: calc(100% - 86px); } .ra { right: 12px; top: 12px; width: 50px; height: 50px; } .ri { left: 12px; bottom: 12px; } .pk { left: 0; right: 0; top: 70px; grid-template-columns: 1fr 1fr; padding: 10px; gap: 10px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
+.lts { grid-template-columns: minmax(0,1fr) !important; } .lf { flex-direction: column-reverse; } .lsum { margin: 90px 0 0; } .doll { height: 300px; } .rs { left: 12px; top: 12px; font-size: 24px; min-height: 50px; max-width: calc(100% - 86px); } .ra { right: 12px; top: 12px; width: 50px; height: 50px; } .ri { left: 12px; bottom: 12px; } .pk { left: 0; right: 0; top: 70px; grid-template-columns: 1fr 1fr; padding: 10px; gap: 10px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
 .cams { height: auto; grid-template-columns: 1fr; } .cam { aspect-ratio: 16/9; height: auto; } .drs { grid-template-columns: 1fr; } .row { min-height: 44px; font-size: 14px; } .grow { flex: none; } .mtabs { display: block !important; margin-bottom: 12px; } .mtabs .tabs { display: flex; } .mtabs button { flex: 1; justify-content: center; padding: 0 6px; }
 .en { height: auto; grid-template: none; grid-template-columns: 1fr 1fr; } .kp { grid-column: span 1; padding: 12px 14px; } .kp b { font-size: 27px; } .en .big, .en .us, .en .pl { grid-column: 1 / -1; } .en .ct { height: 210px; flex: none; } .en .ph { flex-wrap: wrap; } .ov { padding: 12px; } .rb, .mini .rb { width: 44px; height: 44px; }
 `.replace(/([^{}]+)\{/g, (_, s) => s.split(",").map((x) => (x.includes(".app.phone") ? x : ` .phone ${x.trim()}`)).join(",") + " {");
@@ -686,7 +696,7 @@ class DuskDashboardCard extends Base {
   getCardSize() { return 12; }
 
   setConfig(config) {
-    const pages = ["home", "rooms", "climate", "security", "energy", "cards"];
+    const pages = ["home", "rooms", "lights", "climate", "security", "energy", "cards"];
     if (!pages.includes(config?.page || "home")) throw new Error(`'page' must be one of: ${pages.join(", ")}`);
     this._own = { page: "home", ...config };
     this._built = false;
@@ -902,12 +912,13 @@ class DuskDashboardCard extends Base {
       home: `<div class="home"><div class="hero" data-s="hero"></div><div class="panel sec" data-s="sec"></div><div class="panel scn" data-s="scn"></div>
         <div class="panel third" data-s="lights"></div><div class="panel third" data-s="clim"></div><div class="panel third" data-s="now"></div></div>`,
       rooms: `<div class="rooms"><div class="doll"><div class="rp"></div><div style="display:contents" data-s="doll"></div></div><div class="panel det"><div class="zm"><div data-s="det"></div></div></div></div>`,
+      lights: `<div class="zm"><div class="lts" data-s="lts"></div></div>`,
       climate: `<div class="clim"><div class="wxl" data-s="wxl"></div><div class="zm"><div class="col" style="gap:10px"><div class="col" style="gap:10px" data-s="ths"></div><div class="set" data-e="settings_cards"></div></div></div></div>`,
       energy: `<div class="en" data-s="en"></div>`,
       security: `<div class="mtabs" data-s="mtabs"></div><div class="secw" data-s="secu"></div>`,
       cards: `<div class="cards" style="grid-template-columns:${(c.columns || [{}]).map((x) => `minmax(0,${Number(x.width) || 1}fr)`).join(" ")}">${(c.columns || []).map((x, i) => `<div class="cw zm ${c.fill || x.fill ? "fill" : ""}" ${x.phone_height === "page" ? "data-ph" : Number(x.phone_height) ? `style="--ph:${Number(x.phone_height)}px"` : ""}><div class="cc" data-c="${i}"></div></div>`).join("")}</div>`,
     }[c.page];
-    this.shadowRoot.innerHTML = `<style>${CSS}${PHONE}</style><div class="app"><div class="bg ${c.page === "home" || c.page === "climate" ? "" : "dim"}" data-s="bg"></div>
+    this.shadowRoot.innerHTML = `<style>${CSS}${PHONE}</style><div class="app"><div class="bg ${["home", "lights", "climate"].includes(c.page) ? "" : "dim"}" data-s="bg"></div>
       <header class="top"><div class="tt" data-s="title"></div><div data-s="tabs"></div>${c.page === "home" ? `<div class="hc" data-e="home_cards"></div>` : ""}<div class="cmp"></div><div data-s="ib"></div><div class="wx" data-s="wx"></div><div class="ck" data-s="ck"></div></header>
       <nav class="rail" data-s="rail" aria-label="Pages"></nav><main class="main">${body}</main></div>`;
     this._built = true;
@@ -1139,7 +1150,7 @@ class DuskDashboardCard extends Base {
   /* ---- pieces ---- */
   _sure(key) { return this._ask === key && this._askSt === this._hass.states[key]?.state; }
 
-  _item(id, { sub, sec } = {}) {
+  _item(id, { sub, sec, dim } = {}) {
     const h = this._hass, c = this.c, s = h.states[id];
     if (!s) return "";
     const d = dom(id), gone = GONE.includes(s.state) && !(d === "script"), name = nameOf(h, c, id, !sec), sure = this._sure(id);
@@ -1152,8 +1163,8 @@ class DuskDashboardCard extends Base {
     const bright = d === "light" && !gone && (s.attributes.supported_color_modes || []).some((x) => !["onoff", "unknown"].includes(x));
     if (d === "light" && on && s.attributes.brightness) text = `${Math.round(s.attributes.brightness / 2.55)}%`;
     if (d === "light" && !gone && !on) text = "Tap to turn on";
-    const btn = `<button class="b ${bright && !sub ? "" : on ? "on" : ""} ${sure ? "sure" : cls}" data-a="${act}" data-v="${esc(id)}" ${gone ? "disabled" : ""} ${act === "toggle" ? `aria-pressed="${on}"` : ""}>${ic(icon)}<span class="t"><b>${esc(name)}</b><span>${esc(sub ? `${sub}${on && text !== "On" ? ` · ${text}` : ""}` : text)}</span></span></button>`;
-    if (!bright || sub) return btn;
+    const btn = `<button class="b ${bright && (!sub || dim) ? "" : on ? "on" : ""} ${sure ? "sure" : cls}" data-a="${act}" data-v="${esc(id)}" ${gone ? "disabled" : ""} ${act === "toggle" ? `aria-pressed="${on}"` : ""}>${ic(icon)}<span class="t"><b>${esc(name)}</b><span>${esc(sub ? `${sub}${on && text !== "On" ? ` · ${text}` : ""}` : text)}</span></span></button>`;
+    if (!bright || (sub && !dim)) return btn;
     const p = on ? Math.round((s.attributes.brightness || 0) / 2.55) : 0;
     return `<div class="sl ${on ? "on" : ""}">${btn}<div class="rg"><input type="range" min="0" max="100" value="${p}" style="--p:${p}%" data-r="light" data-v="${esc(id)}" aria-label="${esc(name)} brightness"></div></div>`;
   }
@@ -1201,7 +1212,7 @@ class DuskDashboardCard extends Base {
     }).join("")}</div>`);
     const fav = (c.favorite_lights || []).filter((i) => st[i] && !away(h, i) && !on.includes(i));
     const where = (i) => h.areas?.[c.rooms?.[i] || areaOf(h, i)]?.name || "";
-    this._slot("lights", `<div class="ph">${ic("mdi:lightbulb-outline")}Lights<span class="sp"></span>${on.length ? `<button class="lk" data-a="alloff">${this._sure("alloff") ? "Tap again" : "All off"}</button>` : ""}${this._link("rooms")}</div>${on.length || fav.length ? this._fitList("Lights", [...on, ...fav].map((i) => this._item(i, { sub: where(i) || " " })), "two") : `<div class="empty">All lights are off. Open Rooms to turn one on.</div>`}`);
+    this._slot("lights", `<div class="ph">${ic("mdi:lightbulb-outline")}Lights<span class="sp"></span>${on.length ? `<button class="lk" data-a="alloff">${this._sure("alloff") ? "Tap again" : "All off"}</button>` : ""}${this._link("lights") || this._link("rooms")}</div>${on.length || fav.length ? this._fitList("Lights", [...on, ...fav].map((i) => this._item(i, { sub: where(i) || " " })), "two") : `<div class="empty">All lights are off. Open ${this._path("lights") ? "Lights" : "Rooms"} to turn one on.</div>`}`);
     const cl = this._climates();
     this._slot("clim", `<div class="ph">${ic("mdi:thermometer")}Climate<span class="sp"></span>${this._link("climate")}</div>${cl.length ? this._fitList("Climate", cl.map((i) => this._thermo(i, true))) : `<div class="empty">No thermostats found.</div>`}`);
     const ev = happening(h, c);
@@ -1248,6 +1259,16 @@ class DuskDashboardCard extends Base {
       ${this._pick ? `<div class="pk" role="listbox" aria-label="Rooms">${floors.map((f) => `<div><small>${esc(f.name)}</small>${f.rooms.map(row).join("")}</div>`).join("")}</div>` : ""}`);
     const grp = (t, ds) => { const l = sel.items.filter((i) => ds.includes(dom(i))); return l.length ? `<div class="grp">${t}${t === "Lights" && sel.lit ? `<button class="lk" data-a="roomoff" data-v="${esc(sel.id)}">All off</button>` : ""}</div><div class="col ${ds[0] !== "climate" && l.length > 1 && sel.items.length > 4 ? "duo" : ""}">${l.map((i) => (dom(i) === "climate" ? this._thermo(i) : this._item(i))).join("")}</div>` : ""; };
     this._slot("det", `${grp("Lights", ["light"])}${grp("Climate", ["climate"])}${grp("Air & fans", ["fan", "humidifier"])}${grp("Doors", ["lock", "cover"])}${grp("Sound & TV", ["media_player"])}${grp("Devices", ["vacuum", "lawn_mower", "valve"])}${grp("Plugs & switches", SWITCHES)}`);
+  }
+
+  _p_lights(h, c) {
+    const fl = lightFloors(h, c), on = fl.flatMap((f) => f.on).length, n = fl.flatMap((f) => f.lights).length;
+    const off = (key, act, v, few) => (few ? `<button class="lk" data-a="${act}" data-v="${esc(v)}">${this._sure(key) ? "Tap again" : "All off"}</button>` : "");
+    const floor = (f) => `<div class="panel"><div class="ph">${ic(f.id === "_outside" ? "mdi:tree-outline" : "mdi:lightbulb-group-outline")}${esc(f.name)}<span class="sp"></span>${off(`floor:${f.id}`, "flooroff", f.id, f.on.length)}</div><div class="lg" style="--k:${f.cols}">${f.lights.map((x) => this._item(x.id, { sub: x.room, dim: true })).join("")}</div></div>`;
+    const sum = `<div class="lsum"><div class="huge">${on}</div><div class="cond">${on === 1 ? "light" : "lights"} on · ${n} in total</div>${on ? `<button class="b" data-a="everyoff">${ic("mdi:lightbulb-off-outline")}<span class="t"><b>${this._sure("everyoff") ? "Tap again" : "Turn all off"}</b></span></button>` : ""}</div>`;
+    const el = this.shadowRoot.querySelector(".lts");
+    if (el) el.style.gridTemplateColumns = fl.map((f) => `minmax(0,${f.cols}fr)`).join(" ");
+    this._slot("lts", fl.length ? fl.map((f, i) => (i ? floor(f) : `<div class="lf">${floor(f)}${sum}</div>`)).join("") : `<div class="panel empty">No lights found in your areas.</div>`);
   }
 
   _p_climate(h, c) {
@@ -1435,6 +1456,8 @@ class DuskDashboardCard extends Base {
       arm: () => this._call("alarm_control_panel", `alarm_arm_${v}`, { entity_id: this.c.alarm }),
       reset: () => this._call("counter", "reset", { entity_id: v }),
       alloff: () => this._confirm("alloff") && this._call("light", "turn_off", { entity_id: lightsOn(h, this.c) }),
+      everyoff: () => this._confirm("everyoff") && this._call("light", "turn_off", { entity_id: lightFloors(h, this.c).flatMap((f) => f.on) }),
+      flooroff: () => this._confirm(`floor:${v}`) && this._call("light", "turn_off", { entity_id: lightFloors(h, this.c).find((f) => f.id === v)?.on || [] }),
       roomoff: () => { const r = houseModel(h, this.c).flatMap((f) => f.rooms).find((x) => x.id === v); this._call("light", "turn_off", { entity_id: r.items.filter((i) => dom(i) === "light" && h.states[i].state === "on") }); },
       room: () => { this._room = v; this._pick = false; },
       pick: () => { this._pick = !this._pick; },

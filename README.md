@@ -14,6 +14,7 @@ One card fills one view. All views of the dashboard appear in the bar on the lef
 |---|---|
 | `home` | House, people, alarm, locks, scenes, lights, thermostats and what is going on right now |
 | `rooms` | One room at a time: a picture, a menu with all rooms by floor, and its lights and devices |
+| `lights` | All lights by floor, with dimmers and "All off" |
 | `climate` | Weather, forecast and thermostats |
 | `security` | Alarm, locks, garage doors, doors and windows, cameras |
 | `energy` | Electricity: this month with a forecast, days and months, a usual day, smart plugs |
