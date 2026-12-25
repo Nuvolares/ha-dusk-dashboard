@@ -1,0 +1,9 @@
+{
+  "name": "dusk-dashboard-card",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --check dusk-dashboard-card.js && node --test"
+  }
+}
