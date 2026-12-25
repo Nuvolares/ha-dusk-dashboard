@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 — 2026-12-25
+
+- Works with [Dusk Companion](https://github.com/Nuvolares/ha-dusk-companion): doorbell popup, voice card, voice timers, messages, a clock when nobody is around and back to the first page. Its small signs appear in the dashboard's header.
+- Links to a room: `/your-dashboard/rooms#kitchen`, or `#floor:first_floor` for a floor.
+
 ## 0.5.0 — 2026-12-25
 
 - **An envelope beside the weather, on every page**: how much is new (doorbell, motion, packages, weather alerts, water and smoke), and on a tap what doorbells and cameras saw in the last 24 hours. New cameras are found by themselves. A tap on a weather alert opens the NWS Alerts card's window. `inbox: false` hides it.

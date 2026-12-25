@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.5.0";
+const VERSION = "0.6.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -695,6 +695,14 @@ class DuskDashboardCard extends Base {
     this._camT = setInterval(() => this._cams(), 20000);
     this._fit = () => this._size();
     window.addEventListener("resize", this._fit);
+    this._ev = (ev) => { // from Dusk Companion: a room was asked for, or nobody touched the screen for a while
+      this._hash = ev.type === "dusk-show" ? null : this._hash;
+      this._all = null;
+      this._pick = false;
+      if (ev.type === "dusk-reset") this._tab = null;
+      this._draw();
+    };
+    for (const e of ["dusk-show", "dusk-reset"]) window.addEventListener(e, this._ev);
     live.add(this);
     if (typeof ResizeObserver !== "undefined") {
       this._wo = new ResizeObserver(() => { if (this.clientWidth !== this._w) this._size(); });
@@ -710,6 +718,7 @@ class DuskDashboardCard extends Base {
     clearInterval(this._clock);
     clearInterval(this._camT);
     window.removeEventListener("resize", this._fit);
+    for (const e of ["dusk-show", "dusk-reset"]) window.removeEventListener(e, this._ev);
     this._wo?.disconnect();
     live.delete(this);
     setTimeout(() => { if (!live.size) this._chrome(false); }, 50); // not when just changing pages
@@ -877,7 +886,7 @@ class DuskDashboardCard extends Base {
       cards: `<div class="cards" style="grid-template-columns:${(c.columns || [{}]).map((x) => `minmax(0,${Number(x.width) || 1}fr)`).join(" ")}">${(c.columns || []).map((x, i) => `<div class="cw zm ${c.fill || x.fill ? "fill" : ""}" ${x.phone_height === "page" ? "data-ph" : Number(x.phone_height) ? `style="--ph:${Number(x.phone_height)}px"` : ""}><div class="cc" data-c="${i}"></div></div>`).join("")}</div>`,
     }[c.page];
     this.shadowRoot.innerHTML = `<style>${CSS}${PHONE}</style><div class="app"><div class="bg ${c.page === "home" || c.page === "climate" ? "" : "dim"}" data-s="bg"></div>
-      <header class="top"><div class="tt" data-s="title"></div><div data-s="tabs"></div>${c.page === "home" ? `<div class="hc" data-e="home_cards"></div>` : ""}<div data-s="ib"></div><div class="wx" data-s="wx"></div><div class="ck" data-s="ck"></div></header>
+      <header class="top"><div class="tt" data-s="title"></div><div data-s="tabs"></div>${c.page === "home" ? `<div class="hc" data-e="home_cards"></div>` : ""}<div class="cmp"></div><div data-s="ib"></div><div class="wx" data-s="wx"></div><div class="ck" data-s="ck"></div></header>
       <nav class="rail" data-s="rail" aria-label="Pages"></nav><main class="main">${body}</main></div>`;
     this._built = true;
     const app = this.shadowRoot.querySelector(".app");
@@ -1158,6 +1167,8 @@ class DuskDashboardCard extends Base {
     return Object.keys(h.states).filter((i) => dom(i) === "climate" && !isHidden(h, this.c, i)).sort((a, b) => lv(b) - lv(a));
   }
 
+  get firstPage() { return boards[this._base]?.views?.[0]?.path || ""; }
+
   _path(page) { // the view that shows a given page
     const v = boards[this._base]?.views || [];
     return v.find((x) => x.path === (this.c.links?.[page] || page))?.path;
@@ -1168,7 +1179,10 @@ class DuskDashboardCard extends Base {
     const floors = houseModel(h, c), all = floors.flatMap((f) => f.rooms);
     if (!all.length) return this._slot("doll", `<div class="panel empty">No rooms yet. Give your devices an area in Settings → Areas, and they show up here.</div>`);
     const want = decodeURIComponent(location.hash.slice(1));
-    if (want && all.some((r) => r.id === want) && this._hash !== want) this._room = this._hash = want;
+    if (want && this._hash !== want) { // #kitchen, or #floor:upstairs for the first room there
+      const to = want.startsWith("floor:") ? all.find((r) => r.floor === want.slice(6) && !r.outdoor) : all.find((r) => r.id === want);
+      if (to) { this._room = to.id; this._hash = want; this._pick = false; }
+    }
     const sel = all.find((r) => r.id === this._room) || all.find((r) => r.lit) || all.find((r) => r.id === c.start_room) || all[0];
     this._room = sel.id;
     const playing = sel.items.find((i) => h.states[i].state === "playing"), rp = this.shadowRoot.querySelector(".rp"), scene = sceneFor(floors, sel, c);
