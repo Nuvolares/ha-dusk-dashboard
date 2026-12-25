@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 — 2026-12-25
+
+- **The greeting uses your name**: "Good morning, Kim" for logins that belong to a person in Home Assistant. Logins without a person, such as a wall tablet's, keep the plain greeting. `greet_names: false` turns names off.
+
 ## 0.7.1 — 2026-12-25
 
 - **New picture button on every camera** that can take one: found by itself from the camera's device, also for a second lens. It turns while the camera works; the picture then changes in place.

@@ -54,6 +54,7 @@ Options on the `home` page apply to all pages. All are optional.
 | Option | |
 |---|---|
 | `weather`, `alarm` | Entities for the weather and the alarm |
+| `greet_names` | `false` leaves the name out of the greeting. Names appear for logins linked to a person in Home Assistant |
 | `guest_mode` | A switch or helper, shown next to the people |
 | `scenes` | List of `name`, `icon`, `entity` (script or scene), `data`, `confirm: true` for a second tap |
 | `favorite_lights` | Lights shown on the home page even when they are off |

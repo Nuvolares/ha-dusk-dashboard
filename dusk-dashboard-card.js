@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.7.1";
+const VERSION = "0.8.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -25,8 +25,15 @@ export function away(hass, id) {
   return s === "unavailable" || (s === "unknown" && ["light", "switch", "fan", "lock", "cover"].includes(d));
 }
 
+const hello = (g, n) => (n ? `<span>${esc(g)},</span> <span>${esc(n)}</span>` : esc(g));
 export function greeting(hour) {
   return hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : hour < 22 ? "Good evening" : "Good night";
+}
+
+/** First name of whoever is logged in. Logins without a person (a wall tablet's) have none. */
+export function firstName(hass, cfg = {}) {
+  const u = hass.user?.id, i = u && cfg.greet_names !== false && Object.keys(hass.states).find((x) => x.startsWith("person.") && hass.states[x].attributes.user_id === u);
+  return i ? (cfg.names?.[i] || hass.states[i].attributes.friendly_name || "").trim().split(" ")[0] : "";
 }
 
 /** night | dawn | day | dusk, from sun.sun (or the clock when there is none). */
@@ -432,7 +439,7 @@ input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; backgroun
 /* Phones scroll; everything else always fits the screen. */
 const PHONE = `
 .app.phone { grid-template: minmax(64px,auto) minmax(0,1fr) auto / minmax(0,1fr); }
-.top { padding: 6px 12px 6px 16px; gap: 8px; } .top h1 { font-size: 21px; } .ib { margin: 0 -6px; } .wx { gap: 5px; } .wx ha-icon { --mdc-icon-size: 21px; } .top .tt p { font-size: 12.5px; white-space: normal; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .main > .hc { display: block; max-width: none; } .main > .hc .emb { margin-bottom: 10px; width: auto; max-height: none; }
+.top { padding: 6px 12px 6px 16px; gap: 8px; } .top h1 { font-size: 21px; } .top h1.gr { white-space: normal; line-height: 1.15; } .gr span { white-space: nowrap; } .ib { margin: 0 -6px; } .wx { gap: 5px; } .wx ha-icon { --mdc-icon-size: 21px; } .top .tt p { font-size: 12.5px; white-space: normal; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .main > .hc { display: block; max-width: none; } .main > .hc .emb { margin-bottom: 10px; width: auto; max-height: none; }
 .rail { order: 3; flex-direction: row; margin: 0 8px 8px; padding: 5px; border-radius: 20px; } .nv { flex: 1 0 78px; min-height: 66px; max-height: none; font-size: 12.5px; gap: 6px; } .nv ha-icon { --mdc-icon-size: 29px; } .nv i { left: calc(50% + 7px); top: calc(50% - 30px); font-size: 12.5px; line-height: 20px; min-width: 20px; border-radius: 10px; } .nv.menu { margin: 0; flex: 0 0 70px; border: 0; }
 .main { padding: 0 12px 12px; overflow: auto; } .home, .rooms, .clim, .secu { display: flex; flex-direction: column; height: auto; gap: 12px; } .home > *, .rooms > *, .clim > *, .secu > * { flex: none; min-width: 0; align-self: stretch; }
 .hero { min-height: 292px; } .fc { grid-template-columns: repeat(6, minmax(0,1fr)); padding: 12px 6px; } .fc div { font-size: 12.5px; } .th:not(.mini) .rw { flex-wrap: wrap; row-gap: 10px; } .th:not(.mini) .rd { flex: 1 0 100%; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cw.fill .cc { height: auto; } .cw.fill .emb, .cw.fill .emb > * { flex: none; height: var(--ph, auto); } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
@@ -869,7 +876,7 @@ class DuskDashboardCard extends Base {
     if (!this._built) this._build();
     const h = this._hass, c = this.c, now = new Date(), st = h.states;
     const view = boards[this._base]?.views?.find((v) => location.pathname.split("/")[2] === v.path);
-    this._slot("title", `<h1>${esc(c.page === "home" ? greeting(now.getHours()) : c.title || view?.title || cap(c.page))}</h1>${c.page === "home" ? `<p>${esc(this._summary())}</p>` : ""}`);
+    this._slot("title", `<h1 class="${c.page === "home" ? "gr" : ""}">${c.page === "home" ? hello(greeting(now.getHours()), firstName(h, c)) : esc(c.title || view?.title || cap(c.page))}</h1>${c.page === "home" ? `<p>${esc(this._summary())}</p>` : ""}`);
     const w = st[c.weather];
     this._slot("wx", w ? `${ic("mdi:" + (WX[w.state] || "thermometer"))}<span>${GONE.includes(w.state) ? "–" : Math.round(w.attributes.temperature)}°</span>` : "");
     this._slot("ck", `<b>${now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</b><span>${now.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}</span>`);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -271,4 +271,13 @@ test("new picture button belongs to the same camera and lens", () => {
   assert.deepEqual(["camera.a", "camera.a_view_1", "camera.b", "camera.c", "camera.none"].map((i) => snapButton(h, i)), ["button.a_2", "button.a_take_screenshot_view_1", "button.b_take_snapshot", null, null]);
   h.states["button.a_2"] = s("unavailable");
   assert.equal(snapButton(h, "camera.a"), null);
+});
+
+test("the greeting knows people, not shared logins", () => {
+  const h = { user: { id: "u1", name: "Login" }, states: { "person.kim": s("home", { user_id: "u1", friendly_name: "Kim Doe" }), "person.pet": s("home", { friendly_name: "Rex" }) } };
+  assert.equal(firstName(h), "Kim");
+  assert.equal(firstName(h, { names: { "person.kim": "Kimmy" } }), "Kimmy");
+  assert.equal(firstName(h, { greet_names: false }), "");
+  assert.equal(firstName({ ...h, user: { id: "wall" } }), "");
+  assert.equal(firstName({ states: h.states }), "");
 });
