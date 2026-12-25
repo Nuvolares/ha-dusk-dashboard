@@ -353,7 +353,7 @@ input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; backgroun
 /* Phones scroll; everything else always fits the screen. */
 const PHONE = `
 .app.phone { grid-template: 64px minmax(0,1fr) auto / minmax(0,1fr); }
-.top { padding: 0 16px; gap: 12px; } .top h1 { font-size: 22px; } .top .tt p { font-size: 12.5px; white-space: normal; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .main > .hc { display: block; max-width: none; } .main > .hc .emb { margin-bottom: 10px; }
+.top { padding: 0 16px; gap: 12px; } .top h1 { font-size: 22px; } .top .tt p { font-size: 12.5px; white-space: normal; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .main > .hc { display: block; max-width: none; } .main > .hc .emb { margin-bottom: 10px; width: auto; max-height: none; }
 .rail { order: 3; flex-direction: row; margin: 0 8px calc(8px + env(safe-area-inset-bottom)); padding: 5px; border-radius: 20px; } .nv { flex: 1 0 64px; min-height: 52px; font-size: 10.5px; } .nv.menu { margin: 0; flex: 0 0 56px; border: 0; }
 .main { padding: 0 12px 12px; overflow: auto; } .home, .rooms, .clim, .secu { display: flex; flex-direction: column; height: auto; gap: 12px; } .home > *, .rooms > *, .clim > *, .secu > * { flex: none; min-width: 0; align-self: stretch; }
 .hero { min-height: 232px; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cards.fill .cc, .cards.fill .cc > *, .cards.fill .emb > * { height: auto; } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
