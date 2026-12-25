@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -230,7 +230,7 @@ function gables(phase, c, F, { garage, porch, yard, below }) {
     return s + `<path d="M498 ${y0}L1100 ${y0 + 602 * k}M498 ${y0 + 26}L1100 ${y0 + 26 + 602 * k}" stroke="${p.trim}" stroke-width="3.4"/>`;
   };
   return `<g transform="translate(104.5 115) scale(1.9)">
-    <path d="M-60 256H505L760 330L1100 370V760H-60Z" fill="${p.lawn}"/>
+    <path d="M-60 256H505L760 330L1100 370V1200H-60Z" fill="${p.lawn}"/>
     ${below ? glow(545, 262, 90, 46) + glow(640, 285, 90, 40, 0.7) : ""}${rail(238, 0.17)}
     <!-- main roof and back walls -->
     ${wall(108, 96, 110, 62)}<path d="M98 99L128 67H360L392 99Z" fill="${p.shingle}"/><path d="M96 100H220" stroke="${c.roof}" stroke-width="2.6"/>
@@ -254,7 +254,7 @@ function gables(phase, c, F, { garage, porch, yard, below }) {
     ${pane(225, 80, 15, 26, up[0], 2, 3)}
     ${gdoor(156, 187, 154, 63, 4, garage.length > 1 ? garage[1] : garage[0])}${lamp(232, 168)}
     <!-- drive, walk, planting -->
-    <path d="M55 251H318Q352 330 330 760H-240Q-60 330 55 251Z" fill="${p.drive}"/><path d="M155 251Q100 340 40 760M236 251L238 760" stroke="#000" stroke-width="1" opacity=".14" fill="none"/>
+    <path d="M55 251H318Q352 330 330 760L300 1200H-420L-240 760Q-60 330 55 251Z" fill="${p.drive}"/><path d="M155 251Q100 340 40 760M236 251L238 760" stroke="#000" stroke-width="1" opacity=".14" fill="none"/>
     <path d="M318 251H400L372 262H322Z" fill="${p.drive}"/>
     ${shrub(400, 246, 9, 11)}${shrub(431, 249, 13, 7)}${shrub(462, 250, 12, 7)}${shrub(487, 252, 9, 7)}${shrub(40, 247, 15, 9)}${shrub(530, 276, 26, 10)}${shrub(575, 300, 32, 12)}${shrub(500, 288, 22, 9)}
     ${yard ? [[348, 268], [358, 300], [360, 340], [30, 275], [4, 305], [470, 272]].map(([x, y]) => `<ellipse cx="${x}" cy="${y + 12}" rx="34" ry="9" fill="#ffd98f" opacity=".3"/>` + box(x - 0.8, y, 1.6, 12, c.roof) + `<circle cx="${x}" cy="${y}" r="2.6" fill="#ffe9b8"/>`).join("") : ""}
@@ -294,12 +294,12 @@ export function houseSvg(phase, floors, { garage = [], porch = false, yard = fal
     <linearGradient id="hSpot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98f" stop-opacity=".75"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></linearGradient>
     <linearGradient id="hShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
     <linearGradient id="hSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
-    <rect width="2200" height="900" fill="url(#hSky)"/><rect y="890" width="2200" height="500" fill="${c.grass}"/>${stars}
+    <rect y="-600" width="2200" height="602" fill="${c.sky[0]}"/><rect width="2200" height="900" fill="url(#hSky)"/><rect y="890" width="2200" height="1500" fill="${c.grass}"/>${stars}
     <ellipse cx="1080" cy="500" rx="900" ry="240" fill="url(#hHor)"/>
     <path d="M0 430 Q220 350 470 400 T900 380 T1300 395 T1700 360 T2200 350 V1300 H0Z" fill="${c.far}" opacity=".75"/>
     ${trees(46, -30, 2200, 505, 120, 230, c.far)}
     ${trees(12, 1080, 2200, 560, 250, 400, c.near)}${trees(4, -40, 200, 570, 260, 420, c.near)}
-    <path d="M0 545 Q500 520 900 548 T1600 540 T2200 535 V1300 H0Z" fill="${c.grass}"/>
+    <path d="M0 545 Q500 520 900 548 T1600 540 T2200 535 V2400 H0Z" fill="${c.grass}"/>
     ${style === "gables" ? gables(phase, c, F, { garage, porch, yard, below: (floors[2]?.lit || []).some(Boolean) }) : `<!-- lower level -->
     <rect x="250" y="470" width="720" height="98" fill="${c.stone}"/><rect x="250" y="470" width="720" height="98" fill="url(#hSide)"/>
     ${win(290, 488, 118, 76, low[0], 2)}${win(432, 488, 118, 76, low[1], 2)}${win(574, 488, 104, 76, low[2], 2)}${win(702, 488, 66, 76, low[3], 1)}
@@ -321,7 +321,7 @@ export function houseSvg(phase, floors, { garage = [], porch = false, yard = fal
     ${[...low].map((on, i) => (on ? `<ellipse cx="${350 + i * 140}" cy="588" rx="110" ry="20" fill="#ffc56b" opacity=".22"/>` : "")).join("")}
     ${yard ? [180, 330, 480, 940, 1090, 1240].map((x) => `<ellipse cx="${x}" cy="640" rx="80" ry="26" fill="#ffd98f" opacity=".28"/><rect x="${x - 2}" y="616" width="4" height="24" fill="${c.roof}"/><circle cx="${x}" cy="614" r="5" fill="#ffe9b8"/>`).join("") : ""}
     ${Array.from({ length: 16 }, (_, i) => { const x = i < 8 ? 40 + i * 24 : 1060 + (i - 8) * 62; return `<ellipse cx="${x}" cy="${606 + r() * 14}" rx="${28 + r() * 22}" ry="${16 + r() * 12}" fill="${c.near}"/>`; }).join("")}`}
-    <rect y="560" width="2200" height="400" fill="url(#hShade)"/><rect y="960" width="2200" height="400" fill="#000" opacity=".55"/></svg>`;
+    <rect y="560" width="2200" height="400" fill="url(#hShade)"/><rect y="960" width="2200" height="1400" fill="#000" opacity=".55"/></svg>`;
 }
 
 /* ================================================================== */
@@ -336,7 +336,8 @@ const CSS = `
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 button:disabled { cursor: default; opacity: .45; }
-.app { position: relative; height: 100dvh; overflow: hidden; background: #0b111c; display: grid; grid-template: 76px minmax(0,1fr) / 94px minmax(0,1fr); }
+/* the padding keeps clear of a phone's status bar, camera and home bar; the picture still runs under them */
+.app { position: relative; height: 100dvh; padding: calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) / var(--z, 1)) calc(max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px)) / var(--z, 1)) calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) / var(--z, 1)) calc(max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px)) / var(--z, 1)); overflow: hidden; background: #0b111c; display: grid; grid-template: 76px minmax(0,1fr) / 94px minmax(0,1fr); }
 .bg { position: absolute; inset: 0; } .bg svg { width: 100%; height: 100%; display: block; }
 .bg.dim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,14,24,.72), rgba(9,14,24,.9)); }
 .top { grid-column: 1 / -1; position: relative; display: flex; align-items: center; gap: 14px; padding: 0 24px; }
@@ -377,7 +378,7 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .sec .b { min-height: 47px; } .sec .al { min-height: 46px; } .sec .ph, .third .ph { margin-bottom: 8px; }
 .third { grid-column: span 4; display: flex; flex-direction: column; min-height: 0; padding-bottom: 12px; } .third .ph { flex: none; } .fit { flex: 1; min-height: 0; overflow: hidden; } .fit.two { align-content: start; } .third .b { flex: none; min-height: 52px; } .third .fit:not(.two) { gap: 7px; }
 .b.more { background: none; box-shadow: none; color: var(--gold); min-height: 40px; justify-content: center; font-size: 13px; font-weight: 600; } .two .b.more { min-height: 52px; }
-.ov { position: absolute; inset: 0; z-index: 9; background: rgba(6,9,15,.72); display: grid; place-items: center; padding: 28px; } .ov .panel { width: min(980px, 100%); max-height: 100%; overflow: auto; } .ov .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.ov { position: absolute; inset: 0; z-index: 9; background: rgba(6,9,15,.72); display: grid; place-items: center; padding: 28px; } .app > .ov { top: calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) / var(--z, 1)); bottom: calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) / var(--z, 1)); } .ov .panel { width: min(980px, 100%); max-height: 100%; overflow: auto; } .ov .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
 /* thermostat */
 .th { border-radius: 14px; padding: 12px 16px; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--lift); min-width: 0; }
 .th.heat { background: linear-gradient(200deg, #d9772d, #8f4c1f 60%, #4a3529); border-color: #e79a5c; } .th.cool { background: linear-gradient(200deg, #3aa3c9, #27647f 55%, #2b3e49); border-color: #6cc3e2; }
@@ -430,9 +431,9 @@ input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; backgroun
 const PHONE = `
 .app.phone { grid-template: minmax(64px,auto) minmax(0,1fr) auto / minmax(0,1fr); }
 .top { padding: 6px 16px; gap: 12px; } .top h1 { font-size: 22px; } .top .tt p { font-size: 12.5px; white-space: normal; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .main > .hc { display: block; max-width: none; } .main > .hc .emb { margin-bottom: 10px; width: auto; max-height: none; }
-.rail { order: 3; flex-direction: row; margin: 0 8px calc(8px + env(safe-area-inset-bottom)); padding: 5px; border-radius: 20px; } .nv { flex: 1 0 64px; min-height: 52px; font-size: 10.5px; } .nv.menu { margin: 0; flex: 0 0 56px; border: 0; }
+.rail { order: 3; flex-direction: row; margin: 0 8px 8px; padding: 5px; border-radius: 20px; } .nv { flex: 1 0 64px; min-height: 52px; font-size: 10.5px; } .nv.menu { margin: 0; flex: 0 0 56px; border: 0; }
 .main { padding: 0 12px 12px; overflow: auto; } .home, .rooms, .clim, .secu { display: flex; flex-direction: column; height: auto; gap: 12px; } .home > *, .rooms > *, .clim > *, .secu > * { flex: none; min-width: 0; align-self: stretch; }
-.hero { min-height: 232px; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cards.fill .cc, .cards.fill .cc > *, .cards.fill .emb > * { height: auto; } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
+.hero { min-height: 292px; } .fc { grid-template-columns: repeat(6, minmax(0,1fr)); padding: 12px 6px; } .fc div { font-size: 12.5px; } .th:not(.mini) .rw { flex-wrap: wrap; row-gap: 10px; } .th:not(.mini) .rd { flex: 1 0 100%; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cards.fill .cc, .cards.fill .cc > *, .cards.fill .emb > * { height: auto; } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
 .doll { gap: 14px; } .fl { flex: none; } .fr { display: grid; grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .rm { min-height: 86px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
 .cams { height: auto; grid-template-columns: 1fr; } .cam { aspect-ratio: 16/9; height: auto; } .drs { grid-template-columns: 1fr; } .row { min-height: 44px; font-size: 14px; } .grow { flex: none; } .mtabs { display: block !important; margin-bottom: 12px; } .mtabs .tabs { display: flex; } .mtabs button { flex: 1; justify-content: center; padding: 0 6px; }
 .en { height: auto; grid-template: none; grid-template-columns: 1fr 1fr; } .kp { grid-column: span 1; padding: 12px 14px; } .kp b { font-size: 27px; } .en .big, .en .us, .en .pl { grid-column: 1 / -1; } .en .ct { height: 210px; flex: none; } .en .ph { flex-wrap: wrap; } .ov { padding: 12px; } .rb, .mini .rb { width: 44px; height: 44px; }
@@ -627,12 +628,15 @@ class DuskDashboardCard extends Base {
     const top = Math.max(0, Math.round(this.getBoundingClientRect().top + (window.scrollY || 0)));
     this._w = this.clientWidth;
     const w = this._w || innerWidth, h = innerHeight - top;
+    const was = this._phone;
     this._phone = w <= 760 || h < 470;
+    if (was !== this._phone) requestAnimationFrame(() => this._draw()); // phones get their own picture
     const z = this._phone ? 1 : Math.max(0.6, Math.min(1, h / 770, w / 1180));
     app.classList.toggle("phone", this._phone);
     const hc = app.querySelector(".hc"), home = app.querySelector(this._phone ? ".main" : ".top"); // alerts: in the header, on phones above the page
     if (hc && hc.parentNode !== home) home.insertBefore(hc, this._phone ? home.firstChild : home.querySelector(".wx"));
     app.style.zoom = z;
+    app.style.setProperty("--z", z);
     app.style.height = this._phone ? `calc(100dvh - ${top}px)` : `${h / z}px`;
     this._fitAll();
   }
@@ -829,7 +833,7 @@ class DuskDashboardCard extends Base {
     if (c.photo) return `<div style="position:absolute;inset:0;background:url('${encodeURI(c.photo)}') center/cover"></div>`;
     const m = houseModel(h, c), ins = m.filter((f) => !f.outdoor), out = m.find((f) => f.outdoor)?.rooms || [];
     const garage = (c.garage || Object.keys(h.states).filter((i) => dom(i) === "cover" && h.states[i].attributes.device_class === "garage" && !isHidden(h, c, i))).filter((i) => h.states[i]).map((i) => ["open", "opening", "closing"].includes(h.states[i].state));
-    return houseSvg(phaseOf(h.states["sun.sun"], now), ins.map((f) => ({ lit: f.rooms.filter((r) => r.lights).map((r) => r.lit > 0) })), { garage, porch: out.slice(0, 1).some((r) => r.lit), yard: out.slice(1).some((r) => r.lit), style: c.house, view: c.page === "home" ? "0 62 1880 1058" : c.house === "gables" ? "70 0 1770 1106" : "0 0 1600 900" });
+    return houseSvg(phaseOf(h.states["sun.sun"], now), ins.map((f) => ({ lit: f.rooms.filter((r) => r.lights).map((r) => r.lit > 0) })), { garage, porch: out.slice(0, 1).some((r) => r.lit), yard: out.slice(1).some((r) => r.lit), style: c.house, view: this._phone ? "165 -200 930 2010" : c.page === "home" ? "0 62 1880 1058" : c.house === "gables" ? "70 0 1770 1106" : "0 0 1600 900" });
   }
 
   /* ---- pieces ---- */

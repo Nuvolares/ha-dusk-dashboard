@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — 2026-12-25
+
+- In the phone app, the header stays clear of the status bar and the camera.
+- Phones show the whole house, below the greeting.
+- Thermostats with two targets and the forecast fit narrow screens.
+
 ## 0.2.0 — 2026-12-25
 
 - New page `energy`: this month, forecast, comparison with last month, days and months, a usual day, smart plugs.
