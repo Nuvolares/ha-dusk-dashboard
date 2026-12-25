@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.3.2";
+const VERSION = "0.4.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -193,76 +193,8 @@ function pine(x, base, h, color, r) {
   return `<path fill="${color}" d="M${x} ${base - h} ${l} L${x - 3} ${base} L${x + 3} ${base} ${pts.map((p) => "L" + p).join(" ")}Z"/>`;
 }
 
-const PAINT = { // extra colours of the "gables" house
-  night: { brick: "#262d3b", siding: "#2c3444", trim: "#3d475b", door: "#1d2029", shingle: "#11151e", drive: "#1b212b", lawn: "#10181a", shrub: "#0a1412" },
-  dusk: { brick: "#47475a", siding: "#50506a", trim: "#7c7a91", door: "#37343e", shingle: "#201e2a", drive: "#3a3945", lawn: "#22261f", shrub: "#121b18" },
-  dawn: { brick: "#757789", siding: "#7f8196", trim: "#b3b0be", door: "#565259", shingle: "#34323d", drive: "#605f6b", lawn: "#3a4034", shrub: "#1e2b25" },
-  day: { brick: "#d5d5d7", siding: "#c6c8cd", trim: "#f6f5f2", door: "#8b8178", shingle: "#5d534e", drive: "#a5a29b", lawn: "#8c8a58", shrub: "#3f6636" },
-};
-
-/** A two-storey house with gables, a single and a double garage and a front porch. Drawn on a 640 x 460 grid. */
-function gables(phase, c, F, { garage, porch, yard, below }) {
-  const p = PAINT[phase] || PAINT.dusk, up = F(0, 3), main = F(1, 2);
-  const box = (x, y, w, h, fill, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${more}/>`;
-  const glow = (x, y, rx, ry, o = 1) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#hGlow)" opacity="${o}"/>`;
-  const shutter = (x, y, h) => box(x, y, 9, h, p.door) + box(x + 1.5, y + 2, 6, h / 2 - 3, "#000", 'opacity=".14"') + box(x + 1.5, y + h / 2 + 1, 6, h / 2 - 3, "#000", 'opacity=".14"');
-  const pane = (x, y, w, h, on, cols, rows) => {
-    let s = (on ? glow(x + w / 2, y + h / 2, w * 1.05, h) : "") + box(x - 2.5, y - 2.5, w + 5, h + 5, p.trim) + box(x, y, w, h, `url(#${on ? "hOn" : "hOff"})`);
-    for (let i = 1; i < cols; i++) s += box(x + (w * i) / cols - 0.5, y, cols === 4 && i === 2 ? 2 : 1, h, p.trim);
-    for (let i = 1; i < rows; i++) s += box(x, y + (h * i) / rows - 0.5, w, 1, p.trim);
-    return s;
-  };
-  // wide window with shutters; a closed gable end with white boards; carriage doors with an X
-  const gable = (ax, ay, x0, x1, y) => `<path d="M${ax} ${ay}L${x1} ${y}H${x0}Z" fill="${p.siding}"/>${Array.from({ length: 14 }, (_, i) => { const yy = ay + 14 + i * 7, k = (yy - ay) / (y - ay); return yy < y - 2 ? `<path d="M${(ax - (ax - x0) * k).toFixed(1)} ${yy}H${(ax + (x1 - ax) * k).toFixed(1)}" stroke="#000" stroke-width=".6" opacity=".13"/>` : ""; }).join("")}
-    <path d="M${x0 - 5} ${y + 3}L${ax} ${ay - 2}L${x1 + 5} ${y + 3}" fill="none" stroke="${p.trim}" stroke-width="7"/><path d="M${x0 - 9} ${y + 1}L${ax} ${ay - 7}L${x1 + 9} ${y + 1}" fill="none" stroke="${c.roof}" stroke-width="2.4"/>`;
-  const leaf = (x, y, w, h) => box(x, y, w, h, p.door) + `<path d="M${x + 2} ${y + 13}L${x + w - 2} ${y + h - 2}M${x + w - 2} ${y + 13}L${x + 2} ${y + h - 2}" stroke="${p.trim}" stroke-width="2.6" opacity=".62"/><path d="M${x + 1} ${y + 11}H${x + w - 1}M${x + w / 2} ${y + 1}V${y + 10}" stroke="${p.trim}" stroke-width="1.6" opacity=".62"/><rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" fill="none" stroke="${p.trim}" stroke-width="1.8" opacity=".62"/>`;
-  const gdoor = (x, y, w, h, n, open) => box(x - 3, y - 3, w + 6, h + 3, p.trim) + (open
-    ? box(x, y, w, h, "url(#hOn)") + box(x, y, w, 8, p.door) + box(x + w * 0.12, y + h * 0.55, w * 0.76, h * 0.45, "#5b3214", 'opacity=".4"') + glow(x + w / 2, y + h, w * 0.7, 20)
-    : Array.from({ length: n }, (_, i) => leaf(x + (w * i) / n, y, w / n - 0.6, h)).join(""));
-  const lamp = (x, y) => (porch ? glow(x, y + 6, 24, 34) + `<path d="M${x - 4} ${y + 6}l-13 58h34l-13-58z" fill="url(#hSpot)" opacity=".55"/>` : "") + box(x - 3, y, 6, 9, porch ? "#ffe9b8" : c.glass[0]) + `<path d="M${x - 4.5} ${y}L${x} ${y - 5}L${x + 4.5} ${y}Z" fill="${c.roof}"/>` + box(x - 3.5, y + 9, 7, 1.6, c.roof);
-  const courses = (x, y, w, h) => Array.from({ length: Math.floor(h / 5) }, (_, i) => box(x, y + 5 + i * 5, w, 0.5, "#000", 'opacity=".09"')).join("");
-  const wall = (x, y, w, h) => box(x, y, w, h, p.brick) + courses(x, y, w, h);
-  const shrub = (x, y, w, h) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${p.shrub}"/><ellipse cx="${x - w * 0.2}" cy="${y - h * 0.3}" rx="${w * 0.6}" ry="${h * 0.5}" fill="#fff" opacity=".05"/>`;
-  const rail = (y0, k) => { // the white railing on the right, going downhill
-    let s = "";
-    for (let x = 500; x < 1100; x += 7) { const y = y0 + (x - 500) * k; s += box(x, y, 1.5, 26, p.trim); }
-    for (let x = 500; x < 1100; x += 56) { const y = y0 + (x - 500) * k; s += box(x - 1, y - 5, 5, 36, p.trim); }
-    return s + `<path d="M498 ${y0}L1100 ${y0 + 602 * k}M498 ${y0 + 26}L1100 ${y0 + 26 + 602 * k}" stroke="${p.trim}" stroke-width="3.4"/>`;
-  };
-  return `<g transform="translate(104.5 115) scale(1.9)">
-    <path d="M-60 256H505L760 330L1100 370V1200H-60Z" fill="${p.lawn}"/>
-    ${below ? glow(545, 262, 90, 46) + glow(640, 285, 90, 40, 0.7) : ""}${rail(238, 0.17)}
-    <!-- main roof and back walls -->
-    ${wall(108, 96, 110, 62)}<path d="M98 99L128 67H360L392 99Z" fill="${p.shingle}"/><path d="M96 100H220" stroke="${c.roof}" stroke-width="2.6"/>
-    ${wall(322, 94, 154, 62)}${gable(395, 25, 324, 466, 95)}${box(322, 95, 60, 3, p.trim)}
-    ${shutter(332, 111, 31)}${pane(344, 112, 14, 29, up[1], 2, 4)}${shutter(361, 111, 31)}
-    ${wall(377, 90, 98, 62)}${gable(427, 42, 379, 475, 91)}${box(384, 90, 86, 4, p.trim)}
-    ${shutter(390, 106, 43)}${pane(403, 108, 41, 39, up[2], 4, 4)}${shutter(448, 106, 43)}
-    <!-- porch -->
-    ${wall(338, 160, 146, 90)}${box(338, 160, 146, 90, "#000", 'opacity=".16"')}
-    ${pane(344, 180, 22, 7, main[0] || porch, 3, 1)}${box(343, 190, 24, 58, p.trim)}${box(346, 192, 18, 56, c.wood)}${box(349, 197, 12, 30, main[0] ? "url(#hOn)" : "url(#hOff)")}${main[0] ? glow(355, 212, 26, 40) : ""}
-    ${shutter(391, 181, 48)}${pane(404, 183, 41, 45, main[1], 4, 4)}${shutter(449, 181, 48)}
-    ${box(330, 247, 172, 7, p.drive)}${box(330, 252, 172, 3, "#000", 'opacity=".3"')}
-    ${lamp(385, 172)}${lamp(465, 172)}
-    ${[371, 474].map((x) => box(x, 164, 11, 84, p.trim) + box(x - 2, 164, 15, 5, p.trim) + box(x - 2, 240, 15, 8, p.trim) + box(x + 7, 169, 4, 71, "#000", 'opacity=".12"')).join("")}
-    <path d="M338 158L350 147H492L503 160H338Z" fill="${p.shingle}"/>${box(336, 158, 168, 5, p.trim)}${box(335, 157, 170, 2, c.roof)}
-    <!-- single garage -->
-    ${wall(55, 164, 78, 87)}<path d="M41 162L62 153H134V162Z" fill="${p.shingle}"/>${box(42, 162, 92, 4, p.trim)}${box(40, 160.5, 94, 2.2, c.roof)}
-    ${gdoor(79, 191, 47, 59, 2, garage[0])}${lamp(103, 175)}
-    <!-- double garage -->
-    ${wall(130, 134, 212, 117)}${gable(232, 36, 134, 338, 134)}${box(130, 133, 212, 5, p.trim)}<path d="M126 133L136 128H336L346 133Z" fill="${p.shingle}"/>
-    ${pane(225, 80, 15, 26, up[0], 2, 3)}
-    ${gdoor(156, 187, 154, 63, 4, garage.length > 1 ? garage[1] : garage[0])}${lamp(232, 168)}
-    <!-- drive, walk, planting -->
-    <path d="M55 251H318Q352 330 330 760L300 1200H-420L-240 760Q-60 330 55 251Z" fill="${p.drive}"/><path d="M155 251Q100 340 40 760M236 251L238 760" stroke="#000" stroke-width="1" opacity=".14" fill="none"/>
-    <path d="M318 251H400L372 262H322Z" fill="${p.drive}"/>
-    ${shrub(400, 246, 9, 11)}${shrub(431, 249, 13, 7)}${shrub(462, 250, 12, 7)}${shrub(487, 252, 9, 7)}${shrub(40, 247, 15, 9)}${shrub(530, 276, 26, 10)}${shrub(575, 300, 32, 12)}${shrub(500, 288, 22, 9)}
-    ${yard ? [[348, 268], [358, 300], [360, 340], [30, 275], [4, 305], [470, 272]].map(([x, y]) => `<ellipse cx="${x}" cy="${y + 12}" rx="34" ry="9" fill="#ffd98f" opacity=".3"/>` + box(x - 0.8, y, 1.6, 12, c.roof) + `<circle cx="${x}" cy="${y}" r="2.6" fill="#ffe9b8"/>`).join("") : ""}
-  </g>`;
-}
-
-/** floors: [{lit:[bool…]}] top to bottom; garage: [open…], left to right; style: modern | gables */
-export function houseSvg(phase, floors, { garage = [], porch = false, yard = false, view = "0 0 1600 900", style = "modern" } = {}) {
+/** floors: [{lit:[bool…]}] top to bottom; garage: [open…], left to right */
+export function houseSvg(phase, floors, { garage = [], porch = false, yard = false, view = "0 0 1600 900" } = {}) {
   const c = SKY[phase] || SKY.dusk, r = rng(11);
   const win = (x, y, w, h, on, panes = 2) => {
     let s = on ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * 0.95}" ry="${h * 1.05}" fill="url(#hGlow)"/>` : "";
@@ -300,7 +232,7 @@ export function houseSvg(phase, floors, { garage = [], porch = false, yard = fal
     ${trees(46, -30, 2200, 505, 120, 230, c.far)}
     ${trees(12, 1080, 2200, 560, 250, 400, c.near)}${trees(4, -40, 200, 570, 260, 420, c.near)}
     <path d="M0 545 Q500 520 900 548 T1600 540 T2200 535 V2400 H0Z" fill="${c.grass}"/>
-    ${style === "gables" ? gables(phase, c, F, { garage, porch, yard, below: (floors[2]?.lit || []).some(Boolean) }) : `<!-- lower level -->
+    <!-- lower level -->
     <rect x="250" y="470" width="720" height="98" fill="${c.stone}"/><rect x="250" y="470" width="720" height="98" fill="url(#hSide)"/>
     ${win(290, 488, 118, 76, low[0], 2)}${win(432, 488, 118, 76, low[1], 2)}${win(574, 488, 104, 76, low[2], 2)}${win(702, 488, 66, 76, low[3], 1)}
     <!-- main level -->
@@ -320,7 +252,7 @@ export function houseSvg(phase, floors, { garage = [], porch = false, yard = fal
     <path d="M200 568 H1010 L1090 610 H150Z" fill="${c.stone}" opacity=".85"/><path d="M640 610 H760 L1040 1300 H380Z" fill="${c.stone}" opacity=".35"/>
     ${[...low].map((on, i) => (on ? `<ellipse cx="${350 + i * 140}" cy="588" rx="110" ry="20" fill="#ffc56b" opacity=".22"/>` : "")).join("")}
     ${yard ? [180, 330, 480, 940, 1090, 1240].map((x) => `<ellipse cx="${x}" cy="640" rx="80" ry="26" fill="#ffd98f" opacity=".28"/><rect x="${x - 2}" y="616" width="4" height="24" fill="${c.roof}"/><circle cx="${x}" cy="614" r="5" fill="#ffe9b8"/>`).join("") : ""}
-    ${Array.from({ length: 16 }, (_, i) => { const x = i < 8 ? 40 + i * 24 : 1060 + (i - 8) * 62; return `<ellipse cx="${x}" cy="${606 + r() * 14}" rx="${28 + r() * 22}" ry="${16 + r() * 12}" fill="${c.near}"/>`; }).join("")}`}
+    ${Array.from({ length: 16 }, (_, i) => { const x = i < 8 ? 40 + i * 24 : 1060 + (i - 8) * 62; return `<ellipse cx="${x}" cy="${606 + r() * 14}" rx="${28 + r() * 22}" ry="${16 + r() * 12}" fill="${c.near}"/>`; }).join("")}
     <rect y="560" width="2200" height="400" fill="url(#hShade)"/><rect y="960" width="2200" height="1400" fill="#000" opacity=".55"/></svg>`;
 }
 
@@ -338,7 +270,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 button:disabled { cursor: default; opacity: .45; }
 /* the padding keeps clear of a phone's status bar, camera and home bar; the picture still runs under them */
 .app { position: relative; height: 100dvh; padding: calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) / var(--z, 1)) calc(max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px)) / var(--z, 1)) calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) / var(--z, 1)) calc(max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px)) / var(--z, 1)); overflow: hidden; background: #0b111c; display: grid; grid-template: 76px minmax(0,1fr) / 94px minmax(0,1fr); }
-.bg { position: absolute; inset: 0; } .bg svg { width: 100%; height: 100%; display: block; }
+.bg { position: absolute; inset: 0; } .fr { position: absolute; inset: 0; isolation: isolate; opacity: 0; transition: opacity .6s; } .fr.in { opacity: 1; } .fr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; } .bg .fr img { object-position: 30% 0; } .fr img + img { mix-blend-mode: screen; opacity: 0; transition: opacity .7s; } .fr::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,10,18,.38), transparent 22%, transparent 66%, rgba(6,10,18,.4)); } @media (prefers-reduced-motion: reduce) { .fr, .fr img + img { transition: none; } } .bg svg, .rp svg { width: 100%; height: 100%; display: block; }
 .bg.dim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,14,24,.72), rgba(9,14,24,.9)); }
 .top { grid-column: 1 / -1; position: relative; display: flex; align-items: center; gap: 14px; padding: 0 24px; }
 .top .tt { flex: 1; min-width: 0; } .top .tt p { margin: 1px 0 0; font-size: 13.5px; color: #dbe1e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 10px rgba(0,0,0,.8); }
@@ -348,7 +280,7 @@ button:disabled { cursor: default; opacity: .45; }
 .rail { position: relative; margin: 0 0 12px 8px; padding: 8px 6px; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; overflow: auto; scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
 .nv { flex: 1 0 50px; max-height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border-radius: 17px; font-size: 11px; font-weight: 500; color: #d7e0ea; width: 100%; text-align: center; line-height: 1.1; }
-.nv ha-icon { --mdc-icon-size: 23px; } .nv.on { color: #ffe69a; background: linear-gradient(160deg, rgba(242,206,120,.3), rgba(242,206,120,.1)); }
+.nv { position: relative; } .nv i { position: absolute; left: calc(50% + 5px); top: calc(50% - 25px); min-width: 17px; padding: 0 4px; border-radius: 9px; background: #f2ce78; color: #23262c; font: 700 11px/17px inherit; font-family: inherit; font-style: normal; } .nv ha-icon { --mdc-icon-size: 23px; } .nv.on { color: #ffe69a; background: linear-gradient(160deg, rgba(242,206,120,.3), rgba(242,206,120,.1)); }
 .nv.menu { margin-top: auto; flex: 0 0 48px; color: var(--mut); border-top: 1px solid var(--line); border-radius: 0; }
 .main { position: relative; min-width: 0; min-height: 0; padding: 0 18px 12px 18px; overflow: hidden; }
 [hidden] { display: none !important; }
@@ -390,7 +322,7 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .mini { padding: 0 12px; min-height: 52px; background: var(--btn); display: flex; align-items: center; gap: 8px; border-radius: 11px; flex: none; } .mini .nm { flex: 1; min-width: 0; } .mini .nm b { display: block; font-size: 14px; font-weight: 600; } .mini .nm span { font-size: 12px; color: rgba(255,255,255,.75); } .mini .cur { font-size: 21px; font-weight: 500; font-variant-numeric: tabular-nums; } .mini .rb { width: 40px; height: 40px; border-radius: 10px; } .mini .stp { gap: 6px; } .mini .stp .v { min-width: 38px; font-size: 16px; }
 /* rooms */
 .rooms { height: 100%; display: grid; grid-template-columns: minmax(0,1.75fr) minmax(330px,1fr); gap: 14px; } .doll { position: relative; min-height: 0; }
-.rp { position: absolute; inset: 0; border-radius: 17px; overflow: hidden; border: 1px solid var(--line); background: #131924 center/cover; } .rp svg { width: 100%; height: 100%; display: block; } .rp.ph0::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45), transparent 28%, transparent 74%, rgba(0,0,0,.5)); }
+.rp { position: absolute; inset: 0; border-radius: 17px; overflow: hidden; border: 1px solid var(--line); background: #131924 center/cover; } .rp.ph0::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45), transparent 28%, transparent 74%, rgba(0,0,0,.5)); }
 .det .th:not(.mini) .rw { flex-wrap: wrap; row-gap: 8px; } .det .th:not(.mini) .rd { flex: 1 0 110px; } .det .th:not(.mini) .rd:has(~ .stp ~ .stp) { flex-basis: 100%; }
 .rs { position: absolute; left: 20px; top: 20px; max-width: calc(100% - 110px); display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 4px 14px 4px 18px; border-radius: 17px; border: 1px solid rgba(255,255,255,.2); background: rgba(14,18,27,.42); font-size: 32px; font-weight: 500; letter-spacing: -1px; text-shadow: 0 1px 8px rgba(0,0,0,.5); } .rs span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rs ha-icon { --mdc-icon-size: 26px; transition: transform .2s; flex: none; } .rs[aria-expanded=true] ha-icon { transform: rotate(180deg); }
 .ra { position: absolute; right: 20px; top: 20px; width: 58px; height: 58px; border-radius: 17px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.2); background: rgba(24,28,37,.72); } .ra ha-icon { --mdc-icon-size: 27px; } .ra.on { background: linear-gradient(135deg, #ffe7a3, var(--gold2)); color: #2a2112; }
@@ -432,7 +364,7 @@ input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; backgroun
 const PHONE = `
 .app.phone { grid-template: minmax(64px,auto) minmax(0,1fr) auto / minmax(0,1fr); }
 .top { padding: 6px 16px; gap: 12px; } .top h1 { font-size: 22px; } .top .tt p { font-size: 12.5px; white-space: normal; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .main > .hc { display: block; max-width: none; } .main > .hc .emb { margin-bottom: 10px; width: auto; max-height: none; }
-.rail { order: 3; flex-direction: row; margin: 0 8px 8px; padding: 5px; border-radius: 20px; } .nv { flex: 1 0 78px; min-height: 66px; max-height: none; font-size: 12.5px; gap: 6px; } .nv ha-icon { --mdc-icon-size: 29px; } .nv.menu { margin: 0; flex: 0 0 70px; border: 0; }
+.rail { order: 3; flex-direction: row; margin: 0 8px 8px; padding: 5px; border-radius: 20px; } .nv { flex: 1 0 78px; min-height: 66px; max-height: none; font-size: 12.5px; gap: 6px; } .nv ha-icon { --mdc-icon-size: 29px; } .nv i { left: calc(50% + 7px); top: calc(50% - 30px); font-size: 12.5px; line-height: 20px; min-width: 20px; border-radius: 10px; } .nv.menu { margin: 0; flex: 0 0 70px; border: 0; }
 .main { padding: 0 12px 12px; overflow: auto; } .home, .rooms, .clim, .secu { display: flex; flex-direction: column; height: auto; gap: 12px; } .home > *, .rooms > *, .clim > *, .secu > * { flex: none; min-width: 0; align-self: stretch; }
 .hero { min-height: 292px; } .fc { grid-template-columns: repeat(6, minmax(0,1fr)); padding: 12px 6px; } .fc div { font-size: 12.5px; } .th:not(.mini) .rw { flex-wrap: wrap; row-gap: 10px; } .th:not(.mini) .rd { flex: 1 0 100%; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cw.fill .cc { height: auto; } .cw.fill .emb, .cw.fill .emb > * { flex: none; height: var(--ph, auto); } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
 .doll { height: 300px; } .rs { left: 12px; top: 12px; font-size: 24px; min-height: 50px; max-width: calc(100% - 86px); } .ra { right: 12px; top: 12px; width: 50px; height: 50px; } .ri { left: 12px; bottom: 12px; } .pk { left: 0; right: 0; top: 70px; grid-template-columns: 1fr 1fr; padding: 10px; gap: 10px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
@@ -440,14 +372,83 @@ const PHONE = `
 .en { height: auto; grid-template: none; grid-template-columns: 1fr 1fr; } .kp { grid-column: span 1; padding: 12px 14px; } .kp b { font-size: 27px; } .en .big, .en .us, .en .pl { grid-column: 1 / -1; } .en .ct { height: 210px; flex: none; } .en .ph { flex-wrap: wrap; } .ov { padding: 12px; } .rb, .mini .rb { width: 44px; height: 44px; }
 `.replace(/([^{}]+)\{/g, (_, s) => s.split(",").map((x) => (x.includes(".app.phone") ? x : ` .phone ${x.trim()}`)).join(",") + " {");
 
-/* ---- rooms ---- */
+/* ---- pictures ---- */
+/* Rooms are simple drawings, unless the option "picture_pack" names a folder with your own pictures: one per time of
+   day with all lights off, plus one per lamp that holds only that lamp's light on black. The lamp pictures are laid
+   over the room with "screen", which adds light to light. The pictures stay in your Home Assistant.
+   A scene: {lamps: {slot: "words"}, own: [slots], tv, more, only, house}
+   lamps: which lights belong to a slot (a regular expression; first match wins). own: the lamp pictures, if not all slots.
+   more: other versions of the picture, with the lamps that look different in them. */
+let ART = {}, pack = null;
+const artUrls = new Map(); // file -> Promise of its address
+export function usePack(p) {
+  if (JSON.stringify(p) === JSON.stringify(pack)) return ART;
+  pack = p;
+  artUrls.clear();
+  ART = Object.fromEntries(Object.entries(p?.scenes || {}).map(([k, a]) => [k, { ...a, lamps: Object.fromEntries(Object.entries(a.lamps || { main: "." }).map(([s, w]) => [s, new RegExp(w)])) }]));
+  return ART;
+}
+export const PHASES = ["day", "dawn", "dusk", "night"];
+/** Every picture file a scene needs. */
+export function artFiles(name) {
+  const a = ART[name], own = [...(a.own || Object.keys(a.lamps).filter((k) => !a.only?.[k])), ...(a.tv ? ["tv"] : [])];
+  return [["", own], ...Object.entries(a.more || {})].flatMap(([v, l]) => [...PHASES.map((p) => `${name}${v}-${p}`), ...l.map((k) => `${name}${v}+${k}`)]);
+}
+
 const KINDS = [["bath", /bath|toilet|wc|shower|laundry/], ["kitchen", /kitchen|pantry/], ["dining", /dining|breakfast/], ["gym", /gym|fitness|workout/], ["office", /office|study|desk/],
-  ["garage", /garage|workshop/], ["media", /media|theat|cinema|tv/], ["porch", /porch/], ["drive", /drive|front yard|carport/], ["yard", /yard|garden|patio|terrace|deck|pool|balcon|outside/],
-  ["hall", /entr|hall|foyer|stair|landing|corridor/], ["living", /living|family room|lounge|basement|den\b|great room|sitting/], ["bed", /bed|nursery|kid|guest|[’']s room|suite/]];
+  ["garage", /garage|workshop/], ["media", /media|tv\b/], ["basement", /basement|theat|cinema|game room|rec room/], ["porch", /porch/], ["drive", /drive|front yard|carport/], ["patio", /patio|terrace|deck|balcon|veranda/], ["yard", /yard|garden|pool|outside/],
+  ["hall", /entr|hall|foyer|stair|landing|corridor/], ["living", /living|family room|lounge|den\b|great room|sitting/], ["kid", /nursery|kid|child|[’'‘]s room/], ["bed", /bed|guest|suite/]];
 /** What kind of picture suits a room, from its name. */
 export function roomKind(name, outdoor = false) {
   const n = String(name || "").toLowerCase(), k = KINDS.find(([, re]) => re.test(n))?.[0];
-  return outdoor ? (["porch", "drive"].includes(k) ? k : "yard") : k || "living";
+  return outdoor ? (["porch", "drive", "patio"].includes(k) ? k : "yard") : k || "living";
+}
+/** The scene of your own pictures for a room, "" for a drawing. Several scenes for children's rooms (kid…) take turns. */
+export function sceneFor(floors, room, cfg = {}) {
+  const own = cfg.pictures?.[room.id], k = roomKind(room.name, room.outdoor);
+  if (ART[own]) return own;
+  if (k !== "kid") return ART[k] ? k : "";
+  const l = Object.keys(ART).filter((x) => x.startsWith("kid"));
+  return l[floors.flatMap((f) => f.rooms).filter((r) => roomKind(r.name, r.outdoor) === "kid").findIndex((r) => r.id === room.id) % l.length] || "";
+}
+/** Which lamp of a picture a light is. */
+export function lampOf(hass, cfg, scene, id) {
+  const l = ART[scene].lamps, own = cfg.lamps?.[id];
+  if (own) return own;
+  const t = `${nameOf(hass, cfg, id, false)} ${hass.states[id]?.attributes?.friendly_name || ""} ${id.split(".")[1].replace(/_/g, " ")}`.toLowerCase();
+  return Object.keys(l).find((k) => l[k].test(t));
+}
+const glowOf = (st) => (st?.state !== "on" ? 0 : st.attributes?.brightness == null ? 1 : 0.3 + 0.7 * (st.attributes.brightness / 255));
+const TV_OFF = [...GONE, "off", "standby"];
+/** The files to show, the room itself first, then one per lit lamp: [{f, o}]. garage: [open…] left to right. */
+export function artOf(hass, cfg, floors, scene, room, phase, garage = []) {
+  const a = ART[scene], on = {}, add = (k, o) => { if (k && o) on[k] = Math.max(on[k] || 0, o); };
+  let v = "";
+  if (a.house) {
+    const lv = (f) => hass.floors?.[f.id]?.level ?? { basement: -1, first_floor: 1, second_floor: 2, attic: 3 }[f.id] ?? 1, ins = floors.filter((f) => !f.outdoor), top = Math.max(...ins.map(lv));
+    for (const f of floors) for (const r of f.rooms) {
+      if (!f.outdoor) { if (r.lit && roomKind(r.name) !== "garage") add(lv(f) < 0 ? "below" : ins.length > 1 && lv(f) === top ? "up" : "in", 0.9); continue; }
+      const k = roomKind(r.name, true);
+      for (const i of r.items) if (dom(i) === "light") add(k === "porch" ? "porch" : k === "drive" ? lampOf(hass, cfg, scene === "porch" && ART.drive ? "drive" : scene, i) : "", glowOf(hass.states[i]));
+    }
+  } else for (const i of room.items) {
+    if (dom(i) === "light") { const k = lampOf(hass, cfg, scene, i); if (a.only?.[k] && !GONE.includes(hass.states[i].state)) v = a.only[k]; add(k, glowOf(hass.states[i])); }
+    if (a.tv && dom(i) === "media_player" && !TV_OFF.includes(hass.states[i].state) && (hass.states[i].attributes.device_class === "tv" || /\btv\b|televis/i.test(`${nameOf(hass, cfg, i, false)} ${hass.states[i].attributes.friendly_name}`))) add("tv", 1);
+  }
+  if (a.more?.sd) v = garage.length > 1 ? `${garage[0] ? "s" : ""}${garage[1] ? "d" : ""}` : garage[0] ? "d" : "";
+  const has = artFiles(scene);
+  return [{ f: `${scene}${v}-${phase}`, o: 1 }, ...Object.entries(on).map(([k, o]) => ({ f: [`${scene}${v}+${k}`, `${scene}+${k}`].find((x) => has.includes(x)), o })).filter((x) => x.f)];
+}
+/** A picture's address. Home Assistant's media folder needs a login, so those are fetched with it. */
+function artUrl(hass, f) {
+  const u = `${pack.folder.replace(/\/$/, "")}/${encodeURIComponent(f)}.webp?v=${pack.version || 1}`;
+  if (!u.startsWith("/media/")) return Promise.resolve(u);
+  if (!artUrls.has(f)) {
+    const p = hass.fetchWithAuth(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => URL.createObjectURL(b));
+    p.catch(() => artUrls.get(f) === p && artUrls.delete(f));
+    artUrls.set(f, p);
+  }
+  return artUrls.get(f);
 }
 
 /** A drawn room. lit: 0 (dark) to 1 (all lights on). Windows show the real time of day. */
@@ -515,6 +516,7 @@ export function roomSvg(kind, phase, lit = 0) {
   return `${head}${R(0, 0, 800, 560, wall)}${R(0, 0, 800, 62, "#e6dfd3")}${R(0, 58, 800, 8, "#000", 0, 'opacity=".12"')}${R(0, 536, 800, 26, "#e6dfd3")}${R(0, 560, 800, 180, floor)}${Array.from({ length: 6 }, (_, i) => R(0, 562 + i * i * 6, 800, 1.6, "#000", 0, 'opacity=".16"')).join("")}
     ${wins.map((w) => w[0] + w[1]).join("")}<g>${body}</g>${R(0, 0, 800, 740, "#070b16", 0, `opacity="${dark.toFixed(2)}"`)}${lit ? R(0, 0, 800, 740, "#ffb35a", 0, `opacity="${(0.13 * lit).toFixed(2)}"`) : ""}${glow}${R(0, 0, 800, 740, "url(#rEdge)")}</svg>`;
 }
+
 
 /* ---- energy ---- */
 /** Date and hour in the home's own time zone, whatever the browser's is. */
@@ -609,6 +611,7 @@ class DuskDashboardCard extends Base {
   _mix() {
     const s = boards[this._base]?.shared || {};
     this.c = { ...s, ...this._own };
+    if (this.c.picture_pack) usePack(this.c.picture_pack);
   }
 
   set hass(h) {
@@ -657,7 +660,7 @@ class DuskDashboardCard extends Base {
       const c = await this._hass.callWS({ type: "lovelace/config", url_path: this._base === "lovelace" ? null : this._base });
       const cards = (c.views || []).flatMap((v) => v.cards || []).filter((x) => x.type === "custom:dusk-dashboard-card");
       const { page, type, title, ...shared } = cards.find((x) => (x.page || "home") === "home") || {};
-      boards[this._base] = { shared, views: (c.views || []).map((v, i) => ({ path: v.path || String(i), title: v.title || `Page ${i + 1}`, icon: v.icon || "mdi:circle-outline", sub: v.subview })).filter((v) => !v.sub) };
+      boards[this._base] = { shared, views: (c.views || []).map((v, i) => ({ path: v.path || String(i), title: v.title || `Page ${i + 1}`, icon: v.icon || "mdi:circle-outline", sub: v.subview, badge: (v.cards || []).find((x) => x.type === "custom:dusk-dashboard-card")?.badge })).filter((v) => !v.sub) };
       this._mix();
       this._draw();
       this._extras();
@@ -726,6 +729,7 @@ class DuskDashboardCard extends Base {
     sr.querySelectorAll(".cams").forEach((g) => g.style.setProperty("--n", bestCols(g.children.length || 1, g.clientWidth, g.clientHeight)));
     // cards that want a height can use var(--dusk-h) on "fill" pages
     sr.querySelectorAll(".cw.fill").forEach((x) => (this._phone ? x.style.removeProperty("--dusk-h") : x.style.setProperty("--dusk-h", `${x.clientHeight}px`)));
+    sr.querySelectorAll("[data-ph]").forEach((x) => x.style.setProperty("--ph", `${sr.querySelector(".main").clientHeight - 12}px`));
     sr.querySelectorAll(".fit").forEach((box) => {
       const more = box.querySelector(".more"), items = [...box.children].filter((x) => x !== more);
       items.forEach((x) => (x.hidden = false));
@@ -782,7 +786,11 @@ class DuskDashboardCard extends Base {
     this._slot("wx", w ? `${ic("mdi:" + (WX[w.state] || "thermometer"))}<span>${GONE.includes(w.state) ? "–" : Math.round(w.attributes.temperature)}°</span>` : "");
     this._slot("ck", `<b>${now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</b><span>${now.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}</span>`);
     this._slot("rail", this._rail());
-    this._slot("bg", this._house(now));
+    const front = !c.photo && [this._phone && "frontp", "front"].find((x) => ART[x]);
+    if (front) {
+      const fl = houseModel(h, c);
+      this._art(this.shadowRoot.querySelector(".bg"), artOf(h, c, fl, front, null, phaseOf(st["sun.sun"], now), this._doors()), () => this._house(now));
+    } else this._slot("bg", this._house(now));
     if (c.page === "cards") return;
     this[`_p_${c.page}`](h, c, now);
     this._overlay();
@@ -796,11 +804,11 @@ class DuskDashboardCard extends Base {
     const body = {
       home: `<div class="home"><div class="hero" data-s="hero"></div><div class="panel sec" data-s="sec"></div><div class="panel scn" data-s="scn"></div>
         <div class="panel third" data-s="lights"></div><div class="panel third" data-s="clim"></div><div class="panel third" data-s="now"></div></div>`,
-      rooms: `<div class="rooms"><div class="doll" data-s="doll"></div><div class="panel det"><div class="zm"><div data-s="det"></div></div></div></div>`,
+      rooms: `<div class="rooms"><div class="doll"><div class="rp"></div><div style="display:contents" data-s="doll"></div></div><div class="panel det"><div class="zm"><div data-s="det"></div></div></div></div>`,
       climate: `<div class="clim"><div class="wxl" data-s="wxl"></div><div class="zm"><div class="col" style="gap:10px"><div class="col" style="gap:10px" data-s="ths"></div><div class="set" data-e="settings_cards"></div></div></div></div>`,
       energy: `<div class="en" data-s="en"></div>`,
       security: `<div class="mtabs" data-s="mtabs"></div><div class="secw" data-s="secu"></div>`,
-      cards: `<div class="cards" style="grid-template-columns:${(c.columns || [{}]).map((x) => `minmax(0,${Number(x.width) || 1}fr)`).join(" ")}">${(c.columns || []).map((x, i) => `<div class="cw zm ${c.fill || x.fill ? "fill" : ""}" ${Number(x.phone_height) ? `style="--ph:${Number(x.phone_height)}px"` : ""}><div class="cc" data-c="${i}"></div></div>`).join("")}</div>`,
+      cards: `<div class="cards" style="grid-template-columns:${(c.columns || [{}]).map((x) => `minmax(0,${Number(x.width) || 1}fr)`).join(" ")}">${(c.columns || []).map((x, i) => `<div class="cw zm ${c.fill || x.fill ? "fill" : ""}" ${x.phone_height === "page" ? "data-ph" : Number(x.phone_height) ? `style="--ph:${Number(x.phone_height)}px"` : ""}><div class="cc" data-c="${i}"></div></div>`).join("")}</div>`,
     }[c.page];
     this.shadowRoot.innerHTML = `<style>${CSS}${PHONE}</style><div class="app"><div class="bg ${c.page === "home" || c.page === "climate" ? "" : "dim"}" data-s="bg"></div>
       <header class="top"><div class="tt" data-s="title"></div><div data-s="tabs"></div>${c.page === "home" ? `<div class="hc" data-e="home_cards"></div>` : ""}<div class="wx" data-s="wx"></div><div class="ck" data-s="ck"></div></header>
@@ -907,17 +915,56 @@ class DuskDashboardCard extends Base {
   _rail() {
     const at = location.pathname.split("/")[2], v = boards[this._base]?.views || [];
     const cur = v.some((x) => x.path === at) ? at : v[0]?.path;
-    return v.map((x) => `<button class="nv ${x.path === cur ? "on" : ""}" data-a="nav" data-v="${esc(x.path)}" ${x.path === cur ? 'aria-current="page"' : ""}>${ic(x.icon)}<span>${esc(x.title)}</span></button>`).join("")
+    const num = (x) => { const n = Math.floor(Number(this._hass.states[x.badge]?.state)); return n > 0 ? `<i aria-label="${n} new">${n > 99 ? "99+" : n}</i>` : ""; };
+    return v.map((x) => `<button class="nv ${x.path === cur ? "on" : ""}" data-a="nav" data-v="${esc(x.path)}" ${x.path === cur ? 'aria-current="page"' : ""}>${ic(x.icon)}<span>${esc(x.title)}</span>${num(x)}</button>`).join("")
       + `<button class="nv menu" data-a="menu" title="Show or hide Home Assistant's own menus">${ic(this._menu ? "mdi:chevron-up" : "mdi:menu")}<span>Menu</span></button>`;
   }
 
-  _house(now, view) {
+  _doors() { // garage doors, left to right: open or not
+    const c = this.c, h = this._hass;
+    return (c.garage || Object.keys(h.states).filter((i) => dom(i) === "cover" && h.states[i].attributes.device_class === "garage" && !isHidden(h, c, i))).filter((i) => h.states[i]).map((i) => ["open", "opening", "closing"].includes(h.states[i].state));
+  }
+  _house(now) {
     const c = this.c, h = this._hass;
     if (c.photo) return `<div style="position:absolute;inset:0;background:url('${encodeURI(c.photo)}') center/cover"></div>`;
     const m = houseModel(h, c), ins = m.filter((f) => !f.outdoor), out = m.find((f) => f.outdoor)?.rooms || [];
-    const garage = (c.garage || Object.keys(h.states).filter((i) => dom(i) === "cover" && h.states[i].attributes.device_class === "garage" && !isHidden(h, c, i))).filter((i) => h.states[i]).map((i) => ["open", "opening", "closing"].includes(h.states[i].state));
-    return houseSvg(phaseOf(h.states["sun.sun"], now), ins.map((f) => ({ lit: f.rooms.filter((r) => r.lights).map((r) => r.lit > 0) })), { garage, porch: out.slice(0, 1).some((r) => r.lit), yard: out.slice(1).some((r) => r.lit), style: c.house, view: view ? view : this._phone ? "165 -200 930 2010" : c.page === "home" ? "0 62 1880 1058" : c.house === "gables" ? "70 0 1770 1106" : "0 0 1600 900" });
+    return houseSvg(phaseOf(h.states["sun.sun"], now), ins.map((f) => ({ lit: f.rooms.filter((r) => r.lights).map((r) => r.lit > 0) })), { garage: this._doors(), porch: out.slice(0, 1).some((r) => r.lit), yard: out.slice(1).some((r) => r.lit), view: this._phone ? "165 -200 930 2010" : c.page === "home" ? "0 62 1880 1058" : "0 0 1600 900" });
   }
+  /* Shows pictures in el. Another room or time of day fades in once it is loaded; lamps fade on and off in place. */
+  _art(el, pics, draw) {
+    if (!el) return;
+    const key = pics.map((p) => `${p.f}:${p.o}`).join();
+    if (el._key === key) return;
+    el._key = key;
+    const base = pics[0].f, load = (fr, p) => {
+      const img = new Image();
+      img.alt = "";
+      img.dataset.f = p.f;
+      fr.append(img);
+      return artUrl(this._hass, p.f).then((u) => { img.src = u; return img.decode(); }).catch(() => { img.remove(); if (p.f === base && !fr._old) { fr.innerHTML = draw(); setTimeout(() => { fr.dataset.f = el._key = ""; }, 30000); /* then try again */ } });
+    };
+    let fr = [...el.children].find((x) => x.dataset?.f === base && !x._old);
+    if (!fr) {
+      fr = document.createElement("div");
+      fr.className = "fr";
+      fr.dataset.f = base;
+      const first = pics.map((p) => load(fr, p));
+      fr._ready = Promise.all(first).then(() => {
+        if (fr._old) return fr.remove();
+        this._lamps(fr, fr._want);
+        fr.classList.add("in");
+        setTimeout(() => { for (const x of [...el.children]) if (x !== fr && x.compareDocumentPosition(fr) & Node.DOCUMENT_POSITION_FOLLOWING) x.remove(); }, 700);
+      });
+      for (const x of el.children) if (!x.classList.contains("in")) x._old = true;
+      el.append(fr);
+    }
+    fr._want = pics;
+    for (const x of el.children) if (x !== fr && x.compareDocumentPosition(fr) & Node.DOCUMENT_POSITION_PRECEDING) { x._old = true; x.remove(); }
+    fr._ready.then(() => Promise.all(pics.slice(1).filter((p) => ![...fr.children].some((i) => i.dataset.f === p.f)).map((p) => load(fr, p)))).then(() => requestAnimationFrame(() => this._lamps(fr, fr._want)));
+  }
+  /* A drawing in place of pictures. */
+  _drawing(el, svg) { if (el && el._key !== svg) { el._key = svg; el.innerHTML = svg; } }
+  _lamps(fr, pics) { for (const i of fr.querySelectorAll("img + img")) i.style.opacity = pics.find((p) => p.f === i.dataset.f)?.o ?? 0; }
 
   /* ---- pieces ---- */
   _sure(key) { return this._ask === key && this._askSt === this._hass.states[key]?.state; }
@@ -1009,14 +1056,18 @@ class DuskDashboardCard extends Base {
     if (want && all.some((r) => r.id === want) && this._hash !== want) this._room = this._hash = want;
     const sel = all.find((r) => r.id === this._room) || all.find((r) => r.lit) || all.find((r) => r.id === c.start_room) || all[0];
     this._room = sel.id;
-    const lit = sel.lights ? sel.lit / sel.lights : 0, kind = roomKind(sel.name, sel.outdoor), phase = phaseOf(h.states["sun.sun"]);
-    const playing = sel.items.find((i) => h.states[i].state === "playing");
-    const view = c.house === "gables" && { porch: "650 300 480 400", drive: "150 250 720 620" }[kind]; // these two can be seen on the house itself
-    const pic = sel.picture ? "" : view ? this._house(new Date(), view) : roomSvg(kind, phase, lit && 0.45 + 0.55 * lit);
+    const playing = sel.items.find((i) => h.states[i].state === "playing"), rp = this.shadowRoot.querySelector(".rp"), scene = sceneFor(floors, sel, c);
+    rp.classList.toggle("ph0", !!sel.picture);
+    rp.style.backgroundImage = sel.picture ? `url("${encodeURI(sel.picture)}")` : "";
+    if (sel.picture) { rp.replaceChildren(); rp._key = ""; } else {
+      const ph = phaseOf(h.states["sun.sun"]), lit = sel.lights ? sel.lit / sel.lights : 0, k = roomKind(sel.name, sel.outdoor);
+      const draw = () => ["porch", "drive"].includes(k) ? this._house(new Date()) : roomSvg({ kid: "bed", basement: "media", patio: "yard" }[k] || k, ph, lit && 0.45 + 0.55 * lit);
+      if (scene) this._art(rp, artOf(h, c, floors, scene, sel, ph, this._doors()), draw);
+      else this._drawing(rp, draw());
+    }
     const chip = (i, x) => (x ? `<span>${ic(i)}${esc(x)}</span>` : "");
     const row = (r) => `<button class="${r.id === sel.id ? "sel" : ""}" role="option" aria-selected="${r.id === sel.id}" data-a="room" data-v="${esc(r.id)}"><span>${esc(r.name)}</span>${r.motion ? ic("mdi:motion-sensor") : ""}${r.open ? ic("mdi:door-open") : ""}${r.lit ? ic("mdi:lightbulb") : ""}${r.temp != null ? `<em>${Math.round(r.temp)}°</em>` : ""}</button>`;
-    this._slot("doll", `<div class="rp ${sel.picture ? "ph0" : ""}" ${sel.picture ? `style="background-image:url('${esc(sel.picture)}')"` : ""}>${pic}</div>
-      <button class="rs" data-a="pick" aria-haspopup="listbox" aria-expanded="${!!this._pick}"><span>${esc(sel.name)}</span>${ic("mdi:chevron-down")}</button>
+    this._slot("doll", `<button class="rs" data-a="pick" aria-haspopup="listbox" aria-expanded="${!!this._pick}"><span>${esc(sel.name)}</span>${ic("mdi:chevron-down")}</button>
       ${sel.lights ? `<button class="ra ${sel.lit ? "on" : ""}" data-a="roomlight" data-v="${esc(sel.id)}" aria-pressed="${!!sel.lit}" aria-label="${sel.lit ? "Turn all lights off here" : "Turn all lights on here"}">${ic(sel.lit ? "mdi:lightbulb-on" : "mdi:lightbulb-outline")}</button>` : ""}
       <div class="ri">${chip("mdi:thermometer", sel.temp != null && `${Math.round(sel.temp)}°`)}${chip("mdi:water-percent", sel.humidity != null && `${Math.round(sel.humidity)}%`)}${chip("mdi:lightbulb", sel.lit && `${sel.lit} light${sel.lit > 1 ? "s" : ""} on`)}${chip("mdi:motion-sensor", sel.motion && "Motion")}${chip("mdi:door-open", sel.open && `${sel.open} open`)}${chip("mdi:music", playing && (h.states[playing].attributes.media_title || "Playing"))}</div>
       ${this._pick ? `<div class="pk" role="listbox" aria-label="Rooms">${floors.map((f) => `<div><small>${esc(f.name)}</small>${f.rooms.map(row).join("")}</div>`).join("")}</div>` : ""}`);

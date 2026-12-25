@@ -68,15 +68,41 @@ Options on the `home` page apply to all pages. All are optional.
 | `hide`, `hide_label` | Entities to leave out, and a label that does the same (default `hide_from_home`) |
 | `start_room` | Room opened first |
 | `low_battery` | Percent below which a battery is listed (default 25) |
-| `house` | The drawing: `modern` (default) or `gables` |
-| `garage` | Garage door entities from left to right in the drawing |
+| `garage` | Garage door entities from left to right, seen from the street |
+| `picture_pack` | Your own pictures of the house and its rooms, see below |
+| `pictures` | `area_id: scene`, to choose another scene of your pictures for a room |
+| `lamps` | `light entity: lamp`, to choose which lamp in your picture a light turns on |
+| `badge` | On any page: a sensor whose number is shown on the page's button, for example unread messages |
 | `energy` | `grid` (a statistic) and `price` per kWh. Default: what Home Assistant's Energy dashboard uses |
 | `photo` | Your own picture instead of the drawn house |
 | `full_screen: false` | Keeps Home Assistant's top bar and side bar |
 
+## Pictures
+
 Rooms are drawn to fit their name (bedroom, kitchen, office …). A picture set in Settings → Areas is used instead.
 
-`cards` pages take `columns`: a list of `title`, `icon`, `width`, `panel: true` (a panel behind the column; `full` makes it as tall as the page) and `cards` with normal card settings. `fill: true`, for the page or one column, stretches the cards over the full height (`phone_height` in pixels for phones); a card with its own height option can use `var(--dusk-h)`. Cards that are too tall are made smaller; if that isn't enough, only that column scrolls.
+You can also use a set of your own pictures, in which every lamp lights up with the real one, as bright as it is dimmed. They stay in your Home Assistant; this repository contains none.
+
+- For each scene: one picture per time of day with all lights off, `kitchen-day.webp`, `-dawn`, `-dusk`, `-night`. For each lamp: one picture with only that lamp's light on black, `kitchen+main.webp`, `kitchen+bar.webp`.
+- Put them in a folder of Home Assistant's media, for example `/media/house`. Pictures there can only be seen after logging in.
+
+```yaml
+picture_pack:
+  folder: /media/local/house
+  version: 1            # raise it after changing pictures
+  scenes:
+    kitchen:
+      lamps:            # which lights belong to a lamp; the first match wins
+        bar: "bar|island"
+        main: "."
+    living:
+      tv: true          # living+tv.webp while a TV is on
+      lamps: { main: "." }
+```
+
+A room uses the scene with the name of its kind: `living`, `kitchen`, `dining`, `hall`, `bed`, `kid…`, `bath`, `gym`, `office`, `media`, `basement`, `garage`, `patio`, `yard`, `porch`, `drive`. `front` is the home page (`frontp` on phones). Rooms without a scene are drawn.
+
+`cards` pages take `columns`: a list of `title`, `icon`, `width`, `panel: true` (a panel behind the column; `full` makes it as tall as the page) and `cards` with normal card settings. `fill: true`, for the page or one column, stretches the cards over the full height (`phone_height` for phones: pixels, or `page` for the whole page); a card with its own height option can use `var(--dusk-h)`. Cards that are too tall are made smaller; if that isn't enough, only that column scrolls.
 
 `custom:dusk-stats-card` shows numbers with bars: `title`, `icon`, `entities` (each `entity`, `name`, `max`, `warn`).
 

@@ -1,2 +1,7 @@
 node_modules/
 .DS_Store
+# pictures of real homes stay at home
+art/
+rooms/
+pictures/
+__pycache__/

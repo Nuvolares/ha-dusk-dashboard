@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — 2026-12-25
+
+- New option `picture_pack`: use your own pictures of the house and its rooms, from your Home Assistant's media folder. Every light turns on its own lamp in the picture, as bright as it is dimmed; TVs light up and garage doors open too. `pictures` and `lamps` choose differently.
+- The page menu can show a number, for example unread messages (`badge`).
+- `phone_height: page` makes a card as tall as the page on phones.
+- Removed the `house: gables` drawing.
+
 ## 0.3.2 — 2026-12-25
 
 - `panel: full` makes a column's panel as tall as the page, so neighbours have the same height.
@@ -24,7 +31,7 @@
 ## 0.2.0 — 2026-12-25
 
 - New page `energy`: this month, forecast, comparison with last month, days and months, a usual day, smart plugs.
-- A second house, `house: gables`: two storeys, gables, a single and a double garage and a front porch.
+- A second house drawing (removed in 0.4.0).
 - `garage` sets which garage door is which in the drawing.
 
 ## 0.1.2 — 2026-12-25

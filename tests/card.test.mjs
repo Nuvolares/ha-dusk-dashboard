@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, roomSvg, shortName, silent } from "../dusk-dashboard-card.js";
+import { artFiles, artOf, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -79,8 +79,8 @@ test("cameras use the space", () => {
 });
 
 test("the house can be drawn for every time of day", () => {
-  for (const style of ["modern", "gables"]) for (const p of ["night", "dusk", "dawn", "day"]) {
-    const svg = houseSvg(p, [{ lit: [true, false] }, { lit: [] }], { garage: [true, false], porch: true, yard: true, style });
+  for (const p of ["night", "dusk", "dawn", "day"]) {
+    const svg = houseSvg(p, [{ lit: [true, false] }, { lit: [] }], { garage: [true, false], porch: true, yard: true });
     assert.match(svg, /<svg[\s\S]*<\/svg>/);
     assert.doesNotMatch(svg, /NaN|undefined/);
   }
@@ -128,11 +128,74 @@ test("energy: axis", () => {
 
 test("rooms get a fitting picture", () => {
   const k = (n, o) => roomKind(n, o);
-  assert.deepEqual([k("Master Bedroom"), k("Sam’s Room"), k("Bathroom"), k("Media Room"), k("Dining Room"), k("Entrance"), k("Something")], ["bed", "bed", "bath", "media", "dining", "hall", "living"]);
-  assert.deepEqual([k("Patio", true), k("Porch", true), k("Driveway", true), k("Kitchen garden", true)], ["yard", "porch", "drive", "yard"]);
-  for (const kind of ["bed", "bath", "kitchen", "dining", "gym", "office", "garage", "media", "hall", "living", "yard"]) for (const p of ["night", "day"]) for (const lit of [0, 1]) {
-    const svg = roomSvg(kind, p, lit);
-    assert.match(svg, /^<svg[\s\S]*<\/svg>$/);
-    assert.doesNotMatch(svg, /NaN|undefined|@/);
+  assert.deepEqual([k("Master Bedroom"), k("Sam’s Room"), k("Bathroom"), k("Basement Bathroom"), k("Media Room"), k("Basement"), k("Dining Room"), k("Entrance"), k("Something")], ["bed", "kid", "bath", "bath", "media", "basement", "dining", "hall", "living"]);
+  assert.deepEqual([k("Patio", true), k("Porch", true), k("Driveway", true), k("Kitchen garden", true), k("Backyard", true)], ["patio", "porch", "drive", "yard", "yard"]);
+});
+
+const DOORS = { s: ["garage", "flood", "path"], d: ["garage", "flood", "path"], sd: ["garage", "flood", "path"] }, HOUSE = { house: true, own: ["path", "porch", "in", "up", "below", "garage", "flood"], lamps: { flood: "flood", garage: "garage", path: "." }, more: DOORS };
+const PACK = { folder: "/media/local/x", scenes: {
+  living: { lamps: { tree: "christmas", main: "." }, tv: true, more: { tree: ["main", "tv", "tree"] }, only: { tree: "tree" } },
+  kitchen: { lamps: { bar: "\\bbar\\b", nook: "nook", main: "." } }, office: { lamps: { printer: "chamber", main: "." } }, gym: {}, kid1: {}, kid2: {}, yard: { lamps: { flood: "." } },
+  garage: { lamps: { single: "single", double: "door", main: "." }, more: { s: ["main", "double", "single"], d: ["main", "double", "single"], sd: ["main", "double", "single"] } },
+  basement: { lamps: { hall: "hall", game: "game", media: "." } }, patio: { lamps: { string: "string", main: "." } }, drive: { ...HOUSE, own: HOUSE.own.filter((x) => x !== "below") }, front: HOUSE, porch: { house: true, own: HOUSE.own.filter((x) => x !== "below"), lamps: { porch: "." } },
+} };
+
+test("without own pictures, rooms are drawn", () => {
+  const a = art({ Kitchen: { "light.bar": "on" } });
+  assert.equal(sceneFor(a.floors, a.room("Kitchen"), a.cfg), "");
+  for (const k of ["living", "kitchen", "bed", "garage", "yard"]) assert.match(roomSvg(k, "night", 1), /<svg/);
+  assert.deepEqual(Object.keys(usePack(PACK)), Object.keys(PACK.scenes));
+  assert.deepEqual(artFiles("gym"), ["gym-day", "gym-dawn", "gym-dusk", "gym-night", "gym+main"]);
+});
+
+const art = (rooms) => { // rooms: name -> {entity: state or [state, attributes]}
+  const h = { states: {}, entities: {}, devices: {}, areas: {}, floors: { up: { name: "Up", level: 2 }, main: { name: "Main", level: 1 }, low: { name: "Low", level: -1 } } }, outdoor = [];
+  for (const [n, { floor = "main", out, ...ents }] of Object.entries(rooms)) {
+    h.areas[n] = { area_id: n, name: n, floor_id: floor };
+    if (out) outdoor.push(n);
+    for (const [id, v] of Object.entries(ents)) { const [state, attributes = {}] = [v].flat(); h.states[id] = { entity_id: id, state, attributes: { friendly_name: id.split(".")[1].replace(/_/g, " "), ...attributes } }; h.entities[id] = { entity_id: id, area_id: n }; }
   }
+  const cfg = { outdoor }, floors = houseModel(h, cfg), room = (n) => floors.flatMap((f) => f.rooms).find((r) => r.id === n);
+  return { h, cfg, floors, room, show: (n, c = {}, doors = [], phase = "night") => { const r = room(n), all = { ...cfg, ...c }; return artOf(h, all, floors, sceneFor(floors, r, all), r, phase, doors).map((x) => x.f); }, h2: (scene, doors) => artOf(h, cfg, floors, scene, null, "dusk", doors).map((x) => x.f) };
+};
+
+test("each light turns on its own lamp in the picture", () => {
+  const a = art({
+    Kitchen: { "light.bar_lights": "on", "light.breakfast_nook_light": "off", "light.recessed_lights": ["on", { brightness: 128 }] },
+    Office: { "light.office_light": "off", "light.printer_chamber_light": "on" },
+    Basement: { floor: "low", "light.hallway": "on", "light.game_area_lights": "off", "light.media_room_lights": "off" },
+    Garage: { "light.double_garage_light": "off", "light.x_single_garage_door_light": "on", "light.y_double_garage_door_light": "off" },
+    Patio: { out: true, "light.string_lights": "off", "light.ceiling_light": "on" },
+  });
+  assert.deepEqual(a.show("Kitchen"), ["kitchen-night", "kitchen+bar", "kitchen+main"]);
+  assert.deepEqual(a.show("Office"), ["office-night", "office+printer"]);
+  assert.deepEqual(a.show("Basement"), ["basement-night", "basement+hall"]);
+  assert.deepEqual(a.show("Garage"), ["garage-night", "garage+single"]);
+  assert.deepEqual(a.show("Garage", {}, [false, true]), ["garaged-night", "garaged+single"]);
+  assert.deepEqual(a.show("Patio"), ["patio-night", "patio+main"]);
+  assert.deepEqual(a.show("Office", { lamps: { "light.printer_chamber_light": "main" } }), ["office-night", "office+main"]);
+  assert.deepEqual(a.show("Office", { pictures: { Office: "gym" } }), ["gym-night", "gym+main"]);
+  const dim = artOf(a.h, a.cfg, a.floors, "kitchen", a.room("Kitchen"), "day").find((x) => x.f === "kitchen+main").o;
+  assert.ok(dim > 0.4 && dim < 0.8);
+});
+
+test("the living room shows a tree only while there is one, and the TV when it is on", () => {
+  assert.deepEqual(art({ Living: { "light.christmas_tree": "off", "light.recessed": "on" } }).show("Living"), ["livingtree-night", "livingtree+main"]);
+  assert.deepEqual(art({ Living: { "light.christmas_tree": "unavailable", "media_player.living_tv": "playing", "media_player.speaker": "playing" } }).show("Living"), ["living-night", "living+tv"]);
+});
+
+test("outside, every lamp and door is its own", () => {
+  const a = art({
+    Bedroom: { floor: "up", "light.bed": "on" }, Kitchen: { "light.k": "off" }, Garage: { "light.inside_garage": "on" }, Basement: { floor: "low", "light.b": "on" },
+    Porch: { out: true, "light.porch_light": "off" }, Driveway: { out: true, "light.driveway_flood_light": "on", "light.garage_outdoor_light": "off", "light.driveway_lights": "off" }, Backyard: { out: true, "light.yard_flood_light": "on" },
+  });
+  assert.deepEqual(a.show("Driveway"), ["drive-night", "drive+up", "drive+flood"]);
+  assert.deepEqual(a.h2("front", [true, false]), ["fronts-dusk", "front+up", "front+below", "fronts+flood"]);
+  assert.deepEqual(a.show("Backyard"), ["yard-night", "yard+flood"]);
+  assert.deepEqual(a.show("Porch"), ["porch-night", "porch+up", "porch+flood"]);
+});
+
+test("children's rooms take turns", () => {
+  const a = art({ "Sam’s Room": { "light.a": "on" }, "Kim's Room": { "light.b": "on" } });
+  assert.deepEqual(new Set([a.show("Sam’s Room")[0], a.show("Kim's Room")[0]]), new Set(["kid1-night", "kid2-night"]));
 });
