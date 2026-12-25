@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 — 2026-12-25
+
+- With your own pictures, the drawings no longer flash up while a page opens.
+
 ## 0.6.0 — 2026-12-25
 
 - Works with [Dusk Companion](https://github.com/Nuvolares/ha-dusk-companion): doorbell popup, voice card, voice timers, messages, a clock when nobody is around and back to the first page. Its small signs appear in the dashboard's header.

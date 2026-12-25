@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.6.0";
+const VERSION = "0.6.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -739,7 +739,7 @@ class DuskDashboardCard extends Base {
       this._draw();
       this._extras();
       this._chrome(true);
-    } catch (err) { console.warn("dusk-dashboard: could not read the dashboard's views", err); }
+    } catch (err) { console.warn("dusk-dashboard: could not read the dashboard's views", err); this._alone = true; this._draw(); }
   }
 
   /* Full screen: hides Home Assistant's top bar and side bar while a Dusk page is open. "Menu" brings them back. */
@@ -865,7 +865,7 @@ class DuskDashboardCard extends Base {
     if (front) {
       const fl = houseModel(h, c);
       this._art(this.shadowRoot.querySelector(".bg"), artOf(h, c, fl, front, null, phaseOf(st["sun.sun"], now), this._doors()), () => this._house(now));
-    } else this._slot("bg", this._house(now));
+    } else if (this._ready()) this._slot("bg", this._house(now));
     if (c.page !== "cards") this[`_p_${c.page}`](h, c, now);
     this._overlay();
     if (this._refit) { this._refit = false; this._fitAll(); }
@@ -1044,6 +1044,8 @@ class DuskDashboardCard extends Base {
       + `<button class="nv menu" data-a="menu" title="Show or hide Home Assistant's own menus">${ic(this._menu ? "mdi:chevron-up" : "mdi:menu")}<span>Menu</span></button>`;
   }
 
+  /** Are the shared settings here? Until then nobody knows if there are own pictures, so nothing is drawn. */
+  _ready() { return !!boards[this._base] || !!this._alone; }
   _doors() { // garage doors, left to right: open or not
     const c = this.c, h = this._hass;
     return (c.garage || Object.keys(h.states).filter((i) => dom(i) === "cover" && h.states[i].attributes.device_class === "garage" && !isHidden(h, c, i))).filter((i) => h.states[i]).map((i) => ["open", "opening", "closing"].includes(h.states[i].state));
@@ -1192,7 +1194,7 @@ class DuskDashboardCard extends Base {
       const ph = phaseOf(h.states["sun.sun"]), lit = sel.lights ? sel.lit / sel.lights : 0, k = roomKind(sel.name, sel.outdoor);
       const draw = () => ["porch", "drive"].includes(k) ? this._house(new Date()) : roomSvg({ kid: "bed", laundry: "bath", basement: "media", patio: "yard" }[k] || k, ph, lit && 0.45 + 0.55 * lit);
       if (scene) this._art(rp, artOf(h, c, floors, scene, sel, ph, this._doors()), draw);
-      else this._drawing(rp, draw());
+      else if (this._ready()) this._drawing(rp, draw());
     }
     const chip = (i, x) => (x ? `<span>${ic(i)}${esc(x)}</span>` : "");
     const row = (r) => `<button class="${r.id === sel.id ? "sel" : ""}" role="option" aria-selected="${r.id === sel.id}" data-a="room" data-v="${esc(r.id)}"><span>${esc(r.name)}</span>${r.motion ? ic("mdi:motion-sensor") : ""}${r.open ? ic("mdi:door-open") : ""}${r.lit ? ic("mdi:lightbulb") : ""}${r.temp != null ? `<em>${Math.round(r.temp)}°</em>` : ""}</button>`;
