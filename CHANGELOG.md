@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 — 2026-12-25
+
+- The climate page shows the `settings_cards`.
+- Columns can have a panel behind them (`panel: true`).
+- Cards on `fill` pages can use the full height with `var(--dusk-h)`.
+- Phone header no longer clips long text; Home Assistant's side bar disappears at once.
+
 ## 0.1.1 — 2026-12-25
 
 - Home Assistant's side bar is hidden too; Menu brings it back.

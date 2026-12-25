@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -352,8 +352,8 @@ input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; backgroun
 
 /* Phones scroll; everything else always fits the screen. */
 const PHONE = `
-.app.phone { grid-template: 64px minmax(0,1fr) auto / minmax(0,1fr); }
-.top { padding: 0 16px; gap: 12px; } .top h1 { font-size: 22px; } .top .tt p { font-size: 12.5px; white-space: normal; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .main > .hc { display: block; max-width: none; } .main > .hc .emb { margin-bottom: 10px; width: auto; max-height: none; }
+.app.phone { grid-template: minmax(64px,auto) minmax(0,1fr) auto / minmax(0,1fr); }
+.top { padding: 6px 16px; gap: 12px; } .top h1 { font-size: 22px; } .top .tt p { font-size: 12.5px; white-space: normal; } .wx, .ck b { font-size: 17px; } .ck span { font-size: 11px; } .top .tabs { display: none; } .main > .hc { display: block; max-width: none; } .main > .hc .emb { margin-bottom: 10px; width: auto; max-height: none; }
 .rail { order: 3; flex-direction: row; margin: 0 8px calc(8px + env(safe-area-inset-bottom)); padding: 5px; border-radius: 20px; } .nv { flex: 1 0 64px; min-height: 52px; font-size: 10.5px; } .nv.menu { margin: 0; flex: 0 0 56px; border: 0; }
 .main { padding: 0 12px 12px; overflow: auto; } .home, .rooms, .clim, .secu { display: flex; flex-direction: column; height: auto; gap: 12px; } .home > *, .rooms > *, .clim > *, .secu > * { flex: none; min-width: 0; align-self: stretch; }
 .hero { min-height: 232px; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cards.fill .cc, .cards.fill .cc > *, .cards.fill .emb > * { height: auto; } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
@@ -457,6 +457,8 @@ class DuskDashboardCard extends Base {
       boards[this._base] = { shared, views: (c.views || []).map((v, i) => ({ path: v.path || String(i), title: v.title || `Page ${i + 1}`, icon: v.icon || "mdi:circle-outline", sub: v.subview })).filter((v) => !v.sub) };
       this._mix();
       this._draw();
+      this._extras();
+      this._chrome(true);
     } catch (err) { console.warn("dusk-dashboard: could not read the dashboard's views", err); }
   }
 
@@ -477,7 +479,7 @@ class DuskDashboardCard extends Base {
       const hui = this._root(), main = hui && this._up(hui, "home-assistant-main");
       frame = [[hui, ".header{display:none!important} hui-view-container,#view{padding-top:0!important;margin-top:0!important;min-height:100dvh!important}"],
         [main, ":host(:not([modal])){--ha-sidebar-width:0px!important}"],
-        [main?.shadowRoot?.querySelector("ha-drawer"), ".sidebar-shell{display:none!important}"]];
+        [main?.shadowRoot?.querySelector("ha-drawer"), ".sidebar-shell{display:none!important} .app-content{transition:none!important}"]];
     }
     const hide = on && this.c.full_screen !== false && !this._menu && !/[?&]edit=1/.test(location.search);
     for (const [el, css] of frame) {
@@ -514,6 +516,8 @@ class DuskDashboardCard extends Base {
   _fitAll() {
     const sr = this.shadowRoot;
     sr.querySelectorAll(".cams").forEach((g) => g.style.setProperty("--n", bestCols(g.children.length || 1, g.clientWidth, g.clientHeight)));
+    // cards that want a height can use var(--dusk-h) on "fill" pages
+    sr.querySelectorAll(".cards.fill .cw").forEach((x) => (this._phone ? x.style.removeProperty("--dusk-h") : x.style.setProperty("--dusk-h", `${x.clientHeight}px`)));
     sr.querySelectorAll(".fit").forEach((box) => {
       const more = box.querySelector(".more"), items = [...box.children].filter((x) => x !== more);
       items.forEach((x) => (x.hidden = false));
@@ -602,16 +606,13 @@ class DuskDashboardCard extends Base {
     if (c.page === "cards") {
       (c.columns || []).forEach((col, i) => {
         const box = this.shadowRoot.querySelector(`[data-c="${i}"]`);
+        box.classList.toggle("panel", !!col.panel);
         if (col.title) box.insertAdjacentHTML("beforeend", `<h3>${col.icon ? ic(col.icon) : ""}${esc(col.title)}</h3>`);
         for (const k of col.cards || []) {
           if (k.heading) box.insertAdjacentHTML("beforeend", `<h3>${k.icon ? ic(k.icon) : ""}${esc(k.heading)}</h3>`);
           else this._embed(box, k);
         }
       });
-    }
-    for (const k of ["home_cards", "settings_cards"]) {
-      const box = this.shadowRoot.querySelector(`[data-e="${k}"]`);
-      if (box) for (const x of c[k] || []) this._embed(box, x);
     }
     this._size();
     // embedded cards settle on their own time: refit when they change height
@@ -624,6 +625,19 @@ class DuskDashboardCard extends Base {
       this._roT = setTimeout(() => this._fitAll(), 60);
     });
     this.shadowRoot.querySelectorAll(".emb").forEach((x) => this._ro.observe(x));
+    this._extras();
+  }
+
+  /** Extra cards of the home and climate pages. On other pages than "home" their settings arrive after the page is built. */
+  _extras() {
+    for (const k of ["home_cards", "settings_cards"]) {
+      const box = this.shadowRoot.querySelector(`[data-e="${k}"]`), list = this.c[k] || [], key = JSON.stringify(list);
+      if (!box || box._key === key) continue;
+      box._key = key;
+      box.replaceChildren();
+      for (const x of list) this._embed(box, x);
+      [...box.children].forEach((x) => this._ro.observe(x));
+    }
   }
 
   _summary() {
