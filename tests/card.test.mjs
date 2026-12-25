@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -262,4 +262,13 @@ test("updates that wait", () => {
   const h = hass(), u = (id, state, more) => { h.states[id] = { state, attributes: { friendly_name: `${id.slice(7)} Update`, installed_version: "1", latest_version: "2", ...more } }; };
   u("update.b", "on"); u("update.a", "on", { in_progress: 40 }); u("update.done", "off"); u("update.gone", "unavailable"); u("update.secret", "on"); h.entities["update.secret"] = { hidden: true };
   assert.deepEqual(updates(h).map((x) => [x.name, x.from, x.to, x.busy]), [["a", "1", "2", true], ["b", "1", "2", false]]);
+});
+
+test("new picture button belongs to the same camera and lens", () => {
+  const e = (device_id, translation_key) => ({ device_id, translation_key });
+  const h = { states: Object.fromEntries(["camera.a", "camera.a_view_1", "camera.b", "camera.c", "button.a_event", "button.a_2", "button.a_take_screenshot_view_1", "button.b_take_snapshot"].map((i) => [i, s("unknown")])),
+    entities: { "camera.a": e("a"), "camera.a_view_1": e("a"), "camera.b": e("b"), "camera.c": e("c"), "button.a_event": e("a", "refresh_last_event"), "button.a_2": e("a", "take_screenshot"), "button.a_take_screenshot_view_1": e("a", "take_screenshot_view"), "button.b_take_snapshot": e("b") } };
+  assert.deepEqual(["camera.a", "camera.a_view_1", "camera.b", "camera.c", "camera.none"].map((i) => snapButton(h, i)), ["button.a_2", "button.a_take_screenshot_view_1", "button.b_take_snapshot", null, null]);
+  h.states["button.a_2"] = s("unavailable");
+  assert.equal(snapButton(h, "camera.a"), null);
 });

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 — 2026-12-25
+
+- **New picture button on every camera** that can take one: found by itself from the camera's device, also for a second lens. It turns while the camera works; the picture then changes in place.
+
 ## 0.7.0 — 2026-12-25
 
 - **What doesn't respond is no longer shown**: lights, plugs, switches, locks, thermostats, speakers, cameras and robots disappear from every page while they are unavailable and come back by themselves. The line under the greeting still says when a door or lock sensor isn't reporting.

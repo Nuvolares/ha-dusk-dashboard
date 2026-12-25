@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.7.0";
+const VERSION = "0.7.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -367,7 +367,7 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 /* alarm */
 .al { --c: #8cc8f2; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; border-radius: 11px; border: 1.5px solid var(--c); color: var(--c); background: linear-gradient(100deg, color-mix(in srgb, var(--c) 34%, transparent), color-mix(in srgb, var(--c) 8%, transparent)); font-size: 16px; font-weight: 600; letter-spacing: .3px; width: 100%; }
 .al.armed { --c: var(--gold); } .al.trig { --c: var(--bad); animation: pulse 1s infinite alternate; } .al.gone { --c: var(--mut); } .al ha-icon { --mdc-icon-size: 25px; }
-@keyframes pulse { to { filter: brightness(1.6); } }
+@keyframes turn { to { transform: rotate(360deg); } } @keyframes pulse { to { filter: brightness(1.6); } }
 /* home */
 .home { height: 100%; display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); grid-template-rows: minmax(min-content, 1.25fr) auto minmax(0, 1fr); gap: 12px; }
 .hero { grid-column: span 8; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 4px 6px; min-width: 0; }
@@ -413,7 +413,7 @@ input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; backgroun
 .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 13px; background: var(--panel); border: 1px solid var(--line); } .tabs button { min-height: 42px; padding: 0 18px; border-radius: 10px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; } .tabs ha-icon { --mdc-icon-size: 19px; } .tabs .on { background: linear-gradient(105deg, #ffe7a3, var(--gold2)); color: #2a2112; }
 .secw { height: 100%; } .secu { height: 100%; display: grid; grid-template-columns: minmax(340px, 1fr) minmax(0, 1.5fr); gap: 14px; } .secu > * { min-height: 0; } .secu .b { min-height: 48px; } .grow { flex: 1; min-height: 0; display: flex; flex-direction: column; } .cams { height: 100%; display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0,1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; }
 .drs { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 14px; align-content: start; }
-.cam { position: relative; min-height: 0; height: 100%; border-radius: 14px; overflow: hidden; background: #0d131d; border: 1px solid var(--line); display: block; width: 100%; } .cam img { width: 100%; height: 100%; object-fit: cover; display: block; } .cam span { position: absolute; left: 10px; top: 10px; padding: 5px 11px; border-radius: 9px; background: rgba(12,16,24,.78); font-size: 13px; font-weight: 600; } .cam.mv { border-color: var(--gold); } .cam em { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mut); font-style: normal; font-size: 13px; }
+.cam { position: relative; min-height: 0; height: 100%; border-radius: 14px; overflow: hidden; background: #0d131d; border: 1px solid var(--line); display: block; width: 100%; } .cam img { width: 100%; height: 100%; object-fit: cover; display: block; } .cam span { position: absolute; left: 10px; top: 10px; padding: 5px 11px; border-radius: 9px; background: rgba(12,16,24,.78); font-size: 13px; font-weight: 600; } .cam .open { display: block; width: 100%; height: 100%; padding: 0; } .snap { position: absolute; right: 8px; bottom: 8px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; background: rgba(12,16,24,.78); color: var(--gold); } .snap[data-x="busy"] ha-icon { animation: turn 1s linear infinite; } .cam.mv { border-color: var(--gold); } .cam em { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mut); font-style: normal; font-size: 13px; }
 .row { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 30px; font-size: 13px; } .row ha-icon { --mdc-icon-size: 19px; color: var(--mut); } .row span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .row b { font-weight: 600; font-size: 12px; color: var(--ok); } .row b.ok { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); } .row.w b { color: var(--warn); } .row.u b { color: var(--mut); }
 /* energy */
 .en { height: 100%; display: grid; grid-template: auto minmax(0,1.5fr) minmax(0,1fr) / repeat(12, minmax(0,1fr)); gap: 12px; } .en > * { min-height: 0; }
@@ -634,6 +634,14 @@ export function axis(max) {
   const raw = (max || 1) / 3, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map((x) => x * p).find((x) => x >= raw - 1e-9);
   const n = Math.max(1, Math.ceil((max || 1) / step - 1e-9));
   return { top: step * n, ticks: Array.from({ length: n + 1 }, (_, i) => +(step * i).toFixed(6)) };
+}
+
+/** The button that takes a fresh picture with this camera, or with the same lens ("..._view_1") of it. */
+export function snapButton(hass, cam) {
+  const e = hass.entities || {}, dev = e[cam]?.device_id, lens = (i) => i.match(/_view_(\d+)$/)?.[1] || "";
+  if (!dev) return null;
+  return Object.keys(hass.states).find((i) => dom(i) === "button" && e[i]?.device_id === dev && !away(hass, i) && lens(i) === lens(cam)
+    && /^(take_screenshot|take_snapshot|take_picture)/.test(e[i].translation_key || i.split(".")[1].match(/take_(screenshot|snapshot|picture)/)?.[0] || "")) || null;
 }
 
 /** Columns that give n cameras the biggest 16:9 pictures in a w x h space. */
@@ -1255,7 +1263,7 @@ class DuskDashboardCard extends Base {
     const list = (g) => (g?.entities || Object.keys(st).filter((i) => dom(i) === "camera" && h.entities?.[i]?.platform === g?.integration)).filter((i) => st[i] && !isHidden(h, c, i) && !away(h, i));
     const cam = (i) => {
       const dev = h.entities?.[i]?.device_id, mv = dev && Object.keys(st).some((x) => h.entities?.[x]?.device_id === dev && dom(x) === "binary_sensor" && ["motion", "occupancy"].includes(st[x].attributes.device_class) && st[x].state === "on");
-      return `<button class="cam ${mv ? "mv" : ""}" data-a="more" data-v="${esc(i)}">${GONE.includes(st[i].state) && st[i].state !== "unknown" ? "<em>Camera unavailable</em>" : `<img alt="" loading="lazy" data-cam="${esc(i)}">`}<span>${esc(nameOf(h, c, i, false))}${mv ? " · Motion" : ""}</span></button>`;
+      return `<div class="cam ${mv ? "mv" : ""}"><button class="open" data-a="more" data-v="${esc(i)}">${GONE.includes(st[i].state) && st[i].state !== "unknown" ? "<em>Camera unavailable</em>" : `<img alt="" loading="lazy" data-cam="${esc(i)}">`}<span>${esc(nameOf(h, c, i, false))}${mv ? " · Motion" : ""}</span></button>${snapButton(h, i) ? `<button class="snap" data-a="snap" data-v="${esc(i)}" title="New picture" aria-label="New picture, ${esc(nameOf(h, c, i, false))}">${ic("mdi:camera-retake")}</button>` : ""}</div>`;
     };
     if (tab !== "o") this._slot("secu", `<div class="cams">${list(groups[+tab]).map(cam).join("") || `<div class="panel empty">No cameras in this group.</div>`}</div>`);
     else {
@@ -1269,6 +1277,7 @@ class DuskDashboardCard extends Base {
         <div class="cams">${main.map(cam).join("")}</div></div>`);
     }
     this._cams(true);
+    this._snaps();
   }
 
   /* ---- energy page ---- */
@@ -1334,11 +1343,41 @@ class DuskDashboardCard extends Base {
     sr.querySelectorAll("[data-ro]").forEach((x) => { x.textContent = x.dataset.ro === name ? this._bars[name][i].t : x.dataset.rest; });
   }
 
+  /** A fresh picture from the camera itself. Battery cameras wake up first, that can take up to a minute. */
+  async _snap(cam) {
+    const id = snapButton(this._hass, cam), busy = (this._shots ||= new Map());
+    if (!id || busy.get(cam) === "busy") return;
+    const show = (x) => { if (x) busy.set(cam, x); else busy.delete(cam); this._snaps(); };
+    show("busy");
+    let end = "done", t;
+    try {
+      await Promise.race([this._hass.callService("button", "press", { entity_id: id }), new Promise((_, no) => { t = setTimeout(() => no(new Error("the camera didn't answer")), 90000); })]);
+    } catch (err) {
+      end = "fail";
+      this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: `No new picture: ${err?.message || err}` }, bubbles: true, composed: true }));
+    }
+    clearTimeout(t);
+    this._cams(false, cam);
+    show(end);
+    setTimeout(() => { if (busy.get(cam) === end) { show(null); this._cams(false, cam); } }, 4000);
+  }
+
+  /** Only the buttons change, so the pictures don't blink. */
+  _snaps() {
+    this.shadowRoot.querySelectorAll(".snap").forEach((b) => {
+      const x = this._shots?.get(b.dataset.v) || "";
+      if ((b.dataset.x || "") === x) return;
+      b.dataset.x = x;
+      b.setAttribute("aria-busy", String(x === "busy"));
+      b.innerHTML = ic({ busy: "mdi:loading", done: "mdi:check", fail: "mdi:alert-circle-outline" }[x] || "mdi:camera-retake");
+    });
+  }
+
   /** Camera pictures: loaded when new, refreshed every 20 s while visible. */
-  _cams(onlyNew) {
+  _cams(onlyNew, one) {
     if (!this._hass || document.hidden) return;
     this.shadowRoot.querySelectorAll("img[data-cam]").forEach((img) => {
-      if (onlyNew && img.dataset.ok) return;
+      if ((onlyNew && img.dataset.ok) || (one && img.dataset.cam !== one)) return;
       const p = this._hass.states[img.dataset.cam]?.attributes.entity_picture;
       if (!p) return;
       img.dataset.ok = "1";
@@ -1381,6 +1420,7 @@ class DuskDashboardCard extends Base {
       nav: () => { history.pushState(null, "", `/${this._base}/${v}`); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); },
       menu: () => { this._menu = !this._menu; this._chrome(true); },
       more: () => this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: v }, bubbles: true, composed: true })),
+      snap: () => { this._snap(v); },
       toggle: () => this._call("homeassistant", "toggle", { entity_id: v }),
       switch: () => this._confirm(v) && this._call("homeassistant", "toggle", { entity_id: v }),
       lock: () => (st === "locked" ? this._confirm(v) && this._call("lock", "unlock", { entity_id: v }) : this._call("lock", "lock", { entity_id: v })),
