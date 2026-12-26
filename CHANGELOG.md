@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0 — 2026-12-25
+
+- **Light from the room next door**: in your own pictures, rooms that are open to each other now show each other's lights. `near` in a scene names the neighbour and the lamp picture for its light, dimmed like the real one.
+
 ## 0.9.0 — 2026-12-25
 
 - **New page `lights`**: every light in the house by floor, with its room, dimmers, how many are on and "All off" per floor or for everything (second tap). New lights appear by themselves. "View all" next to Lights on the home page opens it when the dashboard has such a view.

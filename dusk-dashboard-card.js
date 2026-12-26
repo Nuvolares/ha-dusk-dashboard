@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.9.0";
+const VERSION = "0.10.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -462,8 +462,9 @@ const PHONE = `
 /* Rooms are simple drawings, unless the option "picture_pack" names a folder with your own pictures: one per time of
    day with all lights off, plus one per lamp that holds only that lamp's light on black. The lamp pictures are laid
    over the room with "screen", which adds light to light. The pictures stay in your Home Assistant.
-   A scene: {lamps: {slot: "words"}, own: [slots], tv, more, only, house}
+   A scene: {lamps: {slot: "words"}, near: {slot: {room, lights: "words"}}, own: [slots], tv, more, only, house}
    lamps: which lights belong to a slot (a regular expression; first match wins). own: the lamp pictures, if not all slots.
+   near: light that falls in from a room next door without a door; room is that room's area id, first match wins.
    more: other versions of the picture, with the lamps that look different in them. */
 let ART = {}, pack = null;
 const artUrls = new Map(); // file -> Promise of its address
@@ -471,13 +472,13 @@ export function usePack(p) {
   if (JSON.stringify(p) === JSON.stringify(pack)) return ART;
   pack = p;
   artUrls.clear();
-  ART = Object.fromEntries(Object.entries(p?.scenes || {}).map(([k, a]) => [k, { ...a, lamps: Object.fromEntries(Object.entries(a.lamps || { main: "." }).map(([s, w]) => [s, new RegExp(w)])) }]));
+  ART = Object.fromEntries(Object.entries(p?.scenes || {}).map(([k, a]) => [k, { ...a, lamps: Object.fromEntries(Object.entries(a.lamps || { main: "." }).map(([s, w]) => [s, new RegExp(w)])), near: Object.entries(a.near || {}).map(([s, n]) => [s, n.room, new RegExp(n.lights || ".")]) }]));
   return ART;
 }
 export const PHASES = ["day", "dawn", "dusk", "night"];
 /** Every picture file a scene needs. */
 export function artFiles(name) {
-  const a = ART[name], own = [...(a.own || Object.keys(a.lamps).filter((k) => !a.only?.[k])), ...(a.tv ? ["tv"] : [])];
+  const a = ART[name], own = [...(a.own || Object.keys(a.lamps).filter((k) => !a.only?.[k])), ...(a.tv ? ["tv"] : []), ...a.near.map(([s]) => s)];
   return [["", own], ...Object.entries(a.more || {})].flatMap(([v, l]) => [...PHASES.map((p) => `${name}${v}-${p}`), ...l.map((k) => `${name}${v}+${k}`)]);
 }
 
@@ -501,10 +502,9 @@ export function sceneFor(floors, room, cfg = {}) {
 /** Which lamp of a picture a light is. */
 export function lampOf(hass, cfg, scene, id) {
   const l = ART[scene].lamps, own = cfg.lamps?.[id];
-  if (own) return own;
-  const t = `${nameOf(hass, cfg, id, false)} ${hass.states[id]?.attributes?.friendly_name || ""} ${id.split(".")[1].replace(/_/g, " ")}`.toLowerCase();
-  return Object.keys(l).find((k) => l[k].test(t));
+  return own || Object.keys(l).find((k) => l[k].test(wordsOf(hass, cfg, id)));
 }
+const wordsOf = (hass, cfg, id) => `${nameOf(hass, cfg, id, false)} ${hass.states[id]?.attributes?.friendly_name || ""} ${id.split(".")[1].replace(/_/g, " ")}`.toLowerCase();
 const glowOf = (st) => (st?.state !== "on" ? 0 : st.attributes?.brightness == null ? 1 : 0.3 + 0.7 * (st.attributes.brightness / 255));
 const TV_OFF = [...GONE, "off", "standby"];
 /** The files to show, the room itself first, then one per lit lamp: [{f, o}]. garage: [open…] left to right. */
@@ -521,6 +521,9 @@ export function artOf(hass, cfg, floors, scene, room, phase, garage = []) {
   } else for (const i of room.items) {
     if (dom(i) === "light") { const k = lampOf(hass, cfg, scene, i); if (a.only?.[k] && !GONE.includes(hass.states[i].state)) v = a.only[k]; add(k, glowOf(hass.states[i])); }
     if (a.tv && dom(i) === "media_player" && !TV_OFF.includes(hass.states[i].state) && (hass.states[i].attributes.device_class === "tv" || /\btv\b|televis/i.test(`${nameOf(hass, cfg, i, false)} ${hass.states[i].attributes.friendly_name}`))) add("tv", 1);
+  }
+  if (a.near.length) for (const r of floors.flatMap((f) => f.rooms)) for (const i of r.items) {
+    if (dom(i) === "light" && a.near.some((n) => n[1] === r.id)) add(a.near.find((n) => n[1] === r.id && n[2].test(wordsOf(hass, cfg, i)))?.[0], glowOf(hass.states[i]));
   }
   if (a.more?.sd) v = garage.length > 1 ? `${garage[0] ? "s" : ""}${garage[1] ? "d" : ""}` : garage[0] ? "d" : "";
   const has = artFiles(scene);

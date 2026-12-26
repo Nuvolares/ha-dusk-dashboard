@@ -101,6 +101,8 @@ picture_pack:
     living:
       tv: true          # living+tv.webp while a TV is on
       lamps: { main: "." }
+      near:             # light from a room next door without a door: living+kitchen.webp
+        kitchen: { room: kitchen, lights: "." }   # room: its area id; lights: which of its lights
 ```
 
 A room uses the scene with the name of its kind: `living`, `kitchen`, `dining`, `hall`, `bed`, `kid…`, `bath`, `laundry`, `gym`, `office`, `media`, `basement`, `garage`, `patio`, `yard`, `porch`, `drive`. `front` is the home page (`frontp` on phones). Rooms without a scene are drawn.

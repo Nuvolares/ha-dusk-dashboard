@@ -184,6 +184,19 @@ test("the living room shows a tree only while there is one, and the TV when it i
   assert.deepEqual(art({ Living: { "light.christmas_tree": "unavailable", "media_player.living_tv": "playing", "media_player.speaker": "playing" } }).show("Living"), ["living-night", "living+tv"]);
 });
 
+test("rooms that are open to each other show each other's light", () => {
+  const near = { kitchen: { ...PACK.scenes.kitchen, near: { living: { room: "Living", lights: "recessed" } } }, living: { ...PACK.scenes.living, near: { nbar: { room: "Kitchen", lights: "\\bbar\\b" }, nmain: { room: "Kitchen" } } } };
+  usePack({ ...PACK, scenes: { ...PACK.scenes, ...near } });
+  const a = art({ Kitchen: { "light.bar_lights": "on", "light.ceiling": ["on", { brightness: 26 }] }, Living: { "light.recessed": "on", "light.christmas_tree": "on" }, Office: { "light.office": "on" } });
+  assert.ok(artFiles("living").includes("living+nbar"));
+  assert.deepEqual(a.show("Living"), ["livingtree-night", "livingtree+tree", "livingtree+main", "living+nbar", "living+nmain"]);
+  assert.deepEqual(a.show("Kitchen"), ["kitchen-night", "kitchen+bar", "kitchen+main", "kitchen+living"]);
+  assert.ok(artOf(a.h, a.cfg, a.floors, "living", a.room("Living"), "night").find((x) => x.f === "living+nmain").o < 0.5);
+  a.h.states["light.recessed"].state = "unavailable";
+  assert.deepEqual(a.show("Kitchen"), ["kitchen-night", "kitchen+bar", "kitchen+main"]);
+  usePack(PACK);
+});
+
 test("outside, every lamp and door is its own", () => {
   const a = art({
     Bedroom: { floor: "up", "light.bed": "on" }, Kitchen: { "light.k": "off" }, Garage: { "light.inside_garage": "on" }, Basement: { floor: "low", "light.b": "on" },
