@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.10.0";
+const VERSION = "0.11.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -137,6 +137,30 @@ export function lightFloors(hass, cfg) {
 }
 export function lightsOn(hass, cfg) {
   return Object.keys(hass.states).filter((i) => dom(i) === "light" && hass.states[i].state === "on" && !isHidden(hass, cfg, i));
+}
+
+/** How often people switched each light on, from the logbook: {light: times}. Automations and scripts don't count, nor
+    does a light that came back after not responding, nor a garage opener's lamp that came on with its door. */
+export function lightUse(hass, events) {
+  const was = {}, n = {}, dev = (i) => hass.entities?.[i]?.device_id;
+  const openers = new Set(Object.keys(hass.entities || {}).filter((i) => dom(i) === "cover").map(dev).filter(Boolean));
+  for (const e of [...events].sort((a, b) => a.when - b.when)) {
+    const i = e.entity_id, before = was[i];
+    if (!i || e.state == null) continue;
+    was[i] = e.state;
+    if (e.state !== "on" || before === "on" || GONE.includes(before)) continue;
+    if (["automation", "script"].some((d) => e.context_domain === d || String(e.context_event_type || "").startsWith(d) || String(e.context_entity_id || "").startsWith(`${d}.`))) continue;
+    if (!e.context_user_id && openers.has(dev(i))) continue;
+    n[i] = (n[i] || 0) + 1;
+  }
+  return n;
+}
+/** Lights for the home page: chosen ones, then the most used in a steady order, then whatever else is on. */
+export function homeLights(hass, cfg, use = {}, max = 8) {
+  const ok = (i) => hass.states[i] && !away(hass, i) && !isHidden(hass, cfg, i);
+  const pin = (cfg.favorite_lights || []).filter((i) => hass.states[i] && !away(hass, i));
+  const top = Object.keys(use).filter((i) => dom(i) === "light" && ok(i) && !pin.includes(i)).sort((a, b) => use[b] - use[a] || (a < b ? -1 : 1)).slice(0, Math.max(0, max - pin.length));
+  return [...new Set([...pin, ...top, ...lightsOn(hass, cfg)])];
 }
 
 /** Doors, windows, locks and garage doors that need a look. */
@@ -1003,6 +1027,15 @@ class DuskDashboardCard extends Base {
       <h4>Doorbell and cameras, last 24 hours</h4>${log == null ? `<div class="empty">${this._logErr ? "The history could not be read." : "Loading…"}</div>` : log || `<div class="empty">No doorbell or camera events.</div>`}</div>`;
   }
 
+  /** Which lights people use most: the last ten days, read again every six hours. */
+  async _loadUse() {
+    if (Date.now() - (this._useT || 0) < 216e5) return;
+    this._useT = Date.now();
+    const h = this._hass, ids = Object.keys(h.states).filter((i) => dom(i) === "light" && !isHidden(h, this.c, i));
+    if (!ids.length) return;
+    try { this._use = lightUse(h, await h.callWS({ type: "logbook/get_events", start_time: new Date(Date.now() - 864e6).toISOString(), entity_ids: ids })); this._draw(); } catch { this._useT = Date.now() - 213e5; } // again in five minutes
+  }
+
   async _loadLog() {
     const h = this._hass, ids = eventIds(h, this.c), key = ids.map((i) => h.states[i].state).join();
     if (this._logK === key && Date.now() - this._logT < 6e4) return;
@@ -1213,9 +1246,10 @@ class DuskDashboardCard extends Base {
       const k = `scene:${x.name}`, run = st[x.entity].state === "on" && dom(x.entity) === "script";
       return `<button class="b ${this._sure(k) ? "sure" : run ? "on" : ""}" data-a="scene" data-v="${esc(x.name)}">${ic(x.icon || "mdi:creation-outline")}<span class="t"><b>${esc(this._sure(k) ? "Tap again to run" : x.name)}</b>${run ? "<span>Running</span>" : ""}</span></button>`;
     }).join("")}</div>`);
-    const fav = (c.favorite_lights || []).filter((i) => st[i] && !away(h, i) && !on.includes(i));
+    this._loadUse();
+    const lamps = homeLights(h, c, this._use);
     const where = (i) => h.areas?.[c.rooms?.[i] || areaOf(h, i)]?.name || "";
-    this._slot("lights", `<div class="ph">${ic("mdi:lightbulb-outline")}Lights<span class="sp"></span>${on.length ? `<button class="lk" data-a="alloff">${this._sure("alloff") ? "Tap again" : "All off"}</button>` : ""}${this._link("lights") || this._link("rooms")}</div>${on.length || fav.length ? this._fitList("Lights", [...on, ...fav].map((i) => this._item(i, { sub: where(i) || " " })), "two") : `<div class="empty">All lights are off. Open ${this._path("lights") ? "Lights" : "Rooms"} to turn one on.</div>`}`);
+    this._slot("lights", `<div class="ph">${ic("mdi:lightbulb-outline")}Lights<span class="sp"></span>${on.length ? `<button class="lk" data-a="alloff">${this._sure("alloff") ? "Tap again" : "All off"}</button>` : ""}${this._link("lights") || this._link("rooms")}</div>${lamps.length ? this._fitList("Lights", lamps.map((i) => this._item(i, { sub: where(i) || " " })), "two") : `<div class="empty">All lights are off. Open ${this._path("lights") ? "Lights" : "Rooms"} to turn one on.</div>`}`);
     const cl = this._climates();
     this._slot("clim", `<div class="ph">${ic("mdi:thermometer")}Climate<span class="sp"></span>${this._link("climate")}</div>${cl.length ? this._fitList("Climate", cl.map((i) => this._thermo(i, true))) : `<div class="empty">No thermostats found.</div>`}`);
     const ev = happening(h, c);

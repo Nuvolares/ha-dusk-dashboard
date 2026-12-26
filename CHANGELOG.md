@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0 — 2026-12-25
+
+- **The home page shows the lights you use most**: ranked by how often people switched them on in the last ten days, in a steady order; other lights that are on follow. Lights switched by automations and scripts, or a garage opener's lamp that comes on with the door, don't count. `favorite_lights` still puts chosen lights first.
+
 ## 0.10.0 — 2026-12-25
 
 - **Light from the room next door**: in your own pictures, rooms that are open to each other now show each other's lights. `near` in a scene names the neighbour and the lamp picture for its light, dimmed like the real one.

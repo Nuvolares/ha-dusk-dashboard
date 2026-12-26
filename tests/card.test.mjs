@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { lightUse, homeLights, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -302,4 +302,19 @@ test("lights page: all lights by floor, without hidden or silent ones", () => {
   assert.equal(lightFloors(h, cfg).some((x) => x.name === "Top"), false);
   for (let i = 0; i < 9; i++) { h.states[`light.x${i}`] = s("off"); h.entities[`light.x${i}`] = { area_id: "den" }; }
   assert.equal(lightFloors(h, cfg).find((x) => x.name === "Ground").cols, 2);
+});
+
+test("the home page lists the lights people use most", () => {
+  const h = { states: {}, areas: {}, devices: {}, entities: { "light.opener": { device_id: "d" }, "cover.door": { device_id: "d" } } };
+  for (const [i, s] of Object.entries({ "light.a": "off", "light.b": "off", "light.c": "on", "light.gone": "unavailable", "light.opener": "off", "light.auto": "off" })) h.states[i] = { entity_id: i, state: s, attributes: {} };
+  let w = 0;
+  const on = (i, x = {}) => [{ when: ++w, entity_id: i, state: "off" }, { when: ++w, entity_id: i, state: "on", ...x }];
+  const ev = [...on("light.a"), ...on("light.b"), ...on("light.b", { context_user_id: "u", context_domain: "light" }), ...on("light.gone"), ...on("light.opener"), ...on("light.opener"), ...on("light.opener", { context_user_id: "u" }),
+    ...on("light.auto", { context_event_type: "automation_triggered" }), ...on("light.auto", { context_domain: "script" }), ...on("light.auto", { context_entity_id: "automation.x" }),
+    { when: ++w, entity_id: "light.a", state: "unavailable" }, { when: ++w, entity_id: "light.a", state: "on" }];
+  const use = lightUse(h, ev);
+  assert.deepEqual(use, { "light.a": 1, "light.b": 2, "light.gone": 1, "light.opener": 1 });
+  assert.deepEqual(homeLights(h, {}, use), ["light.b", "light.a", "light.opener", "light.c"]);
+  assert.deepEqual(homeLights(h, { favorite_lights: ["light.a"] }, use, 2), ["light.a", "light.b", "light.c"]);
+  assert.deepEqual(homeLights(h, {}), ["light.c"]);
 });
