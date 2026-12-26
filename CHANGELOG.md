@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 — 2026-12-26
+
+- **From the message to the camera**: a tap on a doorbell or motion entry in the envelope opens the camera it came from, with its live view. It used to open only the event itself; that still happens when the device has no camera that responds.
+
 ## 0.11.0 — 2026-12-25
 
 - **The home page shows the lights you use most**: ranked by how often people switched them on in the last ten days, in a steady order; other lights that are on follow. Lights switched by automations and scripts, or a garage opener's lamp that comes on with the door, don't count. `favorite_lights` still puts chosen lights first.

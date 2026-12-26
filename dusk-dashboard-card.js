@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.11.0";
+const VERSION = "0.12.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -210,6 +210,14 @@ export function eventIds(hass, cfg) {
     const a = hass.states[i].attributes;
     return dom(i) === "event" && !isHidden(hass, cfg, i) && (["doorbell", "motion"].includes(a.device_class) || (a.event_types || []).some((t) => ["person", "ring", "motion"].includes(t)));
   });
+}
+
+/** The camera an event came from: the one on the same device that shows a picture, the dashboard's main cameras first. */
+export function cameraOf(hass, cfg, id) {
+  const dev = hass.entities?.[id]?.device_id;
+  if (!dev) return null;
+  const l = Object.keys(hass.states).filter((i) => dom(i) === "camera" && hass.entities[i]?.device_id === dev && !isHidden(hass, cfg, i) && !away(hass, i));
+  return l.find((i) => (cfg.main_cameras || []).includes(i)) || l.sort((a, b) => a.length - b.length || a.localeCompare(b))[0] || null;
 }
 
 /** Their history as a list, newest first; the same thing again within half an hour is one line. */
@@ -1022,9 +1030,9 @@ class DuskDashboardCard extends Base {
     const tz = { timeZone: h.config?.time_zone }, time = (t) => { const d = new Date(t), today = d.toLocaleDateString([], tz) === new Date().toLocaleDateString([], tz); return d.toLocaleString([], { ...tz, ...(today ? {} : { weekday: "short" }), hour: "numeric", minute: "2-digit" }); };
     const where = (id) => c.names?.[id] || nameOf(h, c, id, false).replace(/\s*(detection|doorbell|events?)$/i, "") || nameOf(h, c, id, false);
     const fresh = l.map((x) => `<button class="b ${x.urgent ? "ur" : ""}" data-a="${x.weather ? "weather" : x.reset ? "reset" : "more"}" data-v="${esc(x.id)}">${ic(x.icon)}<span class="t"><b>${esc(x.name)}</b><span>${esc(x.text)}${x.reset ? " · tap to clear" : ""}</span></span></button>`).join("");
-    const log = this._log?.map((e) => { const [w, i] = SEEN[e.type] || [cap(e.type), "mdi:bell-outline"]; return `<button class="row" data-a="more" data-v="${esc(e.id)}">${ic(i)}<span>${esc(w)} · ${esc(where(e.id))}${e.n > 1 ? ` <em>${e.n} times</em>` : ""}</span><time>${esc(time(e.t))}</time></button>`; }).join("");
+    const log = this._log?.map((e) => { const [w, i] = SEEN[e.type] || [cap(e.type), "mdi:bell-outline"]; return `<button class="row" data-a="more" data-v="${esc(cameraOf(h, c, e.id) || e.id)}">${ic(i)}<span>${esc(w)} · ${esc(where(e.id))}${e.n > 1 ? ` <em>${e.n} times</em>` : ""}</span><time>${esc(time(e.t))}</time></button>`; }).join("");
     (this._lists ||= {})[NOTES] = `<div class="ibx">${fresh ? `<div class="col">${fresh}</div>${l.filter((x) => x.reset).length > 1 ? `<button class="b mid" data-a="resetall">Clear all counts</button>` : ""}` : `<div class="empty">Nothing new.</div>`}
-      <h4>Doorbell and cameras, last 24 hours</h4>${log == null ? `<div class="empty">${this._logErr ? "The history could not be read." : "Loading…"}</div>` : log || `<div class="empty">No doorbell or camera events.</div>`}</div>`;
+      <h4>Doorbell and cameras, last 24 hours${this._log?.length ? " · tap to open the camera" : ""}</h4>${log == null ? `<div class="empty">${this._logErr ? "The history could not be read." : "Loading…"}</div>` : log || `<div class="empty">No doorbell or camera events.</div>`}</div>`;
   }
 
   /** Which lights people use most: the last ten days, read again every six hours. */

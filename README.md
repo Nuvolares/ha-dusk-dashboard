@@ -60,7 +60,7 @@ Options on the `home` page apply to all pages. All are optional.
 | `scenes` | List of `name`, `icon`, `entity` (script or scene), `data`, `confirm: true` for a second tap |
 | `favorite_lights` | Lights that always come first on the home page. Without it, the home page shows the lights people switched on most in the last ten days (app, voice or wall switch; not automations), then any others that are on |
 | `notices` | List of `entity`, `name`, `icon`, `text`: shown under "Right now" when on or above 0. Tapping a counter resets it |
-| `inbox` | `false` hides the envelope in the header. It is on every page and lists water and smoke alarms, weather alerts (NWS Alerts), the `notices`, and what doorbells and cameras saw in the last 24 hours |
+| `inbox` | `false` hides the envelope in the header. It is on every page and lists water and smoke alarms, weather alerts (NWS Alerts), the `notices`, and what doorbells and cameras saw in the last 24 hours; a tap on one of those opens its camera |
 | `home_cards`, `settings_cards` | Extra cards on the home and climate pages |
 | `cameras` | Groups: `name`, `icon`, and `integration` or `entities` |
 | `main_cameras` | Cameras on the security overview |

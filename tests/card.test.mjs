@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lightUse, homeLights, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { cameraOf, lightUse, homeLights, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -317,4 +317,15 @@ test("the home page lists the lights people use most", () => {
   assert.deepEqual(homeLights(h, {}, use), ["light.b", "light.a", "light.opener", "light.c"]);
   assert.deepEqual(homeLights(h, { favorite_lights: ["light.a"] }, use, 2), ["light.a", "light.b", "light.c"]);
   assert.deepEqual(homeLights(h, {}), ["light.c"]);
+});
+
+test("an event opens the camera of its device", () => {
+  const cam = (state) => ({ state, attributes: {} }), dev = (device_id) => ({ device_id });
+  const hass = { states: { "event.yard": cam("x"), "event.door": cam("x"), "event.odd": cam("x"), "event.gone": cam("x"), "camera.yard_ptz": cam("idle"), "camera.yard": cam("idle"), "camera.door": cam("idle"), "camera.gone": cam("unavailable") },
+    entities: { "event.yard": dev("a"), "camera.yard": dev("a"), "camera.yard_ptz": dev("a"), "event.door": dev("b"), "camera.door": dev("b"), "event.gone": dev("c"), "camera.gone": dev("c") }, devices: {}, areas: {} };
+  assert.equal(cameraOf(hass, {}, "event.yard"), "camera.yard");
+  assert.equal(cameraOf(hass, { main_cameras: ["camera.yard_ptz"] }, "event.yard"), "camera.yard_ptz");
+  assert.equal(cameraOf(hass, {}, "event.door"), "camera.door");
+  assert.equal(cameraOf(hass, {}, "event.odd"), null);
+  assert.equal(cameraOf(hass, {}, "event.gone"), null);
 });
