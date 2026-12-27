@@ -370,7 +370,7 @@ test("a fan in the picture turns while the real one is on", () => {
   usePack({ scenes: { gym: { lamps: { main: "." }, spin: { fan: { when: "\\bfan\\b", at: [2, 26, 18, 20] } } }, office: { lamps: { main: "." } } } });
   const look = (ents, scene = "gym") => { const a = art({ Gym: ents }), r = a.room("Gym"); return spinOf(a.h, a.cfg, scene, r, artOf(a.h, a.cfg, a.floors, scene, r, "night")); };
   const on = look({ "fan.gym_fan": "on", "light.gym_lights": ["on", { brightness: 128 }] });
-  assert.deepEqual(on.map((x) => [x.k, x.n, x.t, x.pics.map((p) => p.f)]), [["fan", 6, 0.2, ["gym-night~fan", "gym+main~fan"]]]);
+  assert.deepEqual(on.map((x) => [x.k, x.n, x.t, x.pics.map((p) => p.f)]), [["fan", 6, 0.2, ["gym-night@fan", "gym+main@fan"]]]);
   assert.ok(on[0].pics[1].o < 0.7); // as dimmed as the lamp
   assert.deepEqual(look({ "fan.gym_fan": "off", "light.gym_lights": "on" }), []);
   assert.deepEqual(look({ "fan.gym_fan": "unavailable" }), []);

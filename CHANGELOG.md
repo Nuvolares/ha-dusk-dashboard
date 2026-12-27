@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.1 — 2026-12-26
+
+- The strips of a turning fan are now named `gym-day@fan.webp`: Home Assistant refuses uploads with a `~` in the name.
+
 ## 0.15.0 — 2026-12-26
 
 - **Fans that turn**: a fan in your own room picture can spin while the real one is on, and stand still when it is off. It takes a short strip of pictures of just that spot, for each time of day and each lamp, so it always fits the light in the room. Set up with `spin` in a scene of `picture_pack`. Devices set to reduced motion show the still picture.

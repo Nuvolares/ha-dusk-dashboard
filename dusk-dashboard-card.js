@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.15.0";
+const VERSION = "0.15.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -510,7 +510,7 @@ const PHONE = `
    near: light that falls in from a room next door without a door; room is that room's area id, first match wins.
    more: other versions of the picture, with the lamps that look different in them.
    spin: {name: {when: "words", at: [left, top, width, height] in per cent of the picture, frames, time}}: a fan that turns
-   while it is on. Each picture and lamp needs a strip with the frames below each other: gym-day~name, gym+main~name. */
+   while it is on. Each picture and lamp needs a strip with the frames below each other: gym-day@name, gym+main@name. */
 let ART = {}, pack = null;
 const artUrls = new Map(); // file -> Promise of its address
 export function usePack(p) {
@@ -558,7 +558,7 @@ export function spinOf(hass, cfg, scene, room, pics) {
   return Object.entries(ART[scene]?.spin || {}).filter(([, x]) => {
     const w = new RegExp(x.when || ".", "i");
     return room?.items.some((i) => ["fan", "switch"].includes(dom(i)) && hass.states[i]?.state === "on" && w.test(wordsOf(hass, cfg, i)));
-  }).map(([k, x]) => ({ k, at: x.at, n: x.frames || 6, t: x.time || 0.2, pics: pics.map((p) => ({ f: `${p.f}~${k}`, o: p.o })) }));
+  }).map(([k, x]) => ({ k, at: x.at, n: x.frames || 6, t: x.time || 0.2, pics: pics.map((p) => ({ f: `${p.f}@${k}`, o: p.o })) }));
 }
 /** The files to show, the room itself first, then one per lit lamp: [{f, o}]. garage: [open…] left to right. */
 export function artOf(hass, cfg, floors, scene, room, phase, garage = []) {
