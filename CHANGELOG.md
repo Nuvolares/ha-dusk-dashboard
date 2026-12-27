@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.1 — 2026-12-27
+
+- Phones show the upper part of a room picture, so a ceiling fan isn't hidden behind the room's name.
+
 ## 0.17.0 — 2026-12-27
 
 - **Fans that turn no longer need words**: without `when`, a `spin` in a scene follows the room's fan by itself, and leaves out air purifiers, diffusers, humidifiers and exhaust fans. Prepare the picture now, add the ceiling fan to Home Assistant later, and it turns.
