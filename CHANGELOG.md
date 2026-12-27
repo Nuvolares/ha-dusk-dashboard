@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.0 — 2026-12-26
+
+- **Home page: lights that are on come first**, then the others; both sorted by how often people use them (`favorite_lights` lead each part). After a tap the order waits a moment, so no light moves away under your finger.
+
 ## 0.15.2 — 2026-12-26
 
 - Fixed: when a light was switched on while a fan was already turning in the picture, the room no longer followed the light, and the fan stood out in a box of its own.

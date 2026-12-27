@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -314,8 +314,13 @@ test("the home page lists the lights people use most", () => {
     { when: ++w, entity_id: "light.a", state: "unavailable" }, { when: ++w, entity_id: "light.a", state: "on" }];
   const use = lightUse(h, ev);
   assert.deepEqual(use, { "light.a": 1, "light.b": 2, "light.gone": 1, "light.opener": 1 });
-  assert.deepEqual(homeLights(h, {}, use), ["light.b", "light.a", "light.opener", "light.c"]);
-  assert.deepEqual(homeLights(h, { favorite_lights: ["light.a"] }, use, 2), ["light.a", "light.b", "light.c"]);
+  assert.deepEqual(homeLights(h, {}, use), ["light.c", "light.b", "light.a", "light.opener"]);
+  assert.deepEqual(homeLights(h, { favorite_lights: ["light.a"] }, use, 2), ["light.c", "light.a", "light.b"]);
+  h.states["light.b"].state = h.states["light.opener"].state = "on";
+  assert.deepEqual(homeLights(h, {}, use), ["light.b", "light.opener", "light.c", "light.a"]);
+  assert.deepEqual(homeLights(h, { favorite_lights: ["light.opener"] }, use), ["light.opener", "light.b", "light.c", "light.a"]);
+  assert.deepEqual(holdOrder(["light.b", "light.c", "light.a"], ["light.a", "light.x", "light.b"]), ["light.a", "light.b", "light.c"]);
+  h.states["light.b"].state = h.states["light.opener"].state = "off";
   assert.deepEqual(homeLights(h, {}), ["light.c"]);
 });
 

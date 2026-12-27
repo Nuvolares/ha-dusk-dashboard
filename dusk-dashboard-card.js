@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.15.2";
+const VERSION = "0.16.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -155,12 +155,17 @@ export function lightUse(hass, events) {
   }
   return n;
 }
-/** Lights for the home page: chosen ones, then the most used in a steady order, then whatever else is on. */
+/** Lights for the home page: those that are on first, then the others; in both, chosen ones come first, then the most used. */
 export function homeLights(hass, cfg, use = {}, max = 8) {
   const ok = (i) => hass.states[i] && !away(hass, i) && !isHidden(hass, cfg, i);
   const pin = (cfg.favorite_lights || []).filter((i) => hass.states[i] && !away(hass, i));
   const top = Object.keys(use).filter((i) => dom(i) === "light" && ok(i) && !pin.includes(i)).sort((a, b) => use[b] - use[a] || (a < b ? -1 : 1)).slice(0, Math.max(0, max - pin.length));
-  return [...new Set([...pin, ...top, ...lightsOn(hass, cfg)])];
+  const rest = lightsOn(hass, cfg).sort((a, b) => (use[b] || 0) - (use[a] || 0) || (a < b ? -1 : 1)), all = [...new Set([...pin, ...top, ...rest])], lit = (i) => hass.states[i].state === "on";
+  return [...all.filter(lit), ...all.filter((i) => !lit(i))];
+}
+/** A list in its last order, new entries at the end: right after a tap nothing may move under the finger. */
+export function holdOrder(list, last) {
+  return [...last.filter((i) => list.includes(i)), ...list.filter((i) => !last.includes(i))];
 }
 
 /** Doors, windows, locks and garage doors that need a look. */
@@ -1127,6 +1132,7 @@ class DuskDashboardCard extends Base {
     app.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && (this._pick || this._all)) { this._pick = false; this._all = null; this._draw(); } });
     app.addEventListener("touchstart", (ev) => this._swipe(ev), { passive: true });
     app.addEventListener("pointerover", (ev) => this._bar(ev));
+    app.addEventListener("pointerdown", () => { this._touched = Date.now(); });
     app.addEventListener("pointerdown", (ev) => this._bar(ev));
     app.addEventListener("pointerdown", (ev) => { if (ev.target.type === "range") this._drag = ev.target; });
     const drop = () => { this._drag = null; };
@@ -1454,7 +1460,14 @@ class DuskDashboardCard extends Base {
       return `<button class="b ${this._sure(k) ? "sure" : run ? "on" : ""}" data-a="scene" data-v="${esc(x.name)}">${ic(x.icon || "mdi:creation-outline")}<span class="t"><b>${esc(this._sure(k) ? "Tap again to run" : x.name)}</b>${run ? "<span>Running</span>" : ""}</span></button>`;
     }).join("")}</div>`);
     this._loadUse();
-    const lamps = homeLights(h, c, this._use);
+    let lamps = homeLights(h, c, this._use);
+    const calm = 2500 - (Date.now() - (this._touched || 0));
+    clearTimeout(this._sortT);
+    if (calm > 0 && this._lampsWere) {
+      lamps = holdOrder(lamps, this._lampsWere);
+      this._sortT = setTimeout(() => this.isConnected && this._draw(), calm + 50);
+    }
+    this._lampsWere = lamps;
     const where = (i) => h.areas?.[c.rooms?.[i] || areaOf(h, i)]?.name || "";
     this._slot("lights", `<div class="ph">${ic("mdi:lightbulb-outline")}Lights<span class="sp"></span>${on.length ? `<button class="lk" data-a="alloff">${this._sure("alloff") ? "Tap again" : "All off"}</button>` : ""}${this._link("lights") || this._link("rooms")}</div>${lamps.length ? this._fitList("Lights", lamps.map((i) => this._item(i, { sub: where(i) || " " })), "two") : `<div class="empty">All lights are off. Open ${this._path("lights") ? "Lights" : "Rooms"} to turn one on.</div>`}`);
     const cl = this._climates();
