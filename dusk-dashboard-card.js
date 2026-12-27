@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.15.1";
+const VERSION = "0.15.2";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -1331,7 +1331,7 @@ class DuskDashboardCard extends Base {
       const img = new Image();
       img.alt = "";
       img.dataset.f = p.f;
-      fr.append(img);
+      fr.insertBefore(img, fr.querySelector(":scope > .mv")); // the lamps lie side by side, below what turns
       return artUrl(this._hass, p.f).then((u) => { img.src = u; return img.decode(); }).catch(() => { img.remove(); if (p.f === base && !fr._old) { fr.innerHTML = draw(); setTimeout(() => { fr.dataset.f = el._key = ""; }, 30000); /* then try again */ } });
     };
     let fr = [...el.children].find((x) => x.dataset?.f === base && !x._old);
@@ -1376,7 +1376,7 @@ class DuskDashboardCard extends Base {
         const img = new Image();
         img.alt = "";
         img.dataset.f = p.f;
-        st.append(img);
+        if (p === x.pics[0]) st.prepend(img); else st.append(img);
         return artUrl(this._hass, p.f).then((u) => { img.src = u; return img.decode(); }).catch((e) => { img.remove(); throw e; });
       })).then(() => requestAnimationFrame(() => {
         const now = fr._spin.find((y) => y.k === x.k);

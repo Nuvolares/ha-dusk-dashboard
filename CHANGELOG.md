@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.2 — 2026-12-26
+
+- Fixed: when a light was switched on while a fan was already turning in the picture, the room no longer followed the light, and the fan stood out in a box of its own.
+
 ## 0.15.1 — 2026-12-26
 
 - The strips of a turning fan are now named `gym-day@fan.webp`: Home Assistant refuses uploads with a `~` in the name.
