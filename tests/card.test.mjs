@@ -381,5 +381,8 @@ test("a fan in the picture turns while the real one is on", () => {
   assert.deepEqual(look({ "fan.gym_fan": "unavailable" }), []);
   assert.deepEqual(look({ "light.fan_light": "on" }), []); // a lamp is no fan
   assert.deepEqual(look({ "fan.gym_fan": "on" }, "office"), []);
+  usePack({ scenes: { gym: { lamps: { main: "." }, spin: { fan: { at: [2, 26, 18, 20] } } } } }); // without words: the room's fan
+  for (const id of ["fan.gym_ceiling", "fan.gym", "switch.gym_ceiling_fan"]) assert.equal(look({ [id]: "on" }).length, 1, id);
+  for (const id of ["fan.gym_air_purifier", "fan.gym_diffuser", "fan.gym_exhaust_fan", "switch.gym_purifier_fan", "switch.gym_outlet", "light.gym_fan"]) assert.equal(look({ [id]: "on" }).length, 0, id);
   usePack(PACK);
 });

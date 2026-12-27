@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.16.0";
+const VERSION = "0.17.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -514,8 +514,8 @@ const PHONE = `
    lamps: which lights belong to a slot (a regular expression; first match wins). own: the lamp pictures, if not all slots.
    near: light that falls in from a room next door without a door; room is that room's area id, first match wins.
    more: other versions of the picture, with the lamps that look different in them.
-   spin: {name: {when: "words", at: [left, top, width, height] in per cent of the picture, frames, time}}: a fan that turns
-   while it is on. Each picture and lamp needs a strip with the frames below each other: gym-day@name, gym+main@name. */
+   spin: {name: {when?: "words", at: [left, top, width, height] in per cent of the picture, frames, time}}: a fan that turns
+   while it is on. Without when it is the room's fan: any fan that isn't an air purifier or the like, or a switch called fan. Each picture and lamp needs a strip with the frames below each other: gym-day@name, gym+main@name. */
 let ART = {}, pack = null;
 const artUrls = new Map(); // file -> Promise of its address
 export function usePack(p) {
@@ -558,11 +558,17 @@ export function lampOf(hass, cfg, scene, id) {
 const wordsOf = (hass, cfg, id) => `${nameOf(hass, cfg, id, false)} ${hass.states[id]?.attributes?.friendly_name || ""} ${id.split(".")[1].replace(/_/g, " ")}`.toLowerCase();
 const glowOf = (st) => (st?.state !== "on" ? 0 : st.attributes?.brightness == null ? 1 : 0.3 + 0.7 * (st.attributes.brightness / 255));
 const TV_OFF = [...GONE, "off", "standby"];
+const NO_BLADES = /purif|diffus|humidif|aroma|scent|exhaust|extract|vent\b|ventilat|bath|\bhood\b|air ?clean|air quality|filter|heater|\bair\b/;
+/** Is this the room's fan with blades, e.g. a ceiling fan? A fan entity, or a switch that is called one. */
+export function isRoomFan(hass, cfg, id) {
+  const d = dom(id), w = wordsOf(hass, cfg, id), e = hass.entities?.[id], v = hass.devices?.[e?.device_id];
+  return (d === "fan" || (d === "switch" && /\bfan\b/.test(w))) && !NO_BLADES.test(`${w} ${v?.name_by_user || v?.name || ""} ${v?.model || ""}`.toLowerCase());
+}
 /** What turns in the picture right now: [{k, at, n, t, pics: [{f, o}]}], pics as in artOf. */
 export function spinOf(hass, cfg, scene, room, pics) {
   return Object.entries(ART[scene]?.spin || {}).filter(([, x]) => {
-    const w = new RegExp(x.when || ".", "i");
-    return room?.items.some((i) => ["fan", "switch"].includes(dom(i)) && hass.states[i]?.state === "on" && w.test(wordsOf(hass, cfg, i)));
+    const w = x.when && new RegExp(x.when, "i");
+    return room?.items.some((i) => ["fan", "switch"].includes(dom(i)) && hass.states[i]?.state === "on" && (w ? w.test(wordsOf(hass, cfg, i)) : isRoomFan(hass, cfg, i)));
   }).map(([k, x]) => ({ k, at: x.at, n: x.frames || 6, t: x.time || 0.2, pics: pics.map((p) => ({ f: `${p.f}@${k}`, o: p.o })) }));
 }
 /** The files to show, the room itself first, then one per lit lamp: [{f, o}]. garage: [open…] left to right. */

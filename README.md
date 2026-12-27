@@ -115,13 +115,15 @@ A fan in the picture can turn while the real one is on. Its scene names it, and 
       lamps: { main: "." }
       spin:
         fan:
-          when: "fan"             # words in the name of the room's fan or switch
           at: [2, 25.9, 18, 20.5] # left, top, width, height in per cent of the picture
           frames: 6
           time: 0.2               # seconds for all frames
+          when: "ceiling"         # only if needed: words in the name of the right fan or switch
 ```
 
-For every picture and lamp of the scene, add a strip with the frames of that spot below each other: `gym-day@fan.webp` (also dawn, dusk, night) and `gym+main@fan.webp`. The frames should join up in a loop; for three blades a third of a turn is enough.
+Without `when`, it follows the room's fan: any `fan` that isn't an air purifier, diffuser, humidifier or exhaust fan, or a switch with "fan" in its name. So you can prepare the picture first; once you add a fan to the room, it just works.
+
+For every picture and lamp of the scene, add a strip with the frames of that spot below each other: `gym-day@fan.webp` (also dawn, dusk, night) and `gym+main@fan.webp`. The frames should join up in a loop; for three blades a third of a turn is enough, for four a quarter.
 
 A room uses the scene with the name of its kind: `living`, `kitchen`, `dining`, `hall`, `bed`, `kid…`, `bath`, `laundry`, `gym`, `office`, `media`, `basement`, `garage`, `patio`, `yard`, `porch`, `drive`. `front` is the home page (`frontp` on phones). Rooms without a scene are drawn.
 

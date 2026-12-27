@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 — 2026-12-27
+
+- **Fans that turn no longer need words**: without `when`, a `spin` in a scene follows the room's fan by itself, and leaves out air purifiers, diffusers, humidifiers and exhaust fans. Prepare the picture now, add the ceiling fan to Home Assistant later, and it turns.
+
 ## 0.16.0 — 2026-12-26
 
 - **Home page: lights that are on come first**, then the others; both sorted by how often people use them (`favorite_lights` lead each part). After a tap the order waits a moment, so no light moves away under your finger.
