@@ -108,6 +108,21 @@ picture_pack:
         kitchen: { room: kitchen, lights: "." }   # room: its area id; lights: which of its lights
 ```
 
+A fan in the picture can turn while the real one is on. Its scene names it, and where it is:
+
+```yaml
+    gym:
+      lamps: { main: "." }
+      spin:
+        fan:
+          when: "fan"             # words in the name of the room's fan or switch
+          at: [2, 25.9, 18, 20.5] # left, top, width, height in per cent of the picture
+          frames: 6
+          time: 0.2               # seconds for all frames
+```
+
+For every picture and lamp of the scene, add a strip with the frames of that spot below each other: `gym-day~fan.webp` (also dawn, dusk, night) and `gym+main~fan.webp`. The frames should join up in a loop; for three blades a third of a turn is enough.
+
 A room uses the scene with the name of its kind: `living`, `kitchen`, `dining`, `hall`, `bed`, `kid…`, `bath`, `laundry`, `gym`, `office`, `media`, `basement`, `garage`, `patio`, `yard`, `porch`, `drive`. `front` is the home page (`frontp` on phones). Rooms without a scene are drawn.
 
 ### The whole house, floor by floor

@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.14.0";
+const VERSION = "0.15.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -382,7 +382,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 button:disabled { cursor: default; opacity: .45; }
 /* the padding keeps clear of a phone's status bar, camera and home bar; the picture still runs under them */
 .app { position: relative; height: 100dvh; padding: calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) / var(--z, 1)) calc(max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px)) / var(--z, 1)) calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) / var(--z, 1)) calc(max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px)) / var(--z, 1)); overflow: hidden; background: #0b111c; display: grid; grid-template: 76px minmax(0,1fr) / 94px minmax(0,1fr); }
-.bg { position: absolute; inset: 0; } .fr { position: absolute; inset: 0; isolation: isolate; opacity: 0; transition: opacity .6s; } .fr.in { opacity: 1; } .fr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; } .bg .fr img { object-position: 30% 0; } .fr img + img { mix-blend-mode: screen; opacity: 0; transition: opacity .7s; } .fr::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,10,18,.38), transparent 22%, transparent 66%, rgba(6,10,18,.4)); } @media (prefers-reduced-motion: reduce) { .fr, .fr img + img { transition: none; } } .bg svg, .rp svg { width: 100%; height: 100%; display: block; }
+.bg { position: absolute; inset: 0; } .fr { position: absolute; inset: 0; isolation: isolate; opacity: 0; transition: opacity .6s; } .fr.in { opacity: 1; } .fr > img, .st img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; } .bg .fr > img { object-position: 30% 0; } .fr > img + img, .st img + img { mix-blend-mode: screen; opacity: 0; transition: opacity .7s; }
+/* something that turns: a small box over its place in the picture, with its own light, played frame by frame */
+.fr { container-type: size; } .mv { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; width: max(100cqw, 100cqh * var(--ar)); aspect-ratio: var(--ar); opacity: 0; transition: opacity .5s; pointer-events: none; } .mv.on { opacity: 1; } .mw { position: absolute; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(transparent, #000 6%, #000 94%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent) intersect, linear-gradient(transparent, #000 6%, #000 94%, transparent); }
+.st { position: absolute; inset: 0 0 auto; height: calc(100% * var(--n)); isolation: isolate; animation: frames var(--t) steps(var(--n)) infinite paused; } .mv.on .st { animation-play-state: running; } .st img { object-fit: fill; } @keyframes frames { to { transform: translateY(-100%); } }
+@media (prefers-reduced-motion: reduce) { .mv { display: none; } } @supports not (width: 1cqw) { .mv { display: none; } }
+.fr::after { content: ""; z-index: 2; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,10,18,.38), transparent 22%, transparent 66%, rgba(6,10,18,.4)); } @media (prefers-reduced-motion: reduce) { .fr, .fr > img + img { transition: none; } } .bg svg, .rp svg { width: 100%; height: 100%; display: block; }
 .bg.dim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,14,24,.72), rgba(9,14,24,.9)); }
 .top { grid-column: 1 / -1; position: relative; display: flex; align-items: center; gap: 14px; padding: 0 24px; }
 .top .tt { flex: 1; min-width: 0; } .top .tt p { margin: 1px 0 0; font-size: 13.5px; color: #dbe1e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 10px rgba(0,0,0,.8); }
@@ -503,7 +508,9 @@ const PHONE = `
    A scene: {lamps: {slot: "words"}, near: {slot: {room, lights: "words"}}, own: [slots], tv, more, only, house}
    lamps: which lights belong to a slot (a regular expression; first match wins). own: the lamp pictures, if not all slots.
    near: light that falls in from a room next door without a door; room is that room's area id, first match wins.
-   more: other versions of the picture, with the lamps that look different in them. */
+   more: other versions of the picture, with the lamps that look different in them.
+   spin: {name: {when: "words", at: [left, top, width, height] in per cent of the picture, frames, time}}: a fan that turns
+   while it is on. Each picture and lamp needs a strip with the frames below each other: gym-day~name, gym+main~name. */
 let ART = {}, pack = null;
 const artUrls = new Map(); // file -> Promise of its address
 export function usePack(p) {
@@ -546,6 +553,13 @@ export function lampOf(hass, cfg, scene, id) {
 const wordsOf = (hass, cfg, id) => `${nameOf(hass, cfg, id, false)} ${hass.states[id]?.attributes?.friendly_name || ""} ${id.split(".")[1].replace(/_/g, " ")}`.toLowerCase();
 const glowOf = (st) => (st?.state !== "on" ? 0 : st.attributes?.brightness == null ? 1 : 0.3 + 0.7 * (st.attributes.brightness / 255));
 const TV_OFF = [...GONE, "off", "standby"];
+/** What turns in the picture right now: [{k, at, n, t, pics: [{f, o}]}], pics as in artOf. */
+export function spinOf(hass, cfg, scene, room, pics) {
+  return Object.entries(ART[scene]?.spin || {}).filter(([, x]) => {
+    const w = new RegExp(x.when || ".", "i");
+    return room?.items.some((i) => ["fan", "switch"].includes(dom(i)) && hass.states[i]?.state === "on" && w.test(wordsOf(hass, cfg, i)));
+  }).map(([k, x]) => ({ k, at: x.at, n: x.frames || 6, t: x.time || 0.2, pics: pics.map((p) => ({ f: `${p.f}~${k}`, o: p.o })) }));
+}
 /** The files to show, the room itself first, then one per lit lamp: [{f, o}]. garage: [open…] left to right. */
 export function artOf(hass, cfg, floors, scene, room, phase, garage = []) {
   const a = ART[scene], on = {}, add = (k, o) => { if (k && o) on[k] = Math.max(on[k] || 0, o); };
@@ -1308,9 +1322,9 @@ class DuskDashboardCard extends Base {
     return houseSvg(phaseOf(h.states["sun.sun"], now), ins.map((f) => ({ lit: f.rooms.filter((r) => r.lights).map((r) => r.lit > 0) })), { garage: this._doors(), porch: out.slice(0, 1).some((r) => r.lit), yard: out.slice(1).some((r) => r.lit), view: this._phone ? "165 -200 930 2010" : c.page === "home" ? "0 62 1880 1058" : "0 0 1600 900" });
   }
   /* Shows pictures in el. Another room or time of day fades in once it is loaded; lamps fade on and off in place. */
-  _art(el, pics, draw) {
+  _art(el, pics, draw, spin = []) {
     if (!el) return;
-    const key = pics.map((p) => `${p.f}:${p.o}`).join();
+    const key = `${pics.map((p) => `${p.f}:${p.o}`)}|${spin.map((x) => x.k)}`;
     if (el._key === key) return;
     el._key = key;
     const base = pics[0].f, load = (fr, p) => {
@@ -1336,12 +1350,45 @@ class DuskDashboardCard extends Base {
       el.append(fr);
     }
     fr._want = pics;
+    fr._spin = spin;
     for (const x of el.children) if (x !== fr && x.compareDocumentPosition(fr) & Node.DOCUMENT_POSITION_PRECEDING) { x._old = true; x.remove(); }
     fr._ready.then(() => Promise.all(pics.slice(1).filter((p) => ![...fr.children].some((i) => i.dataset.f === p.f)).map((p) => load(fr, p)))).then(() => requestAnimationFrame(() => this._lamps(fr, fr._want)));
+    fr._ready.then(() => this._turn(fr));
+  }
+  /* Fans in the picture: they turn while the real one is on. Without all their strips the picture stays still. */
+  _turn(fr) {
+    const base = fr.querySelector(":scope > img");
+    if (!base?.naturalHeight) return;
+    for (const m of fr.querySelectorAll(".mv")) if (!fr._spin.some((x) => x.k === m.dataset.k)) m.classList.remove("on");
+    for (const x of fr._spin) {
+      let m = [...fr.querySelectorAll(".mv")].find((e) => e.dataset.k === x.k);
+      if (!m) {
+        m = document.createElement("div");
+        m.className = "mv";
+        m.dataset.k = x.k;
+        m.innerHTML = `<div class="mw"><div class="st"></div></div>`;
+        m.style.cssText = `--ar:${base.naturalWidth / base.naturalHeight};--n:${Number(x.n)};--t:${Number(x.t)}s`;
+        ["left", "top", "width", "height"].forEach((p, i) => { m.firstChild.style[p] = `${Number(x.at[i])}%`; });
+        fr.append(m);
+      }
+      const st = m.firstChild.firstChild, has = (f) => [...st.children].find((i) => i.dataset.f === f);
+      Promise.all(x.pics.filter((p) => !has(p.f)).map((p) => {
+        const img = new Image();
+        img.alt = "";
+        img.dataset.f = p.f;
+        st.append(img);
+        return artUrl(this._hass, p.f).then((u) => { img.src = u; return img.decode(); }).catch((e) => { img.remove(); throw e; });
+      })).then(() => requestAnimationFrame(() => {
+        const now = fr._spin.find((y) => y.k === x.k);
+        if (!now) return;
+        for (const i of [...st.children].slice(1)) i.style.opacity = now.pics.find((p) => p.f === i.dataset.f)?.o ?? 0;
+        m.classList.toggle("on", now.pics.every((p) => has(p.f)?.naturalWidth));
+      }), () => m.classList.remove("on"));
+    }
   }
   /* A drawing in place of pictures. */
   _drawing(el, svg) { if (el && el._key !== svg) { el._key = svg; el.innerHTML = svg; } }
-  _lamps(fr, pics) { for (const i of fr.querySelectorAll("img + img")) i.style.opacity = pics.find((p) => p.f === i.dataset.f)?.o ?? 0; }
+  _lamps(fr, pics) { for (const i of fr.querySelectorAll(":scope > img + img")) i.style.opacity = pics.find((p) => p.f === i.dataset.f)?.o ?? 0; }
 
   /* ---- pieces ---- */
   _sure(key) { return this._ask === key && this._askSt === this._hass.states[key]?.state; }
@@ -1448,7 +1495,10 @@ class DuskDashboardCard extends Base {
     if (sel.picture) { rp.replaceChildren(); rp._key = ""; } else {
       const ph = phaseOf(h.states["sun.sun"]), lit = sel.lights ? sel.lit / sel.lights : 0, k = roomKind(sel.name, sel.outdoor);
       const draw = () => ["porch", "drive"].includes(k) ? this._house(new Date()) : roomSvg({ kid: "bed", laundry: "bath", basement: "media", patio: "yard" }[k] || k, ph, lit && 0.45 + 0.55 * lit);
-      if (scene) this._art(rp, artOf(h, c, floors, scene, sel, ph, this._doors()), draw);
+      if (scene) {
+        const pics = artOf(h, c, floors, scene, sel, ph, this._doors());
+        this._art(rp, pics, draw, spinOf(h, c, scene, sel, pics));
+      }
       else if (this._ready()) this._drawing(rp, draw());
     }
     const chip = (i, x) => (x ? `<span>${ic(i)}${esc(x)}</span>` : "");

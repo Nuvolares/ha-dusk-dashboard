@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -364,4 +364,17 @@ test("a swipe turns the page when it is far or fast enough", () => {
   assert.equal(neighbour(v, "rooms", -1).path, "home");
   assert.equal(neighbour(v, "home", -1), undefined);
   assert.equal(neighbour(v, "lights", 1), undefined);
+});
+
+test("a fan in the picture turns while the real one is on", () => {
+  usePack({ scenes: { gym: { lamps: { main: "." }, spin: { fan: { when: "\\bfan\\b", at: [2, 26, 18, 20] } } }, office: { lamps: { main: "." } } } });
+  const look = (ents, scene = "gym") => { const a = art({ Gym: ents }), r = a.room("Gym"); return spinOf(a.h, a.cfg, scene, r, artOf(a.h, a.cfg, a.floors, scene, r, "night")); };
+  const on = look({ "fan.gym_fan": "on", "light.gym_lights": ["on", { brightness: 128 }] });
+  assert.deepEqual(on.map((x) => [x.k, x.n, x.t, x.pics.map((p) => p.f)]), [["fan", 6, 0.2, ["gym-night~fan", "gym+main~fan"]]]);
+  assert.ok(on[0].pics[1].o < 0.7); // as dimmed as the lamp
+  assert.deepEqual(look({ "fan.gym_fan": "off", "light.gym_lights": "on" }), []);
+  assert.deepEqual(look({ "fan.gym_fan": "unavailable" }), []);
+  assert.deepEqual(look({ "light.fan_light": "on" }), []); // a lamp is no fan
+  assert.deepEqual(look({ "fan.gym_fan": "on" }, "office"), []);
+  usePack(PACK);
 });

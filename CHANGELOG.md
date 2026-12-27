@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0 — 2026-12-26
+
+- **Fans that turn**: a fan in your own room picture can spin while the real one is on, and stand still when it is off. It takes a short strip of pictures of just that spot, for each time of day and each lamp, so it always fits the light in the room. Set up with `spin` in a scene of `picture_pack`. Devices set to reduced motion show the still picture.
+
 ## 0.14.0 — 2026-12-26
 
 - **The house view stands closer together and leans**: every floor sits a step lower and to the left of the one above, so more of each floor can be seen. On phones it leans less, to keep the house big.
