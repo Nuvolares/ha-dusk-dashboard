@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.13.0";
+const VERSION = "0.14.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -398,6 +398,8 @@ button:disabled { cursor: default; opacity: .45; }
 .nv { position: relative; } .nv i { position: absolute; left: calc(50% + 5px); top: calc(50% - 25px); min-width: 17px; padding: 0 4px; border-radius: 9px; background: #f2ce78; color: #23262c; font: 700 11px/17px inherit; font-family: inherit; font-style: normal; } .nv ha-icon { --mdc-icon-size: 23px; } .nv.on { color: #ffe69a; background: linear-gradient(160deg, rgba(242,206,120,.3), rgba(242,206,120,.1)); }
 .nv.menu { margin-top: auto; flex: 0 0 48px; color: var(--mut); border-top: 1px solid var(--line); border-radius: 0; }
 .main { position: relative; min-width: 0; min-height: 0; padding: 0 18px 12px 18px; overflow: hidden; }
+:host([slide]) { position: relative; z-index: 1; } :host([slide]) .main { transform: translateX(var(--sx, 0)); clip-path: inset(0 0 0 var(--sc, 0px)); will-change: transform; } :host([slide]) .tt { opacity: var(--so, 1); } :host([settle]) .main { transition: transform .28s cubic-bezier(.22,.8,.25,1), clip-path .28s cubic-bezier(.22,.8,.25,1); } :host([settle]) .tt { transition: opacity .28s; }
+:host([slide]) .app { transition: background-color .3s; } :host([slide]) .bg { transition: opacity .3s; } :host([guest]) .app { background-color: transparent; } :host([guest]) .bg { opacity: 0; } :host([guest]) .rail, :host([guest]) .top > :not(.tt) { visibility: hidden; }
 [hidden], .emb.gone { display: none !important; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 17px; padding: 14px 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 26px rgba(0,0,0,.28); min-width: 0; }
 .ph { display: flex; align-items: center; gap: 9px; min-height: 26px; margin-bottom: 10px; font-size: 17px; font-weight: 500; letter-spacing: -.2px; } .ph ha-icon { --mdc-icon-size: 21px; color: var(--gold); }
@@ -567,27 +569,39 @@ export function artOf(hass, cfg, floors, scene, room, phase, garage = []) {
   return [{ f: `${scene}${v}-${phase}`, o: 1 }, ...Object.entries(on).map(([k, o]) => ({ f: [`${scene}${v}+${k}`, `${scene}+${k}`].find((x) => has.includes(x)), o })).filter((x) => x.f)];
 }
 /** The floors of the house as cut-open pictures, top floor first; empty without the option "floors" in picture_pack.
-   A floor: {id: floor id, scene, name?, box: [x0, y0, x1, y1] of what is visible, rooms: {area id: {lamp?, at: [[x, y]…]}}}, in thousandths of the picture's width. */
+   A floor: {id: floor id, scene, name?, view?, box: [x0, y0, x1, y1] of what is visible, rooms: {area id: {lamp? or lamps?: {lamp: words}, at: [[x, y]…]}}}, in thousandths of the picture's width.
+   view: [x, y, w, h] when a floor's pictures show more than the others, e.g. the garden around it. */
 export const floorPack = () => (pack?.floors?.list?.length ? pack.floors : null);
 /** The pictures of one floor: the floor itself, then one per room with a light on, as bright as its brightest lamp. */
-export function floorArt(hass, floor, rooms, phase) {
+export function floorArt(hass, cfg, floor, rooms, phase) {
   const out = [{ f: `${floor.scene}-${phase}`, o: 1 }];
   for (const [id, x] of Object.entries(floor.rooms || {})) {
-    const o = Math.max(0, ...(rooms.find((r) => r.id === id)?.items || []).filter((i) => dom(i) === "light").map((i) => glowOf(hass.states[i])));
-    if (x.lamp && o) out.push({ f: `${floor.scene}+${x.lamp}`, o });
+    const on = {}, lamps = Object.entries(x.lamps || {}).map(([k, w]) => [k, new RegExp(w, "i")]);
+    for (const i of rooms.find((r) => r.id === id)?.items || []) {
+      if (dom(i) !== "light") continue;
+      const k = lamps.find(([, w]) => w.test(wordsOf(hass, cfg, i)))?.[0] || x.lamp, o = glowOf(hass.states[i]);
+      if (k && o) on[k] = Math.max(on[k] || 0, o);
+    }
+    for (const [k, o] of Object.entries(on)) out.push({ f: `${floor.scene}+${k}`, o });
   }
   return out;
 }
-/** Where each floor picture goes in a box of w x h: {x, y, s} with s = width of the picture. at: "" for the stack, or the floor that fills the box. */
-export function floorPlaces(list, w, h, at, pad = [16, 16, 16, 16], gap = 0.46) {
+/** Where each floor picture goes in a box of w x h: {x, y, s} with s = width of the picture. at: "" for the stack, or the floor that fills the box.
+   The stack leans: every floor sits a step lower and further left than the one above. Narrow boxes (phones) lean less, so the house stays big. */
+export function floorPlaces(list, w, h, at, pad = [16, 16, 16, 16], gap = 0.34, lean = 0.2) {
   const W = w - pad[1] - pad[3], H = h - pad[0] - pad[2], k = list.findIndex((f) => f.id === at), b = list.map((f) => f.box.map((v) => v / 1000));
   if (k >= 0) {
     const [x0, y0, x1, y1] = b[k], s = Math.min(W / (x1 - x0), H / (y1 - y0));
-    return list.map((f, i) => ({ s, x: pad[3] + (W - s * (x1 + x0)) / 2, y: pad[0] + (H - s * (y1 + y0)) / 2 + (i - k) * h * 0.55 }));
+    return list.map((f, i) => ({ s, x: pad[3] + (W - s * (x1 + x0)) / 2 - (i - k) * w * 0.12, y: pad[0] + (H - s * (y1 + y0)) / 2 + (i - k) * h * 0.55 }));
   }
-  const x0 = Math.min(...b.map((v) => v[0])), x1 = Math.max(...b.map((v) => v[2])), y0 = Math.min(...b.map((v, i) => v[1] + i * gap)), y1 = Math.max(...b.map((v, i) => v[3] + i * gap));
-  const s = Math.min(W / (x1 - x0), H / (y1 - y0));
-  return list.map((f, i) => ({ s, x: pad[3] + (W - s * (x1 + x0)) / 2, y: pad[0] + (H - s * (y1 + y0)) / 2 + i * gap * s }));
+  const span = (d) => {
+    const x0 = Math.min(...b.map((v, i) => v[0] - i * d)), x1 = Math.max(...b.map((v, i) => v[2] - i * d)), y0 = Math.min(...b.map((v, i) => v[1] + i * gap)), y1 = Math.max(...b.map((v, i) => v[3] + i * gap));
+    return { d, x: (x0 + x1) / 2, y: (y0 + y1) / 2, sx: W / (x1 - x0), sy: H / (y1 - y0) };
+  };
+  let c = span(lean);
+  while (c.sx < c.sy && c.d > lean * 0.35) c = span(c.d - lean * 0.05);
+  const s = Math.min(c.sx, c.sy);
+  return list.map((f, i) => ({ s, x: pad[3] + W / 2 - s * (c.x + i * c.d), y: pad[0] + H / 2 + s * (i * gap - c.y) }));
 }
 /** A picture's address. Home Assistant's media folder needs a login, so those are fetched with it. */
 function artUrl(hass, f) {
@@ -746,6 +760,78 @@ const live = new Set(); // Dusk pages on screen
 const NOTES = "Notifications";
 const boards = {}; // dashboard path -> {views, shared}, one copy for all pages
 
+/* Swiping between pages: the next page follows the finger beside this one; menu, clock and background stand still.
+   Home Assistant only keeps one view, so the page being left waits in a layer below until the swipe is decided. */
+let film = null;
+/** What a finished sideways drag means. dx and speed (px/ms) count towards the next page; w = width of the page. */
+export const swipeDone = (dx, speed, w) => dx > w * 0.25 || (dx > 30 && speed > 0.45);
+/** The page beside this one: dir 1 = next, -1 = previous; undefined at the ends. */
+export const neighbour = (views, at, dir) => views[Math.max(0, views.findIndex((v) => v.path === at)) + dir];
+/** Things that need the finger themselves: sliders, text, maps, drawing boards, rows that scroll sideways. */
+function ownsSwipe(path, card) {
+  for (const n of path) {
+    if (n === card) return false;
+    if (n?.nodeType !== 1) continue;
+    if (/^(INPUT|TEXTAREA|SELECT|CANVAS|IFRAME|HA-MAP|HA-CODE-EDITOR)$/.test(n.tagName) || n.tagName.includes("SLIDER") || n.getAttribute("role") === "slider" || n.isContentEditable || n.hasAttribute("data-noswipe") || n.hasAttribute("data-panel-noswipe")) return true;
+    if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true;
+  }
+  return false;
+}
+class Film {
+  constructor(card, dir, to) {
+    Object.assign(this, { old: card, dir, to, dx: 0, w: card.shadowRoot.querySelector(".main").getBoundingClientRect().width, view: card._up(card, "hui-view"), box: card._root()?.shadowRoot });
+    card.toggleAttribute("slide", true);
+    if (!to || !this.view || !this.box) { this.to = null; return; } // first or last page: it only gives a little
+    this.under = document.createElement("div");
+    this.under.style.cssText = "position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none";
+    this.box.insertBefore(this.under, this.box.firstChild);
+    this.fail = setTimeout(() => this.page || this.end(), 2000); // the other page never came
+    history.pushState(null, "", `/${card._base}/${to.path}`);
+    window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+  }
+  left() { queueMicrotask(() => { if (film === this && !this.back && !this.view.isConnected) this.under.appendChild(this.view); }); } // before the next paint
+  arrive(card) {
+    if (this.back) return card === this.old && this.end();
+    if (this.page || card === this.old) return;
+    this.page = card;
+    card.toggleAttribute("slide", true);
+    card.toggleAttribute("guest", true);
+    this.paint();
+    if (this.wait != null) requestAnimationFrame(() => requestAnimationFrame(() => this.settle(this.wait)));
+  }
+  paint() {
+    const put = (c, x) => { const z = Number(c.shadowRoot.querySelector(".app")?.style.zoom) || 1; c.style.setProperty("--sx", `${x / z}px`); c.style.setProperty("--sc", `${Math.max(0, -x) / z}px`); };
+    put(this.old, this.dx);
+    if (this.page) put(this.page, this.dx + this.dir * this.w);
+    const k = Math.min(1, Math.abs(this.dx) / this.w);
+    this.old.style.setProperty("--so", this.to ? Math.max(0, 1 - 2 * k) : 1);
+    this.page?.style.setProperty("--so", Math.max(0, 2 * k - 1));
+  }
+  drag(dx) { this.dx = (this.dir > 0 ? Math.min(0, dx) : Math.max(0, dx)) * (this.to ? 1 : 0.25); this.paint(); }
+  settle(go) {
+    if (this.to && !this.page) { this.wait = go; return; }
+    const cards = [this.old, this.page].filter(Boolean), ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280;
+    cards.forEach((c) => c.toggleAttribute("settle", true));
+    this.dx = go && this.to ? -this.dir * this.w : 0;
+    this.paint();
+    setTimeout(() => {
+      if (!this.to) return this.end();
+      if (go) { this.page.removeAttribute("guest"); setTimeout(() => this.end(), 320); return; } // its background fades in over the old one
+      this.back = true; // sprang back: Home Assistant takes the old page in again
+      history.back();
+      setTimeout(() => film === this && this.end(), 900);
+    }, ms + 20);
+  }
+  end() {
+    if (film !== this) return;
+    film = null;
+    clearTimeout(this.fail);
+    this.under?.remove();
+    for (const c of [this.old, this.page]) if (c) { ["slide", "guest", "settle"].forEach((a) => c.removeAttribute(a)); ["--sx", "--sc", "--so"].forEach((v) => c.style.removeProperty(v)); }
+    for (const c of live) c._draw();
+  }
+}
+
 class DuskDashboardCard extends Base {
   constructor() {
     super();
@@ -802,13 +888,49 @@ class DuskDashboardCard extends Base {
       this._wo = new ResizeObserver(() => { if (this.clientWidth !== this._w) this._size(); });
       this._wo.observe(this);
     }
+    if (film?.old === this && !film.back) return; // only waiting below while the next page slides in
     this._load();
     this._chrome(true);
     this._draw();
     requestAnimationFrame(this._fit);
+    film?.arrive(this);
+  }
+
+  _swipe(ev) {
+    const views = boards[this._base]?.views || [], t0 = ev.touches[0], path = ev.composedPath(), el = path[0];
+    if (film || ev.touches.length !== 1 || this.c.swipe === false || views.length < 2 || this._all || this._pick || t0.clientX < 16 || this.closest?.("hui-card-preview") || ownsSwipe(path, this)) return;
+    const x0 = t0.clientX, y0 = t0.clientY, pts = [[x0, performance.now()]];
+    let f = null;
+    const stop = () => { el.removeEventListener("touchmove", move); el.removeEventListener("touchend", up); el.removeEventListener("touchcancel", cancel); };
+    const cancel = () => { stop(); f?.settle(false); };
+    const move = (e) => { // heard on the touched element itself: it keeps the finger even when its page moves
+      if (e.touches.length !== 1) return cancel();
+      const { clientX: x, clientY: y } = e.touches[0], dx = x - x0, dy = y - y0;
+      pts.push([x, performance.now()]);
+      if (pts.length > 6) pts.shift();
+      if (!f) {
+        if (Math.abs(dy) > 12 && Math.abs(dx) <= 1.5 * Math.abs(dy)) return stop(); // scrolling
+        if (Math.abs(dx) <= 12 || Math.abs(dx) <= 1.5 * Math.abs(dy)) return;
+        const at = views.some((v) => v.path === location.pathname.split("/")[2]) ? location.pathname.split("/")[2] : views[0].path, dir = dx < 0 ? 1 : -1;
+        f = film = new Film(this, dir, neighbour(views, at, dir));
+      }
+      if (e.cancelable) e.preventDefault();
+      f.drag(dx);
+    };
+    const up = (e) => {
+      stop();
+      if (!f) return;
+      if (e.cancelable) e.preventDefault(); // a swipe is not a tap
+      const [xa, ta] = pts[0], [xb, tb] = pts[pts.length - 1], late = performance.now() - tb > 120;
+      f.settle(swipeDone((xb - x0) * -f.dir, late ? 0 : ((xb - xa) / Math.max(1, tb - ta)) * -f.dir, f.w));
+    };
+    el.addEventListener("touchmove", move, { passive: false });
+    el.addEventListener("touchend", up);
+    el.addEventListener("touchcancel", cancel);
   }
 
   disconnectedCallback() {
+    if (film?.old === this) film.left();
     clearInterval(this._clock);
     clearInterval(this._camT);
     window.removeEventListener("resize", this._fit);
@@ -946,6 +1068,7 @@ class DuskDashboardCard extends Base {
 
   _draw() {
     if (!this._hass || !this.c) return;
+    if (film?.old === this && film.to && !film.back) return; // stands still while it is left
     if (!this._built) this._build();
     const h = this._hass, c = this.c, now = new Date(), st = h.states;
     const view = boards[this._base]?.views?.find((v) => location.pathname.split("/")[2] === v.path);
@@ -988,6 +1111,7 @@ class DuskDashboardCard extends Base {
     const app = this.shadowRoot.querySelector(".app");
     app.addEventListener("click", (ev) => this._click(ev));
     app.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && (this._pick || this._all)) { this._pick = false; this._all = null; this._draw(); } });
+    app.addEventListener("touchstart", (ev) => this._swipe(ev), { passive: true });
     app.addEventListener("pointerover", (ev) => this._bar(ev));
     app.addEventListener("pointerdown", (ev) => this._bar(ev));
     app.addEventListener("pointerdown", (ev) => { if (ev.target.type === "range") this._drag = ev.target; });
@@ -1344,8 +1468,8 @@ class DuskDashboardCard extends Base {
   /* ---- the house, floor by floor ---- */
   _backBtn(to) { return `<button class="bk" data-a="level" data-v="${esc(to)}" aria-label="${to ? "Back to the floor" : "Back to the whole house"}">${ic("mdi:arrow-left")}</button>`; }
   _floorSum(f, all) { // what a floor has to say: rooms on it, warmth, lights
-    const rooms = all.filter((r) => f.rooms?.[r.id]), t = rooms.map((r) => r.temp).filter((x) => x != null), lit = rooms.reduce((n, r) => n + r.lit, 0), lo = Math.round(Math.min(...t)), hi = Math.round(Math.max(...t));
-    return { rooms, lit, open: rooms.reduce((n, r) => n + r.open, 0), temp: t.length ? (lo === hi ? `${lo}°` : `${lo}–${hi}°`) : "", name: this._hass.floors?.[f.id]?.name || f.name || f.id };
+    const own = all.filter((r) => f.rooms?.[r.id]), rooms = own.filter((r) => !r.outdoor), t = rooms.map((r) => r.temp).filter((x) => x != null), lit = rooms.reduce((n, r) => n + r.lit, 0), lo = Math.round(Math.min(...t)), hi = Math.round(Math.max(...t));
+    return { rooms, out: own.filter((r) => r.outdoor), lit, open: rooms.reduce((n, r) => n + r.open, 0), temp: t.length ? (lo === hi ? `${lo}°` : `${lo}–${hi}°`) : "", name: this._hass.floors?.[f.id]?.name || f.name || f.id };
   }
   /** The floor pictures. They stay in the page, so going up and down only moves them. */
   _stack(hp, all, lvl) {
@@ -1355,7 +1479,7 @@ class DuskDashboardCard extends Base {
     doll.classList.toggle("tall", show);
     if (show && hv._key !== key) {
       hv._key = key;
-      hv.innerHTML = [...list].reverse().map((f) => `<div class="fl" data-f="${esc(f.id)}"><div class="fp"></div><svg viewBox="0 0 1000 ${1000 * asp}"></svg><div class="ms"></div></div>`).join("");
+      hv.innerHTML = [...list].reverse().map((f) => `<div class="fl" data-f="${esc(f.id)}"><div class="fp"${f.view ? ` style="inset:auto;left:${f.view[0] / 10}%;top:${f.view[1] / 10 / asp}%;width:${f.view[2] / 10}%;height:${f.view[3] / 10 / asp}%"` : ""}></div><svg viewBox="0 0 1000 ${1000 * asp}"></svg><div class="ms"></div></div>`).join("");
       hv._ro = new ResizeObserver(() => this._place());
       hv._ro.observe(doll);
     }
@@ -1364,7 +1488,7 @@ class DuskDashboardCard extends Base {
     const ph = phaseOf(h.states["sun.sun"]);
     for (const el of hv.children) {
       const f = list.find((x) => x.id === el.dataset.f), at = (x) => x.at.map((p) => p.join()).join(" ");
-      this._art(el.firstChild, floorArt(h, f, all, ph), () => "");
+      this._art(el.firstChild, floorArt(h, this.c, f, all, ph), () => "");
       const svg = lvl === f.id ? Object.entries(f.rooms).map(([id, x]) => [all.find((r) => r.id === id), x]).filter(([r]) => r).map(([r, x]) => `<polygon points="${at(x)}" data-a="room" data-v="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.name)}"><title>${esc(r.name)}</title></polygon>`).join("")
         : `<polygon points="${(f.shape || [[f.box[0], f.box[1]], [f.box[2], f.box[1]], [f.box[2], f.box[3]], [f.box[0], f.box[3]]]).map((p) => p.join()).join(" ")}" data-a="level" data-v="${esc(f.id)}"><title>${esc(this._floorSum(f, all).name)}</title></polygon>`;
       if (el._svg !== svg) el.children[1].innerHTML = el._svg = svg;
@@ -1395,14 +1519,14 @@ class DuskDashboardCard extends Base {
     const drop = (name) => `<button class="rs" data-a="pick" aria-haspopup="listbox" aria-expanded="${!!this._pick}"><span>${esc(name)}</span>${ic("mdi:chevron-down")}</button>`;
     const room = (r) => `<button class="b ${r.lit ? "on" : ""}" data-a="room" data-v="${esc(r.id)}">${ic(h.areas[r.id]?.icon || ROOM_ICON[roomKind(r.name, r.outdoor)])}<span class="t"><b>${esc(r.name)}</b><span>${esc([r.temp != null && `${Math.round(r.temp)}°`, r.lit && n(r.lit), r.open && `${r.open} open`, r.motion && "Motion"].filter(Boolean).join(" · ") || "All quiet")}</span></span></button>`;
     if (!f) {
-      const sums = hp.list.map((x) => [x, this._floorSum(x, all)]), rest = all.filter((r) => !hp.list.some((x) => x.rooms?.[r.id])), lit = all.reduce((k, r) => k + r.lit, 0);
+      const sums = hp.list.map((x) => [x, this._floorSum(x, all)]), rest = all.filter((r) => r.outdoor || !hp.list.some((x) => x.rooms?.[r.id])), lit = all.reduce((k, r) => k + r.lit, 0);
       this._slot("doll", `${drop("House")}${pick}`);
       const lights = sums.map(([x, s]) => `<button class="b ${s.lit ? "on" : ""}" data-a="level" data-v="${esc(x.id)}">${ic("mdi:layers-outline")}<span class="t"><b>${esc(s.name)}</b><span>${esc([s.temp, s.lit ? n(s.lit) : "Lights off", s.open && `${s.open} open`].filter(Boolean).join(" · "))}</span></span>${ic("mdi:chevron-right")}</button>`).join("");
       this._slot("det", `<div class="grp">Floors${lit ? `<button class="lk" data-a="everyoff">${this._sure("everyoff") ? "Tap again" : "All lights off"}</button>` : ""}</div><div class="col">${lights}</div>${rest.length ? `<div class="grp">${rest.every((r) => r.outdoor) ? "Outside" : "More"}</div><div class="rooml">${rest.map(room).join("")}</div>` : ""}`);
     } else {
       this._slot("doll", `${this._backBtn("")}${drop(sum.name)}<div class="ri">${chip("mdi:thermometer", sum.temp)}${chip("mdi:lightbulb", sum.lit && n(sum.lit))}${chip("mdi:door-open", sum.open && `${sum.open} open`)}</div>${pick}`);
       const cl = sum.rooms.flatMap((r) => r.items).filter((i) => dom(i) === "climate");
-      this._slot("det", `<div class="grp">Rooms${sum.lit ? `<button class="lk" data-a="leveloff" data-v="${esc(f.id)}">${this._sure(`level:${f.id}`) ? "Tap again" : "All lights off"}</button>` : ""}</div><div class="rooml">${sum.rooms.map(room).join("")}</div>${cl.length ? `<div class="grp">Climate</div><div class="col">${cl.map((i) => this._thermo(i, cl.length > 1)).join("")}</div>` : ""}`);
+      this._slot("det", `<div class="grp">Rooms${sum.lit ? `<button class="lk" data-a="leveloff" data-v="${esc(f.id)}">${this._sure(`level:${f.id}`) ? "Tap again" : "All lights off"}</button>` : ""}</div><div class="rooml">${sum.rooms.map(room).join("")}</div>${sum.out.length ? `<div class="grp">Outside</div><div class="rooml">${sum.out.map(room).join("")}</div>` : ""}${cl.length ? `<div class="grp">Climate</div><div class="col">${cl.map((i) => this._thermo(i, cl.length > 1)).join("")}</div>` : ""}`);
     }
     this._place();
   }
@@ -1607,7 +1731,7 @@ class DuskDashboardCard extends Base {
       roomoff: () => { const r = houseModel(h, this.c).flatMap((f) => f.rooms).find((x) => x.id === v); this._call("light", "turn_off", { entity_id: r.items.filter((i) => dom(i) === "light" && h.states[i].state === "on") }); },
       room: () => { this._room = v; this._at = "room"; this._pick = false; },
       level: () => { this._at = v; this._pick = false; },
-      leveloff: () => { const f = floorPack().list.find((x) => x.id === v); return this._confirm(`level:${v}`) && this._call("light", "turn_off", { entity_id: houseModel(h, this.c).flatMap((x) => x.rooms).filter((r) => f.rooms[r.id]).flatMap((r) => r.items).filter((i) => dom(i) === "light" && h.states[i].state === "on") }); },
+      leveloff: () => { const f = floorPack().list.find((x) => x.id === v); return this._confirm(`level:${v}`) && this._call("light", "turn_off", { entity_id: houseModel(h, this.c).flatMap((x) => x.rooms).filter((r) => f.rooms[r.id] && !r.outdoor).flatMap((r) => r.items).filter((i) => dom(i) === "light" && h.states[i].state === "on") }); },
       pick: () => { this._pick = !this._pick; },
       roomlight: () => { const r = houseModel(h, this.c).flatMap((f) => f.rooms).find((x) => x.id === v), l = r.items.filter((i) => dom(i) === "light" && !GONE.includes(h.states[i].state)); this._call("light", r.lit ? "turn_off" : "turn_on", { entity_id: r.lit ? l.filter((i) => h.states[i].state === "on") : l }); },
       tab: () => { this._tab = v; },

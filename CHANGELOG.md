@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.0 — 2026-12-26
+
+- **The house view stands closer together and leans**: every floor sits a step lower and to the left of the one above, so more of each floor can be seen. On phones it leans less, to keep the house big.
+- **Outside is part of it**: a floor's pictures may show what lies around it (`view`), so the driveway, porch, balcony or yard can be tapped and light up. One place can have several lamp pictures (`lamps`), for example drive lights, garage lanterns and a flood light.
+- A floor's panel lists its places outside apart from its rooms. "All lights off" of a floor leaves the lights outside alone; the one for the whole house still turns off everything.
+- **Swipe between pages** on touch screens: the next page follows the finger and comes in beside the current one, in the order of the menu. Let go after a quarter of the width, or flick, to turn the page; otherwise it slides back. Sliders, maps, text fields and rows that scroll sideways keep their own gestures. `swipe: false` turns it off.
+
 ## 0.13.0 — 2026-12-26
 
 - **The whole house on the Rooms page** (optional): with your own cut-open pictures of each floor, the page opens with the floors above each other, and the rooms with a light on glow. A tap on a floor brings it closer, a tap on a room opens that room as before; the arrow goes back up. The panel beside it shows the floors, the rooms of a floor with temperature and lights, and "All lights off" (second tap). Set up with `floors` in `picture_pack`; without it, the page is unchanged.

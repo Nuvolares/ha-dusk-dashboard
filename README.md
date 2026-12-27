@@ -20,6 +20,8 @@ One card fills one view. All views of the dashboard appear in the bar on the lef
 | `energy` | Electricity: this month with a forecast, days and months, a usual day, smart plugs |
 | `cards` | Any other Home Assistant cards, in columns |
 
+On touch screens, swipe left or right to go to the next or previous page, in the order of the menu. Sliders, maps and rows that scroll sideways keep their own gestures; for another card of yours that needs sideways dragging, put `data-noswipe` on its element, or turn swiping off with `swipe: false`.
+
 Rooms, lights, doors and thermostats come from your areas and floors. New devices show up on their own.
 
 ## Safety
@@ -78,6 +80,7 @@ Options on the `home` page apply to all pages. All are optional.
 | `badge` | On any page: a sensor whose number is shown on the page's button, for example unread messages |
 | `energy` | `grid` (a statistic) and `price` per kWh. Default: what Home Assistant's Energy dashboard uses |
 | `photo` | Your own picture instead of the drawn house |
+| `swipe: false` | Turns off swiping between pages |
 | `full_screen: false` | Keeps Home Assistant's top bar and side bar |
 
 ## Pictures
@@ -109,7 +112,7 @@ A room uses the scene with the name of its kind: `living`, `kitchen`, `dining`, 
 
 ### The whole house, floor by floor
 
-With one cut-open picture per floor, the Rooms page opens with the floors above each other: tap a floor, then a room. All pictures need the same view, scale and size, and a transparent background. Files as above: `ground-day.webp` … and one per room with only its light, `ground+kitchen.webp`.
+With one cut-open picture per floor, the Rooms page opens with the floors above each other: tap a floor, then a room. All pictures need the same view and scale and a transparent background. Files as above: `ground-day.webp` … and one per room with only its light, `ground+kitchen.webp`.
 
 ```yaml
 picture_pack:
@@ -122,6 +125,10 @@ picture_pack:
         # shape: [[x, y], …]    # its outline, to tap more exactly
         rooms:                  # by area id; `at` is the outline of the room, for tapping
           kitchen: { lamp: kitchen, at: [[600, 80], [820, 300], [700, 380], [480, 160]] }
+          driveway:             # several lamps in one place: file name and the words that pick the light
+            lamps: { flood: flood, path: "drive.* lights" }
+            at: [[300, 700], [700, 700], [700, 880], [300, 880]]
+        # view: [-150, -20, 1300, 1100]  # if this floor's pictures show more than the others, such as the garden: left, top, width, height
 ```
 
 Positions are in thousandths of the picture's width.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -338,7 +338,10 @@ test("the house view is an option and lights up room by room", () => {
   usePack({ ...PACK, floors: STACK });
   assert.equal(floorPack().list.length, 3);
   const hass = { states: { "light.a": { state: "on", attributes: { brightness: 255 } }, "light.b": { state: "on", attributes: { brightness: 51 } }, "light.c": { state: "off", attributes: {} } } };
-  assert.deepEqual(floorArt(hass, STACK.list[1], [{ id: "kitchen", items: ["light.b", "light.a"] }, { id: "den", items: ["light.c"] }], "dusk"), [{ f: "f1-dusk", o: 1 }, { f: "f1+kitchen", o: 1 }]);
+  assert.deepEqual(floorArt(hass, {}, STACK.list[1], [{ id: "kitchen", items: ["light.b", "light.a"] }, { id: "den", items: ["light.c"] }], "dusk"), [{ f: "f1-dusk", o: 1 }, { f: "f1+kitchen", o: 1 }]);
+  const drive = { scene: "f1", rooms: { drive: { lamps: { flood: "flood", path: "lights" }, at: [] } } }, on = { state: "on", attributes: {} };
+  const lit = { states: { "light.flood_light": on, "light.drive_lights": on, "light.sign": on }, entities: {}, devices: {}, areas: {} };
+  assert.deepEqual(floorArt(lit, {}, drive, [{ id: "drive", items: Object.keys(lit.states) }], "day").map((x) => x.f), ["f1-day", "f1+flood", "f1+path"]);
   usePack(PACK);
 });
 
@@ -347,8 +350,18 @@ test("floors stand above each other and one fills the box", () => {
   for (const [w, h] of [[730, 680], [366, 460], [1000, 860]]) {
     const all = floorPlaces(STACK.list, w, h, "", [0, 0, 0, 0]);
     assert.ok(all.every((p) => fits(p, w, h)));
-    assert.ok(all[0].y < all[1].y && all[1].y < all[2].y && all[0].x === all[2].x);
+    assert.ok(all[0].y < all[1].y && all[1].y < all[2].y && all[0].x > all[1].x && all[1].x > all[2].x);
     const one = floorPlaces(STACK.list, w, h, "ground", [0, 0, 0, 0]);
     assert.ok(fits(one[1], w, h) && one[1].s > all[1].s && one[0].y < one[1].y && one[2].y > one[1].y);
   }
+});
+
+test("a swipe turns the page when it is far or fast enough", () => {
+  assert.ok(swipeDone(260, 0, 1000) && swipeDone(60, 0.9, 1000));
+  assert.ok(!swipeDone(200, 0.1, 1000) && !swipeDone(20, 2, 1000) && !swipeDone(-400, -2, 1000));
+  const v = [{ path: "home" }, { path: "rooms" }, { path: "lights" }];
+  assert.equal(neighbour(v, "rooms", 1).path, "lights");
+  assert.equal(neighbour(v, "rooms", -1).path, "home");
+  assert.equal(neighbour(v, "home", -1), undefined);
+  assert.equal(neighbour(v, "lights", 1), undefined);
 });
