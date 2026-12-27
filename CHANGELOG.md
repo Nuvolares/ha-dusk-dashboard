@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 — 2026-12-26
+
+- **The whole house on the Rooms page** (optional): with your own cut-open pictures of each floor, the page opens with the floors above each other, and the rooms with a light on glow. A tap on a floor brings it closer, a tap on a room opens that room as before; the arrow goes back up. The panel beside it shows the floors, the rooms of a floor with temperature and lights, and "All lights off" (second tap). Set up with `floors` in `picture_pack`; without it, the page is unchanged.
+
 ## 0.12.0 — 2026-12-26
 
 - **From the message to the camera**: a tap on a doorbell or motion entry in the envelope opens the camera it came from, with its live view. It used to open only the event itself; that still happens when the device has no camera that responds.

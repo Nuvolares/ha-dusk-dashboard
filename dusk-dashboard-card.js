@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.12.0";
+const VERSION = "0.13.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -438,6 +438,10 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 /* rooms */
 .rooms { height: 100%; display: grid; grid-template-columns: minmax(0,1.75fr) minmax(330px,1fr); gap: 14px; } .doll { position: relative; min-height: 0; }
 .rp { position: absolute; inset: 0; border-radius: 17px; overflow: hidden; border: 1px solid var(--line); background: #131924 center/cover; } .rp.ph0::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45), transparent 28%, transparent 74%, rgba(0,0,0,.5)); }
+.hv { position: absolute; inset: 0; border-radius: 17px; overflow: hidden; border: 1px solid var(--line); background: radial-gradient(120% 90% at 50% 40%, #1d2940, #0d1420 75%); opacity: 0; visibility: hidden; transition: opacity .45s, visibility .45s; } .hv.in { opacity: 1; visibility: visible; } .hv .fl { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; transition: transform .7s cubic-bezier(.3,.7,.2,1), opacity .45s; } .hv.now .fl { transition: none; } .hv .fl.off { opacity: 0; visibility: hidden; transition: transform .7s cubic-bezier(.3,.7,.2,1), opacity .35s, visibility .35s; } .fl .fr::after { display: none; } .fl .fr { transition-duration: .4s; } .fl .fr img { object-fit: fill; } .fp { position: absolute; inset: 0; } .fl svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .fl polygon { fill: transparent; stroke: transparent; stroke-width: 2.5; stroke-linejoin: round; cursor: pointer; outline: none; transition: fill .2s, stroke .2s; } .hv.in .fl:not(.off) polygon { pointer-events: all; } @media (hover: hover) { .fl polygon:hover { fill: rgba(242,206,120,.14); stroke: rgba(242,206,120,.8); } } .fl polygon:active, .fl polygon:focus-visible { fill: rgba(242,206,120,.2); stroke: var(--gold); }
+.fl .mk { position: absolute; width: 30px; height: 30px; margin: -15px; border-radius: 50%; display: grid; place-items: center; background: rgba(14,18,27,.78); border: 1px solid rgba(242,206,120,.55); color: var(--gold); } .fl .mk { transform: scale(var(--k, 1)); } .mk ha-icon { --mdc-icon-size: 17px; }
+.bk { position: absolute; left: 20px; top: 20px; width: 58px; height: 58px; border-radius: 17px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.2); background: rgba(14,18,27,.42); } .bk ha-icon { --mdc-icon-size: 28px; } .bk + .rs { left: 88px; max-width: calc(100% - 178px); }
+.det .rooml { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .det .rooml .b { min-height: 58px; }
 .det .th:not(.mini) .rw { flex-wrap: wrap; row-gap: 8px; } .det .th:not(.mini) .rd { flex: 1 0 110px; } .det .th:not(.mini) .rd:has(~ .stp ~ .stp) { flex-basis: 100%; }
 .rs { position: absolute; left: 20px; top: 20px; max-width: calc(100% - 110px); display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 4px 14px 4px 18px; border-radius: 17px; border: 1px solid rgba(255,255,255,.2); background: rgba(14,18,27,.42); font-size: 32px; font-weight: 500; letter-spacing: -1px; text-shadow: 0 1px 8px rgba(0,0,0,.5); } .rs span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rs ha-icon { --mdc-icon-size: 26px; transition: transform .2s; flex: none; } .rs[aria-expanded=true] ha-icon { transform: rotate(180deg); }
 .ra { position: absolute; right: 20px; top: 20px; width: 58px; height: 58px; border-radius: 17px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.2); background: rgba(24,28,37,.72); } .ra ha-icon { --mdc-icon-size: 27px; } .ra.on { background: linear-gradient(135deg, #ffe7a3, var(--gold2)); color: #2a2112; }
@@ -485,7 +489,7 @@ const PHONE = `
 .rail { order: 3; flex-direction: row; margin: 0 8px 8px; padding: 5px; border-radius: 20px; } .nv { flex: 1 0 78px; min-height: 66px; max-height: none; font-size: 12.5px; gap: 6px; } .nv ha-icon { --mdc-icon-size: 29px; } .nv i { left: calc(50% + 7px); top: calc(50% - 30px); font-size: 12.5px; line-height: 20px; min-width: 20px; border-radius: 10px; } .nv.menu { margin: 0; flex: 0 0 70px; border: 0; }
 .main { padding: 0 12px 12px; overflow: auto; } .home, .rooms, .clim, .secu { display: flex; flex-direction: column; height: auto; gap: 12px; } .home > *, .rooms > *, .clim > *, .secu > * { flex: none; min-width: 0; align-self: stretch; }
 .hero { min-height: 292px; } .fc { grid-template-columns: repeat(6, minmax(0,1fr)); padding: 12px 6px; } .fc div { font-size: 12.5px; } .th:not(.mini) .rw { flex-wrap: wrap; row-gap: 10px; } .th:not(.mini) .rd { flex: 1 0 100%; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cw.fill .cc { height: auto; } .cw.fill .emb, .cw.fill .emb > * { flex: none; height: var(--ph, auto); } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
-.lts { grid-template-columns: minmax(0,1fr) !important; } .lf { flex-direction: column-reverse; } .lsum { margin: 90px 0 0; } .doll { height: 300px; } .rs { left: 12px; top: 12px; font-size: 24px; min-height: 50px; max-width: calc(100% - 86px); } .ra { right: 12px; top: 12px; width: 50px; height: 50px; } .ri { left: 12px; bottom: 12px; } .pk { left: 0; right: 0; top: 70px; grid-template-columns: 1fr 1fr; padding: 10px; gap: 10px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
+.doll.tall { height: 460px; } .bk { left: 12px; top: 12px; width: 50px; height: 50px; } .bk + .rs { left: 70px; max-width: calc(100% - 144px); } .lts { grid-template-columns: minmax(0,1fr) !important; } .lf { flex-direction: column-reverse; } .lsum { margin: 90px 0 0; } .doll { height: 300px; } .rs { left: 12px; top: 12px; font-size: 24px; min-height: 50px; max-width: calc(100% - 86px); } .ra { right: 12px; top: 12px; width: 50px; height: 50px; } .ri { left: 12px; bottom: 12px; } .pk { left: 0; right: 0; top: 70px; grid-template-columns: 1fr 1fr; padding: 10px; gap: 10px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
 .cams { height: auto; grid-template-columns: 1fr; } .cam { aspect-ratio: 16/9; height: auto; } .drs { grid-template-columns: 1fr; } .row { min-height: 44px; font-size: 14px; } .grow { flex: none; } .mtabs { display: block !important; margin-bottom: 12px; } .mtabs .tabs { display: flex; } .mtabs button { flex: 1; justify-content: center; padding: 0 6px; }
 .en { height: auto; grid-template: none; grid-template-columns: 1fr 1fr; } .kp { grid-column: span 1; padding: 12px 14px; } .kp b { font-size: 27px; } .en .big, .en .us, .en .pl { grid-column: 1 / -1; } .en .ct { height: 210px; flex: none; } .en .ph { flex-wrap: wrap; } .ov { padding: 12px; } .rb, .mini .rb { width: 44px; height: 44px; }
 `.replace(/([^{}]+)\{/g, (_, s) => s.split(",").map((x) => (x.includes(".app.phone") ? x : ` .phone ${x.trim()}`)).join(",") + " {");
@@ -517,6 +521,7 @@ export function artFiles(name) {
 const KINDS = [["laundry", /laundry|utility room/], ["bath", /bath|toilet|wc|shower/], ["kitchen", /kitchen|pantry/], ["dining", /dining|breakfast/], ["gym", /gym|fitness|workout/], ["office", /office|study|desk/],
   ["garage", /garage|workshop/], ["media", /media|tv\b/], ["basement", /basement|theat|cinema|game room|rec room/], ["porch", /porch/], ["drive", /drive|front yard|carport/], ["patio", /patio|terrace|deck|balcon|veranda/], ["yard", /yard|garden|pool|outside/],
   ["hall", /entr|hall|foyer|stair|landing|corridor/], ["living", /living|family room|lounge|den\b|great room|sitting/], ["kid", /nursery|kid|child|[’'‘]s room/], ["bed", /bed|guest|suite/]];
+const ROOM_ICON = { laundry: "mdi:washing-machine", bath: "mdi:shower-head", kitchen: "mdi:silverware-fork-knife", dining: "mdi:table-chair", gym: "mdi:dumbbell", office: "mdi:desk", garage: "mdi:garage-variant", media: "mdi:television", basement: "mdi:sofa-outline", porch: "mdi:door", drive: "mdi:car", patio: "mdi:grill-outline", yard: "mdi:tree-outline", hall: "mdi:stairs", living: "mdi:sofa-outline", kid: "mdi:teddy-bear", bed: "mdi:bed-outline" };
 const OUTSIDE = ["porch", "drive", "patio", "yard"];
 /** What kind of picture suits a room, from its name. */
 export function roomKind(name, outdoor = false) {
@@ -560,6 +565,29 @@ export function artOf(hass, cfg, floors, scene, room, phase, garage = []) {
   if (a.more?.sd) v = garage.length > 1 ? `${garage[0] ? "s" : ""}${garage[1] ? "d" : ""}` : garage[0] ? "d" : "";
   const has = artFiles(scene);
   return [{ f: `${scene}${v}-${phase}`, o: 1 }, ...Object.entries(on).map(([k, o]) => ({ f: [`${scene}${v}+${k}`, `${scene}+${k}`].find((x) => has.includes(x)), o })).filter((x) => x.f)];
+}
+/** The floors of the house as cut-open pictures, top floor first; empty without the option "floors" in picture_pack.
+   A floor: {id: floor id, scene, name?, box: [x0, y0, x1, y1] of what is visible, rooms: {area id: {lamp?, at: [[x, y]…]}}}, in thousandths of the picture's width. */
+export const floorPack = () => (pack?.floors?.list?.length ? pack.floors : null);
+/** The pictures of one floor: the floor itself, then one per room with a light on, as bright as its brightest lamp. */
+export function floorArt(hass, floor, rooms, phase) {
+  const out = [{ f: `${floor.scene}-${phase}`, o: 1 }];
+  for (const [id, x] of Object.entries(floor.rooms || {})) {
+    const o = Math.max(0, ...(rooms.find((r) => r.id === id)?.items || []).filter((i) => dom(i) === "light").map((i) => glowOf(hass.states[i])));
+    if (x.lamp && o) out.push({ f: `${floor.scene}+${x.lamp}`, o });
+  }
+  return out;
+}
+/** Where each floor picture goes in a box of w x h: {x, y, s} with s = width of the picture. at: "" for the stack, or the floor that fills the box. */
+export function floorPlaces(list, w, h, at, pad = [16, 16, 16, 16], gap = 0.46) {
+  const W = w - pad[1] - pad[3], H = h - pad[0] - pad[2], k = list.findIndex((f) => f.id === at), b = list.map((f) => f.box.map((v) => v / 1000));
+  if (k >= 0) {
+    const [x0, y0, x1, y1] = b[k], s = Math.min(W / (x1 - x0), H / (y1 - y0));
+    return list.map((f, i) => ({ s, x: pad[3] + (W - s * (x1 + x0)) / 2, y: pad[0] + (H - s * (y1 + y0)) / 2 + (i - k) * h * 0.55 }));
+  }
+  const x0 = Math.min(...b.map((v) => v[0])), x1 = Math.max(...b.map((v) => v[2])), y0 = Math.min(...b.map((v, i) => v[1] + i * gap)), y1 = Math.max(...b.map((v, i) => v[3] + i * gap));
+  const s = Math.min(W / (x1 - x0), H / (y1 - y0));
+  return list.map((f, i) => ({ s, x: pad[3] + (W - s * (x1 + x0)) / 2, y: pad[0] + (H - s * (y1 + y0)) / 2 + i * gap * s }));
 }
 /** A picture's address. Home Assistant's media folder needs a login, so those are fetched with it. */
 function artUrl(hass, f) {
@@ -946,7 +974,7 @@ class DuskDashboardCard extends Base {
     const body = {
       home: `<div class="home"><div class="hero" data-s="hero"></div><div class="panel sec" data-s="sec"></div><div class="panel scn" data-s="scn"></div>
         <div class="panel third" data-s="lights"></div><div class="panel third" data-s="clim"></div><div class="panel third" data-s="now"></div></div>`,
-      rooms: `<div class="rooms"><div class="doll"><div class="rp"></div><div style="display:contents" data-s="doll"></div></div><div class="panel det"><div class="zm"><div data-s="det"></div></div></div></div>`,
+      rooms: `<div class="rooms"><div class="doll"><div class="rp"></div><div class="hv"></div><div style="display:contents" data-s="doll"></div></div><div class="panel det"><div class="zm"><div data-s="det"></div></div></div></div>`,
       lights: `<div class="zm"><div class="lts" data-s="lts"></div></div>`,
       climate: `<div class="clim"><div class="wxl" data-s="wxl"></div><div class="zm"><div class="col" style="gap:10px"><div class="col" style="gap:10px" data-s="ths"></div><div class="set" data-e="settings_cards"></div></div></div></div>`,
       energy: `<div class="en" data-s="en"></div>`,
@@ -1282,11 +1310,14 @@ class DuskDashboardCard extends Base {
     if (!all.length) return this._slot("doll", `<div class="panel empty">No rooms yet. Give your devices an area in Settings → Areas, and they show up here.</div>`);
     const want = decodeURIComponent(location.hash.slice(1));
     if (want && this._hash !== want) { // #kitchen, or #floor:upstairs for the first room there
-      const to = want.startsWith("floor:") ? all.find((r) => r.floor === want.slice(6) && !r.outdoor) : all.find((r) => r.id === want);
-      if (to) { this._room = to.id; this._hash = want; this._pick = false; }
+      const fp = floorPack()?.list.find((f) => want === `floor:${f.id}`), to = want.startsWith("floor:") ? all.find((r) => r.floor === want.slice(6) && !r.outdoor) : all.find((r) => r.id === want);
+      if (fp || to) { if (to) this._room = to.id; this._at = fp ? fp.id : "room"; this._hash = want; this._pick = false; }
     }
     const sel = all.find((r) => r.id === this._room) || all.find((r) => r.lit) || all.find((r) => r.id === c.start_room) || all[0];
     this._room = sel.id;
+    const hp = floorPack(), lvl = hp ? (this._at ??= "") : "room";
+    this._stack(hp, all, lvl);
+    if (lvl !== "room") return this._floorPage(hp, floors, all, lvl);
     const playing = sel.items.find((i) => h.states[i].state === "playing"), rp = this.shadowRoot.querySelector(".rp"), scene = sceneFor(floors, sel, c);
     rp.classList.toggle("ph0", !!sel.picture);
     rp.style.backgroundImage = sel.picture ? `url("${encodeURI(sel.picture)}")` : "";
@@ -1297,13 +1328,83 @@ class DuskDashboardCard extends Base {
       else if (this._ready()) this._drawing(rp, draw());
     }
     const chip = (i, x) => (x ? `<span>${ic(i)}${esc(x)}</span>` : "");
-    const row = (r) => `<button class="${r.id === sel.id ? "sel" : ""}" role="option" aria-selected="${r.id === sel.id}" data-a="room" data-v="${esc(r.id)}"><span>${esc(r.name)}</span>${r.motion ? ic("mdi:motion-sensor") : ""}${r.open ? ic("mdi:door-open") : ""}${r.lit ? ic("mdi:lightbulb") : ""}${r.temp != null ? `<em>${Math.round(r.temp)}°</em>` : ""}</button>`;
-    this._slot("doll", `<button class="rs" data-a="pick" aria-haspopup="listbox" aria-expanded="${!!this._pick}"><span>${esc(sel.name)}</span>${ic("mdi:chevron-down")}</button>
+    this._slot("doll", `${hp ? this._backBtn(hp.list.find((f) => f.rooms?.[sel.id])?.id || "") : ""}<button class="rs" data-a="pick" aria-haspopup="listbox" aria-expanded="${!!this._pick}"><span>${esc(sel.name)}</span>${ic("mdi:chevron-down")}</button>
       ${sel.lights ? `<button class="ra ${sel.lit ? "on" : ""}" data-a="roomlight" data-v="${esc(sel.id)}" aria-pressed="${!!sel.lit}" aria-label="${sel.lit ? "Turn all lights off here" : "Turn all lights on here"}">${ic(sel.lit ? "mdi:lightbulb-on" : "mdi:lightbulb-outline")}</button>` : ""}
       <div class="ri">${chip("mdi:thermometer", sel.temp != null && `${Math.round(sel.temp)}°`)}${chip("mdi:water-percent", sel.humidity != null && `${Math.round(sel.humidity)}%`)}${chip("mdi:lightbulb", sel.lit && `${sel.lit} light${sel.lit > 1 ? "s" : ""} on`)}${chip("mdi:motion-sensor", sel.motion && "Motion")}${chip("mdi:door-open", sel.open && `${sel.open} open`)}${chip("mdi:music", playing && (h.states[playing].attributes.media_title || "Playing"))}</div>
-      ${this._pick ? `<div class="pk" role="listbox" aria-label="Rooms">${floors.map((f) => `<div><small>${esc(f.name)}</small>${f.rooms.map(row).join("")}</div>`).join("")}</div>` : ""}`);
+      ${this._pick ? this._roomList(floors, sel.id) : ""}`);
     const grp = (t, ds) => { const l = sel.items.filter((i) => ds.includes(dom(i))); return l.length ? `<div class="grp">${t}${t === "Lights" && sel.lit ? `<button class="lk" data-a="roomoff" data-v="${esc(sel.id)}">All off</button>` : ""}</div><div class="col ${ds[0] !== "climate" && l.length > 1 && sel.items.length > 4 ? "duo" : ""}">${l.map((i) => (dom(i) === "climate" ? this._thermo(i) : this._item(i))).join("")}</div>` : ""; };
     this._slot("det", `${grp("Lights", ["light"])}${grp("Climate", ["climate"])}${grp("Air & fans", ["fan", "humidifier"])}${grp("Doors", ["lock", "cover"])}${grp("Sound & TV", ["media_player"])}${grp("Devices", ["vacuum", "lawn_mower", "valve"])}${grp("Plugs & switches", SWITCHES)}`);
+  }
+
+  _roomList(floors, at) {
+    const row = (r) => `<button class="${r.id === at ? "sel" : ""}" role="option" aria-selected="${r.id === at}" data-a="room" data-v="${esc(r.id)}"><span>${esc(r.name)}</span>${r.motion ? ic("mdi:motion-sensor") : ""}${r.open ? ic("mdi:door-open") : ""}${r.lit ? ic("mdi:lightbulb") : ""}${r.temp != null ? `<em>${Math.round(r.temp)}°</em>` : ""}</button>`;
+    return `<div class="pk" role="listbox" aria-label="Rooms">${floors.map((f) => `<div><small>${esc(f.name)}</small>${f.rooms.map(row).join("")}</div>`).join("")}</div>`;
+  }
+
+  /* ---- the house, floor by floor ---- */
+  _backBtn(to) { return `<button class="bk" data-a="level" data-v="${esc(to)}" aria-label="${to ? "Back to the floor" : "Back to the whole house"}">${ic("mdi:arrow-left")}</button>`; }
+  _floorSum(f, all) { // what a floor has to say: rooms on it, warmth, lights
+    const rooms = all.filter((r) => f.rooms?.[r.id]), t = rooms.map((r) => r.temp).filter((x) => x != null), lit = rooms.reduce((n, r) => n + r.lit, 0), lo = Math.round(Math.min(...t)), hi = Math.round(Math.max(...t));
+    return { rooms, lit, open: rooms.reduce((n, r) => n + r.open, 0), temp: t.length ? (lo === hi ? `${lo}°` : `${lo}–${hi}°`) : "", name: this._hass.floors?.[f.id]?.name || f.name || f.id };
+  }
+  /** The floor pictures. They stay in the page, so going up and down only moves them. */
+  _stack(hp, all, lvl) {
+    const hv = this.shadowRoot.querySelector(".hv"), doll = hv?.parentNode;
+    if (!hv) return;
+    const h = this._hass, list = hp?.list || [], show = !!hp && lvl !== "room", asp = (hp?.size?.[1] || 925) / (hp?.size?.[0] || 1000), key = list.map((f) => f.id).join();
+    doll.classList.toggle("tall", show);
+    if (show && hv._key !== key) {
+      hv._key = key;
+      hv.innerHTML = [...list].reverse().map((f) => `<div class="fl" data-f="${esc(f.id)}"><div class="fp"></div><svg viewBox="0 0 1000 ${1000 * asp}"></svg><div class="ms"></div></div>`).join("");
+      hv._ro = new ResizeObserver(() => this._place());
+      hv._ro.observe(doll);
+    }
+    hv.classList.toggle("in", show);
+    if (!show) return;
+    const ph = phaseOf(h.states["sun.sun"]);
+    for (const el of hv.children) {
+      const f = list.find((x) => x.id === el.dataset.f), at = (x) => x.at.map((p) => p.join()).join(" ");
+      this._art(el.firstChild, floorArt(h, f, all, ph), () => "");
+      const svg = lvl === f.id ? Object.entries(f.rooms).map(([id, x]) => [all.find((r) => r.id === id), x]).filter(([r]) => r).map(([r, x]) => `<polygon points="${at(x)}" data-a="room" data-v="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.name)}"><title>${esc(r.name)}</title></polygon>`).join("")
+        : `<polygon points="${(f.shape || [[f.box[0], f.box[1]], [f.box[2], f.box[1]], [f.box[2], f.box[3]], [f.box[0], f.box[3]]]).map((p) => p.join()).join(" ")}" data-a="level" data-v="${esc(f.id)}"><title>${esc(this._floorSum(f, all).name)}</title></polygon>`;
+      if (el._svg !== svg) el.children[1].innerHTML = el._svg = svg;
+      const mk = lvl !== f.id ? "" : Object.entries(f.rooms).filter(([id]) => all.find((r) => r.id === id)?.open).map(([, x]) => `<span class="mk" style="left:${x.at.reduce((n, p) => n + p[0], 0) / x.at.length / 10}%;top:${x.at.reduce((n, p) => n + p[1], 0) / x.at.length / 10 / asp}%">${ic("mdi:door-open")}</span>`).join("");
+      if (el._mk !== mk) el.children[2].innerHTML = el._mk = mk;
+    }
+    this._place();
+  }
+  _place() {
+    const hv = this.shadowRoot.querySelector(".hv"), hp = floorPack(), w = hv?.clientWidth, h = hv?.clientHeight;
+    if (!hp || !w || this._at === "room") return;
+    const at = this._at || "", ph = this._phone, asp = (hp.size?.[1] || 925) / (hp.size?.[0] || 1000);
+    const pl = floorPlaces(hp.list, w, h, at, at ? [ph ? 70 : 88, 14, ph ? 56 : 66, 14] : [ph ? 66 : 24, 14, 20, 14]);
+    const first = !hv._placed;
+    hv._placed = true;
+    if (first) hv.classList.add("now");
+    hp.list.forEach((f, i) => {
+      const el = hv.querySelector(`[data-f="${globalThis.CSS.escape(f.id)}"]`), base = el._s ||= w * 1.1; // drawn once at this size, then only scaled
+      Object.assign(el.style, { width: `${base}px`, height: `${base * asp}px`, transform: `translate(${pl[i].x}px,${pl[i].y}px) scale(${pl[i].s / base})` });
+      el.style.setProperty("--k", base / pl[i].s);
+      el.classList.toggle("off", !!at && at !== f.id);
+    });
+    if (first) requestAnimationFrame(() => requestAnimationFrame(() => hv.classList.remove("now")));
+  }
+  _floorPage(hp, floors, all, lvl) {
+    const h = this._hass, c = this.c, chip = (i, x) => (x ? `<span>${ic(i)}${esc(x)}</span>` : ""), n = (x) => `${x} light${x > 1 ? "s" : ""} on`;
+    const f = hp.list.find((x) => x.id === lvl), sum = f && this._floorSum(f, all), pick = this._pick ? this._roomList(floors, "") : "";
+    const drop = (name) => `<button class="rs" data-a="pick" aria-haspopup="listbox" aria-expanded="${!!this._pick}"><span>${esc(name)}</span>${ic("mdi:chevron-down")}</button>`;
+    const room = (r) => `<button class="b ${r.lit ? "on" : ""}" data-a="room" data-v="${esc(r.id)}">${ic(h.areas[r.id]?.icon || ROOM_ICON[roomKind(r.name, r.outdoor)])}<span class="t"><b>${esc(r.name)}</b><span>${esc([r.temp != null && `${Math.round(r.temp)}°`, r.lit && n(r.lit), r.open && `${r.open} open`, r.motion && "Motion"].filter(Boolean).join(" · ") || "All quiet")}</span></span></button>`;
+    if (!f) {
+      const sums = hp.list.map((x) => [x, this._floorSum(x, all)]), rest = all.filter((r) => !hp.list.some((x) => x.rooms?.[r.id])), lit = all.reduce((k, r) => k + r.lit, 0);
+      this._slot("doll", `${drop("House")}${pick}`);
+      const lights = sums.map(([x, s]) => `<button class="b ${s.lit ? "on" : ""}" data-a="level" data-v="${esc(x.id)}">${ic("mdi:layers-outline")}<span class="t"><b>${esc(s.name)}</b><span>${esc([s.temp, s.lit ? n(s.lit) : "Lights off", s.open && `${s.open} open`].filter(Boolean).join(" · "))}</span></span>${ic("mdi:chevron-right")}</button>`).join("");
+      this._slot("det", `<div class="grp">Floors${lit ? `<button class="lk" data-a="everyoff">${this._sure("everyoff") ? "Tap again" : "All lights off"}</button>` : ""}</div><div class="col">${lights}</div>${rest.length ? `<div class="grp">${rest.every((r) => r.outdoor) ? "Outside" : "More"}</div><div class="rooml">${rest.map(room).join("")}</div>` : ""}`);
+    } else {
+      this._slot("doll", `${this._backBtn("")}${drop(sum.name)}<div class="ri">${chip("mdi:thermometer", sum.temp)}${chip("mdi:lightbulb", sum.lit && n(sum.lit))}${chip("mdi:door-open", sum.open && `${sum.open} open`)}</div>${pick}`);
+      const cl = sum.rooms.flatMap((r) => r.items).filter((i) => dom(i) === "climate");
+      this._slot("det", `<div class="grp">Rooms${sum.lit ? `<button class="lk" data-a="leveloff" data-v="${esc(f.id)}">${this._sure(`level:${f.id}`) ? "Tap again" : "All lights off"}</button>` : ""}</div><div class="rooml">${sum.rooms.map(room).join("")}</div>${cl.length ? `<div class="grp">Climate</div><div class="col">${cl.map((i) => this._thermo(i, cl.length > 1)).join("")}</div>` : ""}`);
+    }
+    this._place();
   }
 
   _p_lights(h, c) {
@@ -1504,7 +1605,9 @@ class DuskDashboardCard extends Base {
       everyoff: () => this._confirm("everyoff") && this._call("light", "turn_off", { entity_id: lightFloors(h, this.c).flatMap((f) => f.on) }),
       flooroff: () => this._confirm(`floor:${v}`) && this._call("light", "turn_off", { entity_id: lightFloors(h, this.c).find((f) => f.id === v)?.on || [] }),
       roomoff: () => { const r = houseModel(h, this.c).flatMap((f) => f.rooms).find((x) => x.id === v); this._call("light", "turn_off", { entity_id: r.items.filter((i) => dom(i) === "light" && h.states[i].state === "on") }); },
-      room: () => { this._room = v; this._pick = false; },
+      room: () => { this._room = v; this._at = "room"; this._pick = false; },
+      level: () => { this._at = v; this._pick = false; },
+      leveloff: () => { const f = floorPack().list.find((x) => x.id === v); return this._confirm(`level:${v}`) && this._call("light", "turn_off", { entity_id: houseModel(h, this.c).flatMap((x) => x.rooms).filter((r) => f.rooms[r.id]).flatMap((r) => r.items).filter((i) => dom(i) === "light" && h.states[i].state === "on") }); },
       pick: () => { this._pick = !this._pick; },
       roomlight: () => { const r = houseModel(h, this.c).flatMap((f) => f.rooms).find((x) => x.id === v), l = r.items.filter((i) => dom(i) === "light" && !GONE.includes(h.states[i].state)); this._call("light", r.lit ? "turn_off" : "turn_on", { entity_id: r.lit ? l.filter((i) => h.states[i].state === "on") : l }); },
       tab: () => { this._tab = v; },

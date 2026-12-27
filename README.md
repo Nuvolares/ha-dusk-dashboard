@@ -107,6 +107,25 @@ picture_pack:
 
 A room uses the scene with the name of its kind: `living`, `kitchen`, `dining`, `hall`, `bed`, `kid…`, `bath`, `laundry`, `gym`, `office`, `media`, `basement`, `garage`, `patio`, `yard`, `porch`, `drive`. `front` is the home page (`frontp` on phones). Rooms without a scene are drawn.
 
+### The whole house, floor by floor
+
+With one cut-open picture per floor, the Rooms page opens with the floors above each other: tap a floor, then a room. All pictures need the same view, scale and size, and a transparent background. Files as above: `ground-day.webp` … and one per room with only its light, `ground+kitchen.webp`.
+
+```yaml
+picture_pack:
+  floors:
+    size: [1600, 1480]          # of the pictures
+    list:                       # top floor first
+      - id: first_floor         # the floor in Home Assistant
+        scene: ground           # name of the files
+        box: [80, 20, 980, 880] # left, top, right, bottom of the house in the picture
+        # shape: [[x, y], …]    # its outline, to tap more exactly
+        rooms:                  # by area id; `at` is the outline of the room, for tapping
+          kitchen: { lamp: kitchen, at: [[600, 80], [820, 300], [700, 380], [480, 160]] }
+```
+
+Positions are in thousandths of the picture's width.
+
 `cards` pages take `columns`: a list of `title`, `icon`, `width`, `panel: true` (a panel behind the column; `full` makes it as tall as the page) and `cards` with normal card settings. `fill: true`, for the page or one column, stretches the cards over the full height (`phone_height` for phones: pixels, or `page` for the whole page); a card with its own height option can use `var(--dusk-h)`. Cards that are too tall are made smaller; if that isn't enough, only that column scrolls.
 
 `custom:dusk-stats-card` shows numbers with bars: `title`, `icon`, `entities` (each `entity`, `name`, `max`, `warn`).

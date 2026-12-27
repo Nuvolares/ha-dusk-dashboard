@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cameraOf, lightUse, homeLights, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -328,4 +328,27 @@ test("an event opens the camera of its device", () => {
   assert.equal(cameraOf(hass, {}, "event.door"), "camera.door");
   assert.equal(cameraOf(hass, {}, "event.odd"), null);
   assert.equal(cameraOf(hass, {}, "event.gone"), null);
+});
+
+const STACK = { size: [1000, 900], list: [["up", ["bed"]], ["ground", ["kitchen", "den"]], ["down", ["gym"]]].map(([id, r], i) => ({ id, scene: `f${i}`, box: [100, 100, 900, 700], rooms: Object.fromEntries(r.map((x) => [x, { lamp: x, at: [[1, 1], [2, 1], [2, 2]] }])) })) };
+
+test("the house view is an option and lights up room by room", () => {
+  usePack(PACK);
+  assert.equal(floorPack(), null);
+  usePack({ ...PACK, floors: STACK });
+  assert.equal(floorPack().list.length, 3);
+  const hass = { states: { "light.a": { state: "on", attributes: { brightness: 255 } }, "light.b": { state: "on", attributes: { brightness: 51 } }, "light.c": { state: "off", attributes: {} } } };
+  assert.deepEqual(floorArt(hass, STACK.list[1], [{ id: "kitchen", items: ["light.b", "light.a"] }, { id: "den", items: ["light.c"] }], "dusk"), [{ f: "f1-dusk", o: 1 }, { f: "f1+kitchen", o: 1 }]);
+  usePack(PACK);
+});
+
+test("floors stand above each other and one fills the box", () => {
+  const fits = (p, w, h) => { const [x0, y0, x1, y1] = [0.1, 0.1, 0.9, 0.7].map((v) => v * p.s); return p.x + x0 >= -0.01 && p.y + y0 >= -0.01 && p.x + x1 <= w + 0.01 && p.y + y1 <= h + 0.01; };
+  for (const [w, h] of [[730, 680], [366, 460], [1000, 860]]) {
+    const all = floorPlaces(STACK.list, w, h, "", [0, 0, 0, 0]);
+    assert.ok(all.every((p) => fits(p, w, h)));
+    assert.ok(all[0].y < all[1].y && all[1].y < all[2].y && all[0].x === all[2].x);
+    const one = floorPlaces(STACK.list, w, h, "ground", [0, 0, 0, 0]);
+    assert.ok(fits(one[1], w, h) && one[1].s > all[1].s && one[0].y < one[1].y && one[2].y > one[1].y);
+  }
 });
