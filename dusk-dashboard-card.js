@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.19.0";
+const VERSION = "0.20.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -167,6 +167,27 @@ export function nameOf(hass, cfg, id, short = true) {
   if (cfg.names?.[id]) return cfg.names[id];
   const n = hass.states[id]?.attributes?.friendly_name || id;
   return short ? shortName(n, hass.areas?.[cfg.rooms?.[id] || areaOf(hass, id)]?.name) : n.replace(/\s+/g, " ").trim();
+}
+
+/** What the buttons of the remote are called by each make of TV. A button without a name isn't shown. */
+const TV_KEYS = {
+  androidtv_remote: { up: "DPAD_UP", down: "DPAD_DOWN", left: "DPAD_LEFT", right: "DPAD_RIGHT", ok: "DPAD_CENTER", back: "BACK", home: "HOME", settings: "SETTINGS", input: "TV_INPUT", volup: "VOLUME_UP", voldown: "VOLUME_DOWN", mute: "VOLUME_MUTE", chup: "CHANNEL_UP", chdown: "CHANNEL_DOWN", rewind: "MEDIA_REWIND", playpause: "MEDIA_PLAY_PAUSE", forward: "MEDIA_FAST_FORWARD" },
+  samsungtv: { up: "KEY_UP", down: "KEY_DOWN", left: "KEY_LEFT", right: "KEY_RIGHT", ok: "KEY_ENTER", back: "KEY_RETURN", home: "KEY_HOME", settings: "KEY_MENU", input: "KEY_SOURCE", volup: "KEY_VOLUP", voldown: "KEY_VOLDOWN", mute: "KEY_MUTE", chup: "KEY_CHUP", chdown: "KEY_CHDOWN", rewind: "KEY_REWIND", play: "KEY_PLAY", pause: "KEY_PAUSE", forward: "KEY_FF" },
+};
+const TV_APPS = [{ name: "YouTube", icon: "mdi:youtube", app: "com.google.android.youtube.tv" }, { name: "Netflix", icon: "mdi:netflix", app: "com.netflix.ninja" }, { name: "Prime Video", icon: "mdi:play-box-outline", app: "com.amazon.amazonvideo.livingroom" }, { name: "Disney+", icon: "mdi:movie-open-outline", app: "com.disney.disneyplus" }];
+/** The remote of a TV: the "remote" entity of the same device, with its buttons. Null when there is none or its make isn't known.
+    seen: the entity that knows what is playing (the TV itself, or the same TV once more through Google Cast). */
+export function tvRemote(hass, cfg, id) {
+  const e = hass.entities?.[id], keys = TV_KEYS[e?.platform];
+  if (!keys || !e.device_id || !id.startsWith("media_player.")) return null;
+  const remote = Object.keys(hass.states).find((i) => i.startsWith("remote.") && hass.entities?.[i]?.device_id === e.device_id);
+  if (!remote) return null;
+  const s = hass.states[id], model = hass.devices?.[e.device_id]?.model, area = areaOf(hass, id), android = e.platform === "androidtv_remote";
+  const twin = android && model && area ? Object.keys(hass.states).find((i) => hass.entities?.[i]?.platform === "cast" && i.startsWith("media_player.") && areaOf(hass, i) === area && hass.devices?.[hass.entities[i].device_id]?.model === model) : null;
+  const gone = GONE.includes(s?.state), on = !gone && !["off", "standby"].includes(s.state), a = hass.states[twin || id]?.attributes || {}, live = on && ["playing", "paused", "buffering"].includes(hass.states[twin || id]?.state);
+  return { remote, keys, on, gone, text: android, canWake: !!((s?.attributes?.supported_features || 0) & 128), apps: android ? cfg?.tv_apps || TV_APPS : [],
+    volume: on && s.attributes.volume_level != null ? Math.round(s.attributes.volume_level * 100) : null, muted: on && !!s.attributes.is_volume_muted,
+    now: live && a.media_title ? { title: a.media_title, sub: [a.media_artist, a.app_name].filter(Boolean).join(" · "), pic: a.entity_picture || "", playing: hass.states[twin || id].state !== "paused" } : null };
 }
 
 /** All lights by floor, each with its room; a floor with many lights gets more columns. */
@@ -479,6 +500,17 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .third { grid-column: span 4; display: flex; flex-direction: column; min-height: 0; padding-bottom: 12px; } .third .ph { flex: none; } .fit { flex: 1; min-height: 0; overflow: hidden; } .fit.two { align-content: start; } .third .b { flex: none; min-height: 52px; } .third .fit:not(.two) { gap: 7px; }
 .b.more { background: none; box-shadow: none; color: var(--gold); min-height: 40px; justify-content: center; font-size: 13px; font-weight: 600; } .two .b.more { min-height: 52px; }
 .ov { position: absolute; inset: 0; z-index: 9; background: rgba(6,9,15,.72); display: grid; place-items: center; padding: 28px; } .app > .ov { top: calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) / var(--z, 1)); bottom: calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) / var(--z, 1)); } .ov .panel { background: #2b2e34; width: min(980px, 100%); max-height: 100%; overflow: auto; } .ov .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+/* TV remote */
+.ov .panel.tv { width: min(760px, 100%); } .tvb { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px 26px; align-items: center; } .tvl, .tvr { display: flex; flex-direction: column; gap: 14px; min-width: 0; } .tv .ph { margin-bottom: 14px; gap: 10px; } .tv .ph > span:first-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .tv [data-k]:active, .tv .rb:active { filter: brightness(1.45); }
+.pad { position: relative; width: 264px; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; background: var(--btn); box-shadow: var(--lift); overflow: hidden; touch-action: none; } .pad button { position: absolute; display: grid; place-items: center; touch-action: none; } .pad ha-icon { --mdc-icon-size: 34px; color: #dfe5ec; }
+.pad .up, .pad .down { left: 24%; width: 52%; height: 31%; } .pad .left, .pad .right { top: 24%; height: 52%; width: 31%; } .pad .up { top: 0; } .pad .down { bottom: 0; } .pad .left { left: 0; } .pad .right { right: 0; } .pad button:active:not(.ok) { background: rgba(242,206,120,.22); }
+.pad .ok { left: 32%; top: 32%; width: 36%; height: 36%; border-radius: 50%; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; font-size: 19px; font-weight: 700; box-shadow: var(--lift); }
+.tvk { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; } .tvk .b { flex-direction: column; justify-content: center; gap: 3px; min-height: 58px; padding: 7px 4px; font-size: 12px; font-weight: 600; text-align: center; } .tvk .b.on { color: #2a2112; } .tvk.ap { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .tvk.ap .b { flex-direction: row; justify-content: flex-start; gap: 10px; min-height: 46px; padding: 6px 14px; font-size: 13.5px; }
+.pil { display: flex; align-items: center; border-radius: 14px; background: var(--btn); box-shadow: var(--lift); overflow: hidden; } .pil button { flex: 0 0 74px; height: 54px; display: grid; place-items: center; touch-action: none; } .pil button:active { background: rgba(242,206,120,.22); } .pil span { flex: 1; min-width: 0; text-align: center; font-size: 12px; color: var(--mut); line-height: 1.25; } .pil b { display: block; font-size: 16px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tvn { display: flex; align-items: center; gap: 12px; min-height: 60px; } .tvn .pc { flex: none; width: 60px; height: 60px; border-radius: 11px; background: rgba(20,24,30,.42) center / cover; display: grid; place-items: center; } .tvn .t { min-width: 0; flex: 1; } .tvn .pc ha-icon { color: var(--mut); }
+.tvt { display: flex; gap: 8px; } .tvt input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 11px; background: rgba(20,24,30,.42); color: inherit; font: inherit; font-size: 16px; } .tvt input::placeholder { color: var(--mut); } .tvt .b { width: auto; min-height: 46px; font-size: 14px; font-weight: 600; }
+.tvo { min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; color: var(--mut); font-size: 14px; } .tvo button { width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; box-shadow: var(--lift); } .tvo button ha-icon { --mdc-icon-size: 50px; } .tvo b { font-size: 17px; font-weight: 600; color: var(--ink); } .tvo > ha-icon { --mdc-icon-size: 50px; }
 /* thermostat */
 .th { border-radius: 14px; padding: 12px 16px; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--lift); min-width: 0; }
 .th.heat { background: linear-gradient(200deg, #d9772d, #8f4c1f 60%, #4a3529); border-color: #e79a5c; } .th.cool { background: linear-gradient(200deg, #3aa3c9, #27647f 55%, #2b3e49); border-color: #6cc3e2; }
@@ -545,6 +577,7 @@ const PHONE = `
 .doll.tall { height: 460px; } .bk { left: 12px; top: 12px; width: 50px; height: 50px; } .bk + .rs { left: 70px; max-width: calc(100% - 144px); } .lts { grid-template-columns: minmax(0,1fr) !important; } .lf { flex-direction: column-reverse; } .lsum { margin: 90px 0 0; } .doll { height: 300px; } .rs { left: 12px; top: 12px; font-size: 24px; min-height: 50px; max-width: calc(100% - 86px); } .ra { right: 12px; top: 12px; width: 50px; height: 50px; } .ri { left: 12px; bottom: 12px; } .pk { left: 0; right: 0; top: 70px; grid-template-columns: 1fr 1fr; padding: 10px; gap: 10px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
 .rp .fr > img { object-position: 50% 0; } .rp .mv { top: 0; translate: -50% 0; } .cams { height: auto; grid-template-columns: 1fr; } .cam { aspect-ratio: 16/9; height: auto; } .drs { grid-template-columns: 1fr; } .row { min-height: 44px; font-size: 14px; } .grow { flex: none; } .mtabs { display: block !important; margin-bottom: 12px; } .mtabs .tabs { display: flex; } .mtabs button { flex: 1; justify-content: center; padding: 0 6px; }
 .en { height: auto; grid-template: none; grid-template-columns: 1fr 1fr; } .kp { grid-column: span 1; padding: 12px 14px; } .kp b { font-size: 27px; } .en .big, .en .us, .en .pl { grid-column: 1 / -1; } .en .ct { height: 210px; flex: none; } .en .ph { flex-wrap: wrap; } .ov { padding: 12px; } .rb, .mini .rb { width: 44px; height: 44px; }
+.tvb { grid-template-columns: minmax(0, 1fr); gap: 12px; } .tvl, .tvr { gap: 11px; } .pad { width: 220px; } .tvk .b { min-height: 52px; } .pil button { height: 50px; } .tv .ph { margin-bottom: 8px; } .ov .panel.tv { padding: 10px 14px 14px; }
 `.replace(/([^{}]+)\{/g, (_, s) => s.split(",").map((x) => (x.includes(".app.phone") ? x : ` .phone ${x.trim()}`)).join(",") + " {");
 
 /* ---- pictures ---- */
@@ -824,6 +857,7 @@ const ic = (n) => `<ha-icon icon="${esc(n)}"></ha-icon>`;
 let frame = []; // the parts of Home Assistant that are hidden: [element, css]
 const live = new Set(); // Dusk pages on screen
 const NOTES = "Notifications";
+const TV = "tv:"; // in front of the entity, when the remote is what is open
 const boards = {}; // dashboard path -> {views, shared}, one copy for all pages
 
 /* Swiping between pages: the next page follows the finger beside this one; menu, clock and background stand still.
@@ -1183,6 +1217,11 @@ class DuskDashboardCard extends Base {
     app.addEventListener("pointerdown", () => { this._touched = Date.now(); });
     app.addEventListener("pointerdown", (ev) => this._bar(ev));
     app.addEventListener("pointerdown", (ev) => { if (ev.target.type === "range") this._drag = ev.target; });
+    app.addEventListener("pointerdown", (ev) => this._hold(ev));
+    for (const e of ["pointerup", "pointercancel", "pointerleave"]) app.addEventListener(e, () => this._letGo());
+    app.addEventListener("pointerout", (ev) => { if (this._held && ev.composedPath().includes(this._held) && !this._held.contains(ev.relatedTarget)) this._letGo(); });
+    app.addEventListener("contextmenu", (ev) => { if (ev.composedPath().some((n) => n.dataset?.k)) ev.preventDefault(); });
+    app.addEventListener("submit", (ev) => { ev.preventDefault(); this._type(ev.target); });
     const drop = () => { this._drag = null; };
     app.addEventListener("pointerup", drop);
     app.addEventListener("pointercancel", drop);
@@ -1301,9 +1340,68 @@ class DuskDashboardCard extends Base {
     const app = this.shadowRoot.querySelector(".app");
     let ov = app.querySelector(".ov");
     if (!this._all) { ov?.remove(); this._ovH = null; return; }
-    const html = `<div class="panel"><div class="ph">${esc(this._all)}<span class="sp"></span><button class="rb" data-a="close" aria-label="Close">${ic("mdi:close")}</button></div><div class="g">${this._lists[this._all] || ""}</div></div>`;
+    const html = this._all.startsWith(TV) ? this._tvPanel(this._all.slice(TV.length)) : `<div class="panel"><div class="ph">${esc(this._all)}<span class="sp"></span><button class="rb" data-a="close" aria-label="Close">${ic("mdi:close")}</button></div><div class="g">${this._lists[this._all] || ""}</div></div>`;
     if (!ov) { ov = document.createElement("div"); ov.className = "ov"; ov.dataset.a = "close"; app.appendChild(ov); }
-    if (html !== this._ovH) { ov.innerHTML = html; this._ovH = html; }
+    if (html !== this._ovH) { this._letGo(); ov.innerHTML = html; this._ovH = html; }
+    if (this._all.startsWith(TV)) this._tvLive(ov);
+  }
+
+  /* ---- TV remote ---- */
+  /** The buttons. Only what never changes while the TV is on, so that a button being held or a word being typed stays; the rest is in _tvLive. */
+  _tvPanel(id) {
+    const r = tvRemote(this._hass, this.c, id), name = nameOf(this._hass, this.c, id, false);
+    const wait = this._waking?.id === id && Date.now() - this._waking.at < 15000;
+    const head = `<div class="ph">${ic("mdi:television")}<span>${esc(name)}</span><span class="sp"></span>${r?.on ? `<button class="rb" data-a="tvoff" data-v="${esc(id)}" aria-label="Turn off">${ic("mdi:power")}</button>` : ""}<button class="rb" data-a="info" data-v="${esc(id)}" aria-label="More about ${esc(name)}">${ic("mdi:dots-horizontal")}</button><button class="rb" data-a="close" aria-label="Close">${ic("mdi:close")}</button></div>`;
+    if (!r?.on) return `<div class="panel tv">${head}<div class="tvo">${!r || r.gone ? `${ic("mdi:television-off")}<b>Not reachable</b>The TV doesn't answer at the moment.` : r.canWake ? `<button data-a="tvon" data-v="${esc(id)}" aria-label="Turn on">${ic("mdi:power")}</button><b>${wait ? "Turning on…" : "Turn on"}</b>` : `${ic("mdi:television-off")}<b>The TV is off</b>It can only be turned on at the TV or with its own remote. The buttons appear here when it is on.`}</div></div>`;
+    const k = r.keys, key = (n, icon, label, cls = "", rep) => (k[n] ? `<button class="${cls || "b"}" data-a="key" data-k="${n}" ${rep ? "data-rep" : ""} ${cls ? `aria-label="${label}"` : ""}>${icon ? ic(icon) : label}${cls || !icon ? "" : `<span>${label}</span>`}</button>` : "");
+    const pill = (down, up, i1, i2, l1, l2, mid) => `<div class="pil">${key(down, i1, l1, down, true)}<span>${mid}</span>${key(up, i2, l2, up, true)}</div>`;
+    return `<div class="panel tv">${head}<div class="tvb"><div class="tvl">
+      <div class="pad">${key("up", "mdi:chevron-up", "Up", "up", true)}${key("left", "mdi:chevron-left", "Left", "left", true)}${key("ok", "", "OK", "ok")}${key("right", "mdi:chevron-right", "Right", "right", true)}${key("down", "mdi:chevron-down", "Down", "down", true)}</div>
+      <div class="tvk">${key("back", "mdi:arrow-left", "Back")}${key("home", "mdi:home-outline", "Home")}${key("input", "mdi:import", "Input")}${key("settings", "mdi:cog-outline", "Settings")}</div></div>
+      <div class="tvr"><div class="tvn"></div>
+      ${pill("voldown", "volup", "mdi:minus", "mdi:plus", "Volume down", "Volume up", `Volume<b class="vol"></b>`)}
+      <div class="tvk">${key("mute", "mdi:volume-mute", "Mute")}${key("rewind", "mdi:rewind", "Rewind")}${key("playpause", "mdi:play-pause", "Play")}${key("play", "mdi:play", "Play")}${key("pause", "mdi:pause", "Pause")}${key("forward", "mdi:fast-forward", "Forward")}</div>
+      ${pill("chdown", "chup", "mdi:chevron-down", "mdi:chevron-up", "Channel down", "Channel up", `<b>Channel</b>`)}
+      ${r.apps.length ? `<div class="tvk ap">${r.apps.map((x, i) => `<button class="b" data-a="app" data-v="${i}">${ic(x.icon || "mdi:apps")}${esc(x.name)}</button>`).join("")}</div>` : ""}
+      ${r.text ? `<form class="tvt"><input type="text" name="t" placeholder="Type on the TV" aria-label="Type on the TV" autocomplete="off" enterkeyhint="send"><button class="b" type="submit">Send</button></form>` : ""}
+      </div></div></div>`;
+  }
+
+  /** What changes: what is playing, volume, mute. */
+  _tvLive(ov) {
+    const r = tvRemote(this._hass, this.c, this._all.slice(TV.length)), box = ov.querySelector(".tvn");
+    if (!r?.on || !box) return;
+    const n = r.now, pic = n?.pic ? this._hass.hassUrl?.(n.pic) || n.pic : "";
+    const html = `<span class="pc" ${pic ? `style="background-image:url('${esc(pic)}')"` : ""}>${pic ? "" : ic("mdi:television-play")}</span><span class="t"><b>${esc(n ? n.title : "On")}</b><span>${esc(n ? [n.sub, n.playing ? "" : "Paused"].filter(Boolean).join(" · ") : "The TV doesn't say what is playing")}</span></span>`;
+    if (box._h !== html) box.innerHTML = box._h = html;
+    const vol = r.muted ? "Muted" : r.volume == null ? "" : String(r.volume), v = ov.querySelector(".vol");
+    if (v.textContent !== vol) v.textContent = vol;
+    ov.querySelector("[data-k=mute]")?.classList.toggle("on", r.muted);
+  }
+
+  _key(name) {
+    const r = tvRemote(this._hass, this.c, String(this._all).slice(TV.length));
+    if (!r?.keys[name]) return Promise.resolve();
+    return this._call("remote", "send_command", { entity_id: r.remote, command: [r.keys[name]] });
+  }
+
+  /** Arrows, volume and channel repeat while they are held, never faster than the TV takes them and never for long. */
+  _hold(ev) {
+    this._letGo(); this._ran = false;
+    const b = ev.composedPath().find((n) => n.dataset?.k);
+    if (!b || b.dataset.rep == null || ev.button) return;
+    this._held = b;
+    let n = 0;
+    const next = async () => { if (this._held !== b || !b.isConnected || ++n > 60) return this._letGo(); this._ran = true; await this._key(b.dataset.k); if (this._held === b) this._rep = setTimeout(next, 130); };
+    this._rep = setTimeout(next, 450);
+  }
+  _letGo() { clearTimeout(this._rep); this._held = null; }
+
+  async _type(form) {
+    const f = form.elements?.t, text = f?.value, r = tvRemote(this._hass, this.c, String(this._all).slice(TV.length));
+    if (!text || !r?.text) return;
+    f.value = "";
+    await this._call("remote", "send_command", { entity_id: r.remote, command: [`text:${text}`] });
   }
 
   /** A list that never scrolls (except on phones). */
@@ -1847,6 +1945,8 @@ class DuskDashboardCard extends Base {
     });
   }
 
+  _info(id) { this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true })); }
+
   _click(ev) {
     const b = ev.composedPath().find((n) => n.dataset?.a);
     if (this._pick && !["pick", "room"].includes(b?.dataset.a)) { // a tap next to the open room list only closes it
@@ -1859,7 +1959,12 @@ class DuskDashboardCard extends Base {
     const go = {
       nav: () => { history.pushState(null, "", `/${this._base}/${v}`); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); },
       menu: () => { this._menu = !this._menu; this._chrome(true); },
-      more: () => this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: v }, bubbles: true, composed: true })),
+      more: () => { if (tvRemote(h, this.c, v)) this._all = TV + v; else this._info(v); },
+      info: () => { this._all = null; this._info(v); },
+      key: () => { if (this._ran && ev.detail) this._ran = false; else this._key(b.dataset.k); }, // letting go after holding is not one more press
+      app: () => { const r = tvRemote(h, this.c, this._all.slice(TV.length)); this._call("remote", "turn_on", { entity_id: r.remote, activity: r.apps[v].app }); },
+      tvon: () => { this._waking = { id: v, at: Date.now() }; setTimeout(() => this._draw(), 15100); this._call("remote", "turn_on", { entity_id: tvRemote(h, this.c, v).remote }); },
+      tvoff: () => { this._waking = null; this._call("remote", "turn_off", { entity_id: tvRemote(h, this.c, v).remote }); },
       snap: () => { this._snap(v); },
       toggle: () => this._call("homeassistant", "toggle", { entity_id: v }),
       switch: () => this._confirm(v) && this._call("homeassistant", "toggle", { entity_id: v }),

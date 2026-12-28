@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.0 — 2026-12-28
+
+- A tap on a TV opens a full remote: arrows and OK, back, home, input, settings, volume, mute, playback and channels. Android/Google TVs also get app buttons and a field to type on the TV. Hold an arrow, volume or channel to repeat.
+- Works with TVs set up through Android TV Remote or Samsung Smart TV; it is found by itself. The three dots open the usual Home Assistant dialog.
+- Option `tv_apps` for your own app buttons.
+
 ## 0.19.0 — 2026-12-28
 
 - Camera groups can play live: `live: true`. The picture shows first, the video takes over when it plays, and it stops when the group is closed.

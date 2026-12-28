@@ -70,6 +70,7 @@ Options on the `home` page apply to all pages. All are optional.
 | `rooms` | `entity: area_id`, to show something in another room |
 | `extra` | More switches to show in their room. Plugs and wall switches are there by themselves; the label `show_in_room` (or `show_label`) does the same as `extra` |
 | `names` | `entity: name`, to rename something here only |
+| `tv_apps` | App buttons on the TV remote: list of `name`, `icon`, `app` (an Android app id or link). Default: YouTube, Netflix, Prime Video, Disney+; `[]` for none |
 | `hide`, `hide_label` | Entities to leave out, and a label that does the same (default `hide_from_home`) |
 | `start_room` | Room opened first |
 | `low_battery` | Percent below which a battery is listed (default 25) |

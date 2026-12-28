@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -409,4 +409,25 @@ test("clock follows the house, not the browser", () => {
   assert.deepEqual(f("America/New_York"), [27, 23, 30]);
   assert.deepEqual(f("Europe/Berlin"), [28, 5, 30]);
   assert.equal(+houseTime(t, "No/Zone"), t);
+});
+
+test("the remote of a TV", () => {
+  const tv = (platform, state, extra = {}) => ({
+    states: { "media_player.tv": s(state, { supported_features: 128, volume_level: 0.274, ...extra }), "remote.tv": s(state), "media_player.tv_cast": s("paused", { media_title: "Film", app_name: "YouTube", entity_picture: "/p" }), "remote.other": s("on") },
+    entities: { "media_player.tv": { platform, device_id: "a", area_id: "den" }, "remote.tv": { device_id: "a" }, "remote.other": { device_id: "x" }, "media_player.tv_cast": { platform: "cast", device_id: "b", area_id: "den" } },
+    devices: { a: { model: "M1" }, b: { model: "M1" } }, areas: {},
+  });
+  const a = tvRemote(tv("androidtv_remote", "on"), {}, "media_player.tv");
+  assert.equal(a.remote, "remote.tv"); assert.equal(a.volume, 27); assert.equal(a.canWake, true); assert.equal(a.text, true); assert.equal(a.keys.ok, "DPAD_CENTER");
+  assert.deepEqual(a.now, { title: "Film", sub: "YouTube", pic: "/p", playing: false });
+  assert.deepEqual(tvRemote(tv("androidtv_remote", "on"), { tv_apps: [] }, "media_player.tv").apps, []);
+  const other = tv("androidtv_remote", "on"); other.devices.b.model = "M2"; // another TV in the same room
+  assert.equal(tvRemote(other, {}, "media_player.tv").now, null);
+  const off = tvRemote(tv("samsungtv", "off", { supported_features: 0 }), {}, "media_player.tv");
+  assert.equal(off.on, false); assert.equal(off.now, null); assert.equal(off.canWake, false); assert.equal(off.text, false); assert.equal(off.keys.playpause, undefined); assert.deepEqual(off.apps, []);
+  assert.equal(tvRemote(tv("samsungtv", "unavailable"), {}, "media_player.tv").gone, true);
+  assert.equal(tvRemote(tv("sonos", "on"), {}, "media_player.tv"), null);
+  const none = tv("samsungtv", "on"); delete none.states["remote.tv"];
+  assert.equal(tvRemote(none, {}, "media_player.tv"), null);
+  assert.equal(tvRemote(hass(), cfg, "light.den_lamp"), null);
 });
