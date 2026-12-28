@@ -447,6 +447,8 @@ test("the remote of a TV", () => {
   assert.equal(a.remote, "remote.tv"); assert.equal(a.volume, 27); assert.equal(a.canWake, true); assert.equal(a.text, true); assert.equal(a.keys.ok, "DPAD_CENTER");
   assert.deepEqual(a.now, { title: "Film", sub: "YouTube", pic: "/p", playing: false });
   assert.deepEqual(tvRemote(tv("androidtv_remote", "on"), { tv_apps: [] }, "media_player.tv").apps, []);
+  const own = tv("androidtv_remote", "on", { device_class: "tv" }); own.states["media_player.tv_cast"].attributes.app_id = "A078F6B0";
+  assert.equal(tvRemote(own, {}, "media_player.tv").shows, true); assert.equal(happening(own, {})[0].text, "Showing the house");
   const other = tv("androidtv_remote", "on"); other.devices.b.model = "M2"; // another TV in the same room
   assert.equal(tvRemote(other, {}, "media_player.tv").now, null);
   const off = tvRemote(tv("samsungtv", "off", { supported_features: 0 }), {}, "media_player.tv");

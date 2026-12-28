@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.1 — 2026-12-28
+
+- TV page: when the doorbell rings only the frame glows; the picture itself no longer gets brighter and darker.
+- A TV that shows this page says "Showing the house" instead of technical names, and is left out on the page itself.
+
 ## 0.21.0 — 2026-12-28
 
 - New page `tv`: a full-screen view for a TV, with nothing to press. Clock, weather, alarm and doors, what is on, the next calendar entries (or the forecast). When a doorbell rings or a camera sees something, that camera fills the screen with live video, then the page returns.

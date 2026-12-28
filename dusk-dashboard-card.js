@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.21.0";
+const VERSION = "0.21.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -188,7 +188,7 @@ export function tvRemote(hass, cfg, id) {
   const gone = GONE.includes(s?.state), on = !gone && !["off", "standby"].includes(s.state), a = hass.states[twin || id]?.attributes || {}, live = on && ["playing", "paused", "buffering"].includes(hass.states[twin || id]?.state);
   return { remote, keys, on, gone, cast: twin, shows: !!twin && hass.states[twin].attributes.app_id === "A078F6B0", /* Home Assistant's own app on the TV */ text: android, canWake: !!((s?.attributes?.supported_features || 0) & 128), apps: android ? cfg?.tv_apps || TV_APPS : [],
     volume: on && s.attributes.volume_level != null ? Math.round(s.attributes.volume_level * 100) : null, muted: on && !!s.attributes.is_volume_muted,
-    now: live && a.media_title ? { title: a.media_title, sub: [a.media_artist, a.app_name].filter(Boolean).join(" · "), pic: a.entity_picture || "", playing: hass.states[twin || id].state !== "paused" } : null };
+    now: twin && hass.states[twin].attributes.app_id === "A078F6B0" && on ? { title: "Showing the house", sub: "", pic: "", playing: true } : live && a.media_title ? { title: a.media_title, sub: [a.media_artist, a.app_name].filter(Boolean).join(" · "), pic: a.entity_picture || "", playing: hass.states[twin || id].state !== "paused" } : null };
 }
 
 /** All lights by floor, each with its room; a floor with many lights gets more columns. */
@@ -318,8 +318,8 @@ export function happening(hass, cfg) {
     if (GONE.includes(s.state) || (hass.entities?.[id]?.labels || []).includes(cfg.hide_label || "hide_from_home") || (cfg.hide || []).includes(id)) continue;
     const d = dom(id), a = s.attributes, plat = hass.entities?.[id]?.platform;
     if (d === "media_player" && a.device_class === "tv" && !["off", "standby"].includes(s.state)) { // most TVs only say that they are on
-      const now = tvRemote(hass, cfg, id)?.now || (s.state === "playing" && a.media_title ? { title: a.media_title, sub: a.media_artist, playing: true } : null);
-      out.push({ id, tv: true, text: now?.playing ? [now.title, now.sub].filter(Boolean).join(" · ") : "On", icon: "mdi:television" });
+      const r = tvRemote(hass, cfg, id), now = r?.shows ? null : r?.now || (s.state === "playing" && a.media_title ? { title: a.media_title, sub: a.media_artist, playing: true } : null);
+      out.push({ id, tv: true, text: now?.playing ? [now.title, now.sub].filter(Boolean).join(" · ") : r?.shows ? "Showing the house" : "On", shows: !!r?.shows, icon: "mdi:television" });
     } else if (d === "media_player" && s.state === "playing") add(id, [a.media_title, a.media_artist].filter(Boolean).join(" · ") || "Playing", "mdi:music");
     else if ((d === "vacuum" && ["cleaning", "returning", "error"].includes(s.state)) || (d === "lawn_mower" && ["mowing", "returning", "error"].includes(s.state))) add(id, cap(s.state), d === "vacuum" ? "mdi:robot-vacuum" : "mdi:robot-mower");
     else if (d === "valve" && ["open", "opening"].includes(s.state)) add(id, "Watering", "mdi:sprinkler-variant");
@@ -514,7 +514,7 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .tr { display: flex; align-items: center; gap: 14px; min-height: 46px; min-width: 0; } .tr > ha-icon { --mdc-icon-size: 27px; flex: none; color: #dfe5ec; } .tr .t { flex: 1; min-width: 0; } .tr .t b { font-size: 18.5px; font-weight: 600; line-height: 1.2; } .tr .t span { font-size: 15.5px; margin: 0; color: #c3cbd5; } .tr.ok > ha-icon { color: var(--ok); } .tr.warn > ha-icon, .tr.warn .t b { color: var(--warn); } .tr.bad > ha-icon, .tr.bad .t b { color: var(--bad); } .tr.gold > ha-icon { color: var(--gold); } .tr > em { font-style: normal; font-size: 18.5px; font-weight: 600; font-variant-numeric: tabular-nums; } .tr > em i { font-style: normal; font-weight: 500; color: var(--mut); }
 .tvw .fit { display: flex; flex-direction: column; gap: 2px; } .tvw .b.more { justify-content: flex-start; padding: 0 0 0 41px; font-size: 16px; min-height: 30px; } .tvw .empty { font-size: 18px; }
 .tcam { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; align-items: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; } .tvp.ev .tcam { opacity: 1; visibility: visible; } .tvp.ev .tvh, .tvp.ev .tban, .tvp.ev .tvw { visibility: hidden; }
-.tcam .cam { height: auto; aspect-ratio: 16/9; border-radius: 22px; border: 2px solid rgba(255,255,255,.18); box-shadow: 0 24px 70px rgba(0,0,0,.55); } .tcam .ring .cam { border: 4px solid var(--gold); animation: pulse 1s infinite alternate; } .tinf .k { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; } .tinf .k ha-icon { --mdc-icon-size: 40px; } .tinf h2 { margin: 18px 0 4px; font-size: 38px; line-height: 1.08; font-weight: 600; letter-spacing: -1px; } .tinf p { margin: 0; font-size: 23px; font-weight: 500; color: #dbe1e8; } .tinf ul { list-style: none; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,.2); font-size: 17px; line-height: 1.75; color: #c3cbd5; } .tinf time { font-variant-numeric: tabular-nums; margin-right: 10px; color: var(--ink); }
+.tcam .cam { height: auto; aspect-ratio: 16/9; border-radius: 22px; border: 2px solid rgba(255,255,255,.18); box-shadow: 0 24px 70px rgba(0,0,0,.55); } .tcam .ring { position: relative; } .tcam .ring .cam { border: 4px solid var(--gold2); } .tcam .ring::after { content: ""; position: absolute; inset: 0; border-radius: 22px; border: 4px solid #ffe7a3; box-shadow: 0 0 34px rgba(242,206,120,.75); animation: glow 1.4s ease-in-out infinite alternate; pointer-events: none; } @keyframes glow { from { opacity: 0; } } .tinf .k { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; } .tinf .k ha-icon { --mdc-icon-size: 40px; } .tinf h2 { margin: 18px 0 4px; font-size: 38px; line-height: 1.08; font-weight: 600; letter-spacing: -1px; } .tinf p { margin: 0; font-size: 23px; font-weight: 500; color: #dbe1e8; } .tinf ul { list-style: none; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,.2); font-size: 17px; line-height: 1.75; color: #c3cbd5; } .tinf time { font-variant-numeric: tabular-nums; margin-right: 10px; color: var(--ink); }
 /* TV remote */
 .ov .panel.tv { width: min(760px, 100%); } .tvb { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px 26px; align-items: center; } .tvl, .tvr { display: flex; flex-direction: column; gap: 14px; min-width: 0; } .tv .ph { margin-bottom: 14px; gap: 10px; } .tv .ph > span:first-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tv button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .tv [data-k]:active, .tv .rb:active { filter: brightness(1.45); }
@@ -1744,7 +1744,7 @@ class DuskDashboardCard extends Base {
     this._slot("thouse", `<div class="ph">${ic("mdi:shield-home-outline")}${esc(c.name || "House")}</div>${list(rows)}`);
     // what is on
     const on = lightsOn(h, c), rooms = [...new Set(on.map((i) => h.areas?.[c.rooms?.[i] || areaOf(h, i)]?.name || nameOf(h, c, i, false)))];
-    const now2 = happening(h, c).filter((x) => !x.reset && !/battery/.test(x.icon) && !(c.notices || []).some((n) => n.entity === x.id)).map((x) => row(x.icon, x.name || nameOf(h, c, x.id, false), x.text));
+    const now2 = happening(h, c).filter((x) => !x.reset && !x.shows && !/battery/.test(x.icon) && !(c.notices || []).some((n) => n.entity === x.id)).map((x) => row(x.icon, x.name || nameOf(h, c, x.id, false), x.text));
     if (on.length) now2.unshift(row("mdi:lightbulb-on-outline", `${on.length} light${on.length > 1 ? "s" : ""} on`, rooms.join(", "), "gold"));
     this._slot("tnow", `<div class="ph">${ic("mdi:pulse")}Right now</div>${now2.length ? list(now2) : `<div class="empty">All quiet. Nothing is on.</div>`}`);
     // what comes next: the calendar, or the weather when nothing is planned
