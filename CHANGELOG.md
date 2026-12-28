@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0 — 2026-12-28
+
+- Camera groups can play live: `live: true`. The picture shows first, the video takes over when it plays, and it stops when the group is closed.
+
 ## 0.18.2 — 2026-12-28
 
 - Clock, dates and times always follow Home Assistant's time zone, not the one of the browser you are looking from.

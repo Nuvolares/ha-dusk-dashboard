@@ -64,7 +64,7 @@ Options on the `home` page apply to all pages. All are optional.
 | `notices` | List of `entity`, `name`, `icon`, `text`: shown under "Right now" when on or above 0. Tapping a counter resets it |
 | `inbox` | `false` hides the envelope in the header. It is on every page and lists water and smoke alarms, weather alerts (NWS Alerts), the `notices`, and what doorbells and cameras saw in the last 24 hours; a tap on one of those opens its camera |
 | `home_cards`, `settings_cards` | Extra cards on the home and climate pages |
-| `cameras` | Groups: `name`, `icon`, and `integration` or `entities` |
+| `cameras` | Groups: `name`, `icon`, and `integration` or `entities`. `live: true` plays them as live video while the group is open (leave it off for battery cameras); otherwise the pictures refresh every 20 seconds |
 | `main_cameras` | Cameras on the security overview |
 | `outdoor` | Area ids that are outside |
 | `rooms` | `entity: area_id`, to show something in another room |

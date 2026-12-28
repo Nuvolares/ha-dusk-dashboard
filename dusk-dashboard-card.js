@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.18.2";
+const VERSION = "0.19.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -519,7 +519,7 @@ input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; backgroun
 .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 13px; background: var(--panel); border: 1px solid var(--line); } .tabs button { min-height: 42px; padding: 0 18px; border-radius: 10px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; } .tabs ha-icon { --mdc-icon-size: 19px; } .tabs .on { background: linear-gradient(105deg, #ffe7a3, var(--gold2)); color: #2a2112; }
 .secw { height: 100%; } .secu { height: 100%; display: grid; grid-template-columns: minmax(340px, 1fr) minmax(0, 1.5fr); gap: 14px; } .secu > * { min-height: 0; } .secu .b { min-height: 48px; } .grow { flex: 1; min-height: 0; display: flex; flex-direction: column; } .cams { height: 100%; display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0,1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; }
 .drs { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 14px; align-content: start; }
-.cam { position: relative; min-height: 0; height: 100%; border-radius: 14px; overflow: hidden; background: #0d131d; border: 1px solid var(--line); display: block; width: 100%; } .cam img { width: 100%; height: 100%; object-fit: cover; display: block; } .cam span { position: absolute; left: 10px; top: 10px; padding: 5px 11px; border-radius: 9px; background: rgba(12,16,24,.78); font-size: 13px; font-weight: 600; } .cam .open { display: block; width: 100%; height: 100%; padding: 0; } .snap { position: absolute; right: 8px; bottom: 8px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; background: rgba(12,16,24,.78); color: var(--gold); } .snap[data-x="busy"] ha-icon { animation: turn 1s linear infinite; } .cam.mv { border-color: var(--gold); } .cam em { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mut); font-style: normal; font-size: 13px; }
+.cam { position: relative; min-height: 0; height: 100%; border-radius: 14px; overflow: hidden; background: #0d131d; border: 1px solid var(--line); display: block; width: 100%; } .cam img { width: 100%; height: 100%; object-fit: cover; display: block; } .cam span { position: absolute; left: 10px; top: 10px; padding: 5px 11px; border-radius: 9px; background: rgba(12,16,24,.78); font-size: 13px; font-weight: 600; } .cam .lv { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .4s; } .cam .lv[data-on="play"] { opacity: 1; } .cam .lv hui-image { display: block; width: 100%; height: 100%; } .cam .open { position: relative; display: block; width: 100%; height: 100%; padding: 0; } .snap { position: absolute; right: 8px; bottom: 8px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; background: rgba(12,16,24,.78); color: var(--gold); } .snap[data-x="busy"] ha-icon { animation: turn 1s linear infinite; } .cam.mv { border-color: var(--gold); } .cam em { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mut); font-style: normal; font-size: 13px; }
 .row { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 30px; font-size: 13px; } .row ha-icon { --mdc-icon-size: 19px; color: var(--mut); } .row span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .row b { font-weight: 600; font-size: 12px; color: var(--ok); } .row b.ok { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); } .row.w b { color: var(--warn); } .row.u b { color: var(--mut); }
 /* energy */
 .en { height: 100%; display: grid; grid-template: auto minmax(0,1.5fr) minmax(0,1fr) / repeat(12, minmax(0,1fr)); gap: 12px; } .en > * { min-height: 0; }
@@ -1675,11 +1675,11 @@ class DuskDashboardCard extends Base {
     this._slot("tabs", tabs);
     this._slot("mtabs", tabs);
     const list = (g) => (g?.entities || Object.keys(st).filter((i) => dom(i) === "camera" && h.entities?.[i]?.platform === g?.integration)).filter((i) => st[i] && !isHidden(h, c, i) && !away(h, i));
-    const cam = (i) => {
+    const cam = (i, live) => {
       const dev = h.entities?.[i]?.device_id, mv = dev && Object.keys(st).some((x) => h.entities?.[x]?.device_id === dev && dom(x) === "binary_sensor" && ["motion", "occupancy"].includes(st[x].attributes.device_class) && st[x].state === "on");
-      return `<div class="cam ${mv ? "mv" : ""}"><button class="open" data-a="more" data-v="${esc(i)}">${GONE.includes(st[i].state) && st[i].state !== "unknown" ? "<em>Camera unavailable</em>" : `<img alt="" loading="lazy" data-cam="${esc(i)}">`}<span>${esc(nameOf(h, c, i, false))}${mv ? " · Motion" : ""}</span></button>${snapButton(h, i) ? `<button class="snap" data-a="snap" data-v="${esc(i)}" title="New picture" aria-label="New picture, ${esc(nameOf(h, c, i, false))}">${ic("mdi:camera-retake")}</button>` : ""}</div>`;
+      return `<div class="cam ${mv ? "mv" : ""}"><button class="open" data-a="more" data-v="${esc(i)}">${GONE.includes(st[i].state) && st[i].state !== "unknown" ? "<em>Camera unavailable</em>" : `<img alt="" loading="lazy" data-cam="${esc(i)}">${live === true ? `<i class="lv" data-live="${esc(i)}"></i>` : ""}`}<span>${esc(nameOf(h, c, i, false))}${mv ? " · Motion" : ""}</span></button>${snapButton(h, i) ? `<button class="snap" data-a="snap" data-v="${esc(i)}" title="New picture" aria-label="New picture, ${esc(nameOf(h, c, i, false))}">${ic("mdi:camera-retake")}</button>` : ""}</div>`;
     };
-    if (tab !== "o") this._slot("secu", `<div class="cams">${list(groups[+tab]).map(cam).join("") || `<div class="panel empty">No cameras in this group.</div>`}</div>`);
+    if (tab !== "o") this._slot("secu", `<div class="cams">${list(groups[+tab]).map((i) => cam(i, groups[+tab]?.live)).join("") || `<div class="panel empty">No cameras in this group.</div>`}</div>`);
     else {
       const sens = Object.keys(st).filter((i) => dom(i) === "binary_sensor" && ["door", "window", "garage_door", "opening"].includes(st[i].attributes.device_class) && !isHidden(h, c, i))
         .sort((a, b) => (st[b].state === "on") - (st[a].state === "on") || (st[a].attributes.device_class === "window") - (st[b].attributes.device_class === "window") || nameOf(h, c, a, false).localeCompare(nameOf(h, c, b, false)));
@@ -1688,9 +1688,10 @@ class DuskDashboardCard extends Base {
       const main = (c.main_cameras || list(groups[0]).slice(0, 4)).filter((i) => st[i] && !away(h, i));
       this._slot("secu", `<div class="secu"><div class="col" style="gap:12px"><div class="panel col">${this._alarm()}</div><div class="panel"><div class="ph">${ic("mdi:lock-outline")}Locks & garage</div><div class="two">${doors.map((i) => this._item(i, { sec: true })).join("")}</div></div>
         <div class="panel grow"><div class="ph">${ic("mdi:door")}Doors & windows<span class="sp"></span><span class="lk">${[openN && `${openN} open`, mute && `${mute} not reporting`].filter(Boolean).join(" · ") || "All closed"}</span></div>${this._fitList("Doors & windows", sens.filter((i) => !GONE.includes(st[i].state)).map((i) => { const o = st[i].state === "on", win = st[i].attributes.device_class === "window"; return `<button class="row ${o ? "w" : ""}" data-a="more" data-v="${esc(i)}">${ic(win ? (o ? "mdi:window-open-variant" : "mdi:window-closed-variant") : o ? "mdi:door-open" : "mdi:door-closed")}<span>${esc(nameOf(h, c, i, false))}</span>${o ? "<b>Open</b>" : `<b class="ok" role="img" aria-label="Closed"></b>`}</button>`; }), "drs")}</div></div>
-        <div class="cams">${main.map(cam).join("")}</div></div>`);
+        <div class="cams">${main.map((i) => cam(i)).join("")}</div></div>`);
     }
     this._cams(true);
+    this._lives();
     this._snaps();
   }
 
@@ -1785,6 +1786,31 @@ class DuskDashboardCard extends Base {
       b.setAttribute("aria-busy", String(x === "busy"));
       b.innerHTML = ic({ busy: "mdi:loading", done: "mdi:check", fail: "mdi:alert-circle-outline" }[x] || "mdi:camera-retake");
     });
+  }
+
+  /** Groups with `live: true`: Home Assistant's own live view on top of the picture, seen as soon as it plays. */
+  async _lives() {
+    const spots = [...this.shadowRoot.querySelectorAll("[data-live]")];
+    for (const x of spots) if (x.firstChild) x.firstChild.hass = this._hass;
+    const fresh = spots.filter((x) => !x.dataset.on);
+    if (!fresh.length) return;
+    for (const x of fresh) x.dataset.on = "wait";
+    try {
+      (await window.loadCardHelpers()).createCardElement({ type: "picture-entity", entity: fresh[0].dataset.live, camera_view: "live" }); // loads hui-image
+      await customElements.whenDefined("hui-image");
+    } catch { return; } // the refreshed picture stays
+    for (const x of fresh) {
+      if (!x.isConnected) continue;
+      const el = document.createElement("hui-image");
+      Object.assign(el, { hass: this._hass, cameraImage: x.dataset.live, cameraView: "live", fitMode: "cover", aspectRatio: `${x.clientWidth || 16}x${x.clientHeight || 9}` });
+      x.append(el);
+      const find = (n) => { for (const c of [...(n.shadowRoot?.children || []), ...(n.children || [])]) { const v = c.localName === "video" ? c : find(c); if (v) return v; } return null; };
+      const t = setInterval(() => {
+        if (!x.isConnected) return clearInterval(t);
+        const v = find(el);
+        if (v?.readyState >= 2 && v.currentTime > 0) { x.dataset.on = "play"; clearInterval(t); }
+      }, 400);
+    }
   }
 
   /** Camera pictures: loaded when new, refreshed every 20 s while visible. */
