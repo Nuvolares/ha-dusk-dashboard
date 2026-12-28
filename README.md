@@ -22,7 +22,7 @@ One card fills one view. All views of the dashboard appear in the bar on the lef
 
 On touch screens, swipe left or right to go to the next or previous page, in the order of the menu. Sliders, maps and rows that scroll sideways keep their own gestures; for another card of yours that needs sideways dragging, put `data-noswipe` on its element, or turn swiping off with `swipe: false`.
 
-Rooms, lights, doors and thermostats come from your areas and floors. New devices show up on their own.
+Rooms, lights, doors and thermostats come from your areas and floors. New devices show up on their own. A room without a thermostat shows the temperature and humidity of a sensor in it.
 
 ## Safety
 

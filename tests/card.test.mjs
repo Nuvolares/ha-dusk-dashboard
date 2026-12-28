@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -385,4 +385,19 @@ test("a fan in the picture turns while the real one is on", () => {
   for (const id of ["fan.gym_ceiling", "fan.gym", "switch.gym_ceiling_fan"]) assert.equal(look({ [id]: "on" }).length, 1, id);
   for (const id of ["fan.gym_air_purifier", "fan.gym_diffuser", "fan.gym_exhaust_fan", "switch.gym_purifier_fan", "switch.gym_outlet", "light.gym_fan"]) assert.equal(look({ [id]: "on" }).length, 0, id);
   usePack(PACK);
+});
+
+test("rooms without a thermostat use their own sensor", () => {
+  const h = hass(), add = (id, st, a, e) => { h.states[id] = s(st, a); h.entities[id] = e; }, T = { device_class: "temperature", unit_of_measurement: "°F" }, H = { device_class: "humidity", unit_of_measurement: "%" };
+  h.config = { unit_system: { temperature: "°F" } };
+  add("sensor.path_t", "40.1", T, { area_id: "garden", device_id: "hy" }); add("sensor.path_h", "81.2", H, { area_id: "garden", device_id: "hy" }); add("sensor.a_single", "99", T, { area_id: "garden", device_id: "one" });
+  add("sensor.den_t", "60", T, { area_id: "den", device_id: "echo" });
+  const room = (c = cfg) => Object.fromEntries(houseModel(h, c).flatMap((f) => f.rooms).map((r) => [r.id, [r.temp, r.humidity]]));
+  assert.deepEqual(room().garden, [40.1, 81.2]);
+  assert.deepEqual(room().den, [70, 44]); // the thermostat wins
+  assert.deepEqual(room({ ...cfg, hide: ["sensor.path_t", "sensor.a_single"] }).garden, [null, 81.2]);
+  // not the air of the room: oven, printer in °C with its humidity, no reading
+  add("sensor.oven_upper_temperature", "350", T, { area_id: "attic", device_id: "ov" }); add("sensor.gonzo_t", "19.8", { ...T, unit_of_measurement: "°C" }, { area_id: "attic", device_id: "pr" }); add("sensor.gonzo_h", "38", H, { area_id: "attic", device_id: "pr" }); add("sensor.x", "unavailable", T, { area_id: "attic", device_id: "x" });
+  assert.deepEqual(room().attic, [null, null]);
+  assert.deepEqual(airSensors(h, cfg).attic, { temp: null, humidity: null });
 });

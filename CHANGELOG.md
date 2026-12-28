@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.0 — 2026-12-28
+
+- Rooms without a thermostat show the temperature and humidity of a sensor in that room, outside as well. Readings of ovens, fridges, printers and the like are left out. Floors keep showing the range of their thermostats.
+
 ## 0.17.1 — 2026-12-27
 
 - Phones show the upper part of a room picture, so a ceiling fan isn't hidden behind the room's name.

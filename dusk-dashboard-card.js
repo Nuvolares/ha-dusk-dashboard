@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.17.1";
+const VERSION = "0.18.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -80,6 +80,28 @@ export function realSwitch(hass, cfg, id, busy = busyDevices(hass)) {
   return !busy.has(e.device_id) && !/do not disturb|\blearn\b|\bmute\b|child lock|\bled\b|indicator|firmware|update/i.test(st.attributes.friendly_name || "");
 }
 
+/** Temperature and humidity of the air in rooms without a thermostat: { area: { temp, humidity } }. Readings of ovens, printers, fridges … are not the room's. */
+const NOT_AIR = /oven|fridge|freez|refrig|nozzle|extruder|\bbed temp|target|chamber|\bams\b|filament|printer|cpu|processor|chip|board|disk|batter|water|pool|probe|coolant|engine|boiler|radiator|floor temp|feels|dew|soil/i;
+export function airSensors(hass, cfg = {}) {
+  const unit = hass.config?.unit_system?.temperature, devs = {}, out = {};
+  for (const [id, st] of Object.entries(hass.states)) {
+    const c = st.attributes.device_class;
+    if (dom(id) !== "sensor" || !["temperature", "humidity"].includes(c)) continue;
+    const area = cfg.rooms?.[id] || areaOf(hass, id), dev = hass.entities?.[id]?.device_id;
+    if (!area || isHidden(hass, cfg, id) || hass.entities?.[id]?.entity_category) continue;
+    const g = (devs[`${dev || id}|${area}`] ||= { area, temperature: [], humidity: [], bad: false });
+    if (NOT_AIR.test(`${id.replace(/_/g, " ")} ${st.attributes.friendly_name || ""} ${hass.devices?.[dev]?.name || ""}`) || (c === "temperature" && unit && st.attributes.unit_of_measurement !== unit)) g.bad = true;
+    else if (st.state !== "" && Number.isFinite(Number(st.state))) g[c].push(Number(st.state));
+  }
+  // a device that measures both comes first
+  for (const g of Object.values(devs).filter((x) => !x.bad && x.temperature.length < 2 && x.humidity.length < 2).sort((a, b) => b.temperature.length + b.humidity.length - a.temperature.length - a.humidity.length)) {
+    const o = (out[g.area] ||= { temp: null, humidity: null });
+    o.temp ??= g.temperature[0] ?? null;
+    o.humidity ??= g.humidity[0] ?? null;
+  }
+  return out;
+}
+
 /** Floors with their rooms and what can be controlled in them, straight from Home Assistant's areas. */
 export function houseModel(hass, cfg = {}) {
   const outdoor = cfg.outdoor || [];
@@ -100,7 +122,12 @@ export function houseModel(hass, cfg = {}) {
     if (d === "climate" && st.attributes.current_temperature != null) {
       r.temp = st.attributes.current_temperature;
       r.humidity = st.attributes.current_humidity ?? null;
+      r.stat = true;
     }
+  }
+  for (const [area, v] of Object.entries(airSensors(hass, cfg))) {
+    const r = rooms[area];
+    if (r) { r.temp ??= v.temp; r.humidity ??= v.humidity; }
   }
   for (const id of cfg.extra || []) {
     const area = cfg.rooms?.[id] || areaOf(hass, id);
@@ -1537,7 +1564,7 @@ class DuskDashboardCard extends Base {
   /* ---- the house, floor by floor ---- */
   _backBtn(to) { return `<button class="bk" data-a="level" data-v="${esc(to)}" aria-label="${to ? "Back to the floor" : "Back to the whole house"}">${ic("mdi:arrow-left")}</button>`; }
   _floorSum(f, all) { // what a floor has to say: rooms on it, warmth, lights
-    const own = all.filter((r) => f.rooms?.[r.id]), rooms = own.filter((r) => !r.outdoor), t = rooms.map((r) => r.temp).filter((x) => x != null), lit = rooms.reduce((n, r) => n + r.lit, 0), lo = Math.round(Math.min(...t)), hi = Math.round(Math.max(...t));
+    const own = all.filter((r) => f.rooms?.[r.id]), rooms = own.filter((r) => !r.outdoor), t = (rooms.some((r) => r.stat) ? rooms.filter((r) => r.stat) : rooms).map((r) => r.temp).filter((x) => x != null), lit = rooms.reduce((n, r) => n + r.lit, 0), lo = Math.round(Math.min(...t)), hi = Math.round(Math.max(...t));
     return { rooms, out: own.filter((r) => r.outdoor), lit, open: rooms.reduce((n, r) => n + r.open, 0), temp: t.length ? (lo === hi ? `${lo}°` : `${lo}–${hi}°`) : "", name: this._hass.floors?.[f.id]?.name || f.name || f.id };
   }
   /** The floor pictures. They stay in the page, so going up and down only moves them. */
