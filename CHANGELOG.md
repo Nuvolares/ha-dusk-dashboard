@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.1 — 2026-12-28
+
+- Pages made of cards: a column disappears while all its cards hide themselves (e.g. a printer that isn't printing), instead of leaving an empty box.
+
 ## 0.18.0 — 2026-12-28
 
 - Rooms without a thermostat show the temperature and humidity of a sensor in that room, outside as well. Readings of ovens, fridges, printers and the like are left out. Floors keep showing the range of their thermostats.

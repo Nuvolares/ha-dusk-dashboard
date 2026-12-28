@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.18.0";
+const VERSION = "0.18.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -1297,12 +1297,12 @@ class DuskDashboardCard extends Base {
     return `<div class="${cls || "col"} fit">${items.join("")}<button class="b more" data-a="all" data-v="${esc(name)}" hidden></button></div>`;
   }
 
-  /** Cards of a device that doesn't answer are left out, and columns without any card with them. */
+  /** Cards of a device that doesn't answer are left out, and columns where no card is left (or all hide themselves) with them. */
   _columns() {
     const sr = this.shadowRoot, cols = [...sr.querySelectorAll(".cw")];
     let turned = false;
     for (const w of sr.querySelectorAll(".emb[data-dev]")) { const gone = away(this._hass, w.dataset.dev); if (w.classList.contains("gone") !== gone) { w.classList.toggle("gone", gone); turned = true; } }
-    const show = cols.map((x) => { const e = [...x.querySelectorAll(".emb")]; return !e.some((w) => w.classList.contains("gone")) || e.some((w) => !w.classList.contains("gone") && !w.hidden); });
+    const show = cols.map((x) => { const e = [...x.querySelectorAll(".emb")]; return !e.length || e.some((w) => !w.classList.contains("gone") && !w.hidden); });
     if (!turned && cols.every((x, i) => x.hidden === !show[i])) return;
     cols.forEach((x, i) => (x.hidden = !show[i]));
     const g = sr.querySelector(".cards");
@@ -1325,7 +1325,12 @@ class DuskDashboardCard extends Base {
         el.hass = this._hass;
         el.config = config;
         el.load?.();
-        const sync = () => { wrap.hidden = el.hidden || el.style.display === "none"; };
+        const sync = () => {
+          const off = el.hidden || el.style.display === "none";
+          if (wrap.hidden === off) return;
+          wrap.hidden = off;
+          if (this.shadowRoot.contains(wrap) && this.c.page === "cards") { this._columns(); this._size(); }
+        };
         el.addEventListener("card-visibility-changed", sync);
         new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ["style", "hidden"] });
         sync();
