@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.1 — 2026-12-28
+
+- App buttons on the TV remote use links; many TVs refuse app ids. When a TV refuses an app, the remote says so.
+
 ## 0.20.0 — 2026-12-28
 
 - A tap on a TV opens a full remote: arrows and OK, back, home, input, settings, volume, mute, playback and channels. Android/Google TVs also get app buttons and a field to type on the TV. Hold an arrow, volume or channel to repeat.

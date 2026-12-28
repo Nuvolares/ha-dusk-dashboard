@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.20.0";
+const VERSION = "0.20.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -174,7 +174,8 @@ const TV_KEYS = {
   androidtv_remote: { up: "DPAD_UP", down: "DPAD_DOWN", left: "DPAD_LEFT", right: "DPAD_RIGHT", ok: "DPAD_CENTER", back: "BACK", home: "HOME", settings: "SETTINGS", input: "TV_INPUT", volup: "VOLUME_UP", voldown: "VOLUME_DOWN", mute: "VOLUME_MUTE", chup: "CHANNEL_UP", chdown: "CHANNEL_DOWN", rewind: "MEDIA_REWIND", playpause: "MEDIA_PLAY_PAUSE", forward: "MEDIA_FAST_FORWARD" },
   samsungtv: { up: "KEY_UP", down: "KEY_DOWN", left: "KEY_LEFT", right: "KEY_RIGHT", ok: "KEY_ENTER", back: "KEY_RETURN", home: "KEY_HOME", settings: "KEY_MENU", input: "KEY_SOURCE", volup: "KEY_VOLUP", voldown: "KEY_VOLDOWN", mute: "KEY_MUTE", chup: "KEY_CHUP", chdown: "KEY_CHDOWN", rewind: "KEY_REWIND", play: "KEY_PLAY", pause: "KEY_PAUSE", forward: "KEY_FF" },
 };
-const TV_APPS = [{ name: "YouTube", icon: "mdi:youtube", app: "com.google.android.youtube.tv" }, { name: "Netflix", icon: "mdi:netflix", app: "com.netflix.ninja" }, { name: "Prime Video", icon: "mdi:play-box-outline", app: "com.amazon.amazonvideo.livingroom" }, { name: "Disney+", icon: "mdi:movie-open-outline", app: "com.disney.disneyplus" }];
+// Links, not app ids: many TVs refuse to open an app by its id.
+const TV_APPS = [{ name: "YouTube", icon: "mdi:youtube", app: "https://www.youtube.com" }, { name: "Netflix", icon: "mdi:netflix", app: "netflix://" }, { name: "Prime Video", icon: "mdi:play-box-outline", app: "https://app.primevideo.com" }, { name: "Disney+", icon: "mdi:movie-open-outline", app: "https://www.disneyplus.com" }];
 /** The remote of a TV: the "remote" entity of the same device, with its buttons. Null when there is none or its make isn't known.
     seen: the entity that knows what is playing (the TV itself, or the same TV once more through Google Cast). */
 export function tvRemote(hass, cfg, id) {
@@ -1397,6 +1398,14 @@ class DuskDashboardCard extends Base {
   }
   _letGo() { clearTimeout(this._rep); this._held = null; }
 
+  /** A TV that refuses an app says so only by dropping the connection for a moment. */
+  async _app(remote, app) {
+    let ok = true;
+    const t = setInterval(() => { if (ok && this._hass.states[remote]?.state === "unavailable") { ok = false; this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: `The TV refused to open ${app.name}.` }, bubbles: true, composed: true })); } }, 50);
+    await this._call("remote", "turn_on", { entity_id: remote, activity: app.app });
+    setTimeout(() => clearInterval(t), 2500);
+  }
+
   async _type(form) {
     const f = form.elements?.t, text = f?.value, r = tvRemote(this._hass, this.c, String(this._all).slice(TV.length));
     if (!text || !r?.text) return;
@@ -1962,7 +1971,7 @@ class DuskDashboardCard extends Base {
       more: () => { if (tvRemote(h, this.c, v)) this._all = TV + v; else this._info(v); },
       info: () => { this._all = null; this._info(v); },
       key: () => { if (this._ran && ev.detail) this._ran = false; else this._key(b.dataset.k); }, // letting go after holding is not one more press
-      app: () => { const r = tvRemote(h, this.c, this._all.slice(TV.length)); this._call("remote", "turn_on", { entity_id: r.remote, activity: r.apps[v].app }); },
+      app: () => { const r = tvRemote(h, this.c, this._all.slice(TV.length)); this._app(r.remote, r.apps[v]); },
       tvon: () => { this._waking = { id: v, at: Date.now() }; setTimeout(() => this._draw(), 15100); this._call("remote", "turn_on", { entity_id: tvRemote(h, this.c, v).remote }); },
       tvoff: () => { this._waking = null; this._call("remote", "turn_off", { entity_id: tvRemote(h, this.c, v).remote }); },
       snap: () => { this._snap(v); },
