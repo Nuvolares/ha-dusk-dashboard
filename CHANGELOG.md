@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.0 — 2026-12-28
+
+- New page `tv`: a full-screen view for a TV, with nothing to press. Clock, weather, alarm and doors, what is on, the next calendar entries (or the forecast). When a doorbell rings or a camera sees something, that camera fills the screen with live video, then the page returns.
+- The TV remote of a Google TV gets the button "Show the house on this TV". It needs the Google Cast integration and a view with the page `tv`.
+
 ## 0.20.2 — 2026-12-28
 
 - "Right now" lists TVs that are on, first in the list, with what is playing if the TV reports it. A tap opens the remote.

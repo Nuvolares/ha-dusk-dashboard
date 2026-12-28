@@ -70,6 +70,7 @@ Options on the `home` page apply to all pages. All are optional.
 | `rooms` | `entity: area_id`, to show something in another room |
 | `extra` | More switches to show in their room. Plugs and wall switches are there by themselves; the label `show_in_room` (or `show_label`) does the same as `extra` |
 | `names` | `entity: name`, to rename something here only |
+| `tv_cameras`, `tv_hold`, `tv_calendars` | For the page `tv`: which cameras may take over the screen (default: `main_cameras`), for how many seconds (default 60, half as long again for a doorbell), and which calendars to list (default: all). Put the page in a view with `subview: true` to keep it out of the menu, and set `dashboard` to the dashboard's address, e.g. `casa-dusk`; a TV needs it to find the settings of the home page |
 | `tv_apps` | App buttons on the TV remote: list of `name`, `icon`, `app` (a link such as `netflix://`; app ids are refused by many TVs). Default: YouTube, Netflix, Prime Video, Disney+; `[]` for none |
 | `hide`, `hide_label` | Entities to leave out, and a label that does the same (default `hide_from_home`) |
 | `start_room` | Room opened first |

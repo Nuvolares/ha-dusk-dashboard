@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.20.2";
+const VERSION = "0.21.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -186,7 +186,7 @@ export function tvRemote(hass, cfg, id) {
   const s = hass.states[id], model = hass.devices?.[e.device_id]?.model, area = areaOf(hass, id), android = e.platform === "androidtv_remote";
   const twin = android && model && area ? Object.keys(hass.states).find((i) => hass.entities?.[i]?.platform === "cast" && i.startsWith("media_player.") && areaOf(hass, i) === area && hass.devices?.[hass.entities[i].device_id]?.model === model) : null;
   const gone = GONE.includes(s?.state), on = !gone && !["off", "standby"].includes(s.state), a = hass.states[twin || id]?.attributes || {}, live = on && ["playing", "paused", "buffering"].includes(hass.states[twin || id]?.state);
-  return { remote, keys, on, gone, text: android, canWake: !!((s?.attributes?.supported_features || 0) & 128), apps: android ? cfg?.tv_apps || TV_APPS : [],
+  return { remote, keys, on, gone, cast: twin, shows: !!twin && hass.states[twin].attributes.app_id === "A078F6B0", /* Home Assistant's own app on the TV */ text: android, canWake: !!((s?.attributes?.supported_features || 0) & 128), apps: android ? cfg?.tv_apps || TV_APPS : [],
     volume: on && s.attributes.volume_level != null ? Math.round(s.attributes.volume_level * 100) : null, muted: on && !!s.attributes.is_volume_muted,
     now: live && a.media_title ? { title: a.media_title, sub: [a.media_artist, a.app_name].filter(Boolean).join(" · "), pic: a.entity_picture || "", playing: hass.states[twin || id].state !== "paused" } : null };
 }
@@ -504,6 +504,17 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .third { grid-column: span 4; display: flex; flex-direction: column; min-height: 0; padding-bottom: 12px; } .third .ph { flex: none; } .fit { flex: 1; min-height: 0; overflow: hidden; } .fit.two { align-content: start; } .third .b { flex: none; min-height: 52px; } .third .fit:not(.two) { gap: 7px; }
 .b.more { background: none; box-shadow: none; color: var(--gold); min-height: 40px; justify-content: center; font-size: 13px; font-weight: 600; } .two .b.more { min-height: 52px; }
 .ov { position: absolute; inset: 0; z-index: 9; background: rgba(6,9,15,.72); display: grid; place-items: center; padding: 28px; } .app > .ov { top: calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) / var(--z, 1)); bottom: calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) / var(--z, 1)); } .ov .panel { background: #2b2e34; width: min(980px, 100%); max-height: 100%; overflow: auto; } .ov .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+/* the page for a TV: nothing to press, read from the sofa */
+.app.tvp { display: block; padding: 0; cursor: default; } .tvp .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,10,18,.62), rgba(6,10,18,.05) 38%, rgba(6,10,18,.1) 55%, rgba(6,10,18,.72)); transition: background-color .6s; } .tvp.ev .bg::after { background-color: rgba(6,10,18,.8); }
+.tvs { position: absolute; inset: 34px 44px; display: flex; flex-direction: column; transition: translate 3s; text-shadow: 0 2px 14px rgba(0,0,0,.55); } .tvs .panel { text-shadow: none; background: linear-gradient(135deg, rgba(58,61,66,.82), rgba(28,30,35,.88)); }
+.tvh { display: flex; justify-content: space-between; align-items: flex-start; } .tck b { display: block; font-size: 92px; line-height: .95; font-weight: 400; letter-spacing: -4px; font-variant-numeric: tabular-nums; } .tck b small { font-size: 34px; letter-spacing: -1px; margin-left: 8px; } .tck span { display: block; margin-top: 8px; font-size: 25px; font-weight: 500; }
+.twx { text-align: right; } .twx .n { display: flex; align-items: center; justify-content: flex-end; gap: 14px; font-size: 64px; line-height: 1; letter-spacing: -2px; } .twx .n ha-icon { --mdc-icon-size: 58px; color: var(--gold); } .twx p { margin: 9px 0 0; font-size: 21px; font-weight: 500; }
+.tban { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .tban div { display: flex; align-items: center; gap: 12px; padding: 11px 20px; border-radius: 14px; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; font-size: 20px; font-weight: 600; text-shadow: none; } .tban div.ur { background: linear-gradient(105deg, #ffc3a0, #e58a5c); } .tban span { font-weight: 500; }
+.tvw { margin-top: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .tvw .panel { height: 268px; padding: 16px 20px; display: flex; flex-direction: column; } .tvw .ph { font-size: 21px; flex: none; margin-bottom: 6px; } .tvw .ph ha-icon { --mdc-icon-size: 25px; }
+.tr { display: flex; align-items: center; gap: 14px; min-height: 46px; min-width: 0; } .tr > ha-icon { --mdc-icon-size: 27px; flex: none; color: #dfe5ec; } .tr .t { flex: 1; min-width: 0; } .tr .t b { font-size: 18.5px; font-weight: 600; line-height: 1.2; } .tr .t span { font-size: 15.5px; margin: 0; color: #c3cbd5; } .tr.ok > ha-icon { color: var(--ok); } .tr.warn > ha-icon, .tr.warn .t b { color: var(--warn); } .tr.bad > ha-icon, .tr.bad .t b { color: var(--bad); } .tr.gold > ha-icon { color: var(--gold); } .tr > em { font-style: normal; font-size: 18.5px; font-weight: 600; font-variant-numeric: tabular-nums; } .tr > em i { font-style: normal; font-weight: 500; color: var(--mut); }
+.tvw .fit { display: flex; flex-direction: column; gap: 2px; } .tvw .b.more { justify-content: flex-start; padding: 0 0 0 41px; font-size: 16px; min-height: 30px; } .tvw .empty { font-size: 18px; }
+.tcam { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; align-items: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; } .tvp.ev .tcam { opacity: 1; visibility: visible; } .tvp.ev .tvh, .tvp.ev .tban, .tvp.ev .tvw { visibility: hidden; }
+.tcam .cam { height: auto; aspect-ratio: 16/9; border-radius: 22px; border: 2px solid rgba(255,255,255,.18); box-shadow: 0 24px 70px rgba(0,0,0,.55); } .tcam .ring .cam { border: 4px solid var(--gold); animation: pulse 1s infinite alternate; } .tinf .k { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; } .tinf .k ha-icon { --mdc-icon-size: 40px; } .tinf h2 { margin: 18px 0 4px; font-size: 38px; line-height: 1.08; font-weight: 600; letter-spacing: -1px; } .tinf p { margin: 0; font-size: 23px; font-weight: 500; color: #dbe1e8; } .tinf ul { list-style: none; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,.2); font-size: 17px; line-height: 1.75; color: #c3cbd5; } .tinf time { font-variant-numeric: tabular-nums; margin-right: 10px; color: var(--ink); }
 /* TV remote */
 .ov .panel.tv { width: min(760px, 100%); } .tvb { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px 26px; align-items: center; } .tvl, .tvr { display: flex; flex-direction: column; gap: 14px; min-width: 0; } .tv .ph { margin-bottom: 14px; gap: 10px; } .tv .ph > span:first-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tv button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .tv [data-k]:active, .tv .rb:active { filter: brightness(1.45); }
@@ -608,6 +619,29 @@ export const PHASES = ["day", "dawn", "dusk", "night"];
 export function artFiles(name) {
   const a = ART[name], own = [...(a.own || Object.keys(a.lamps).filter((k) => !a.only?.[k])), ...(a.tv ? ["tv"] : []), ...a.near.map(([s]) => s)];
   return [["", own], ...Object.entries(a.more || {})].flatMap(([v, l]) => [...PHASES.map((p) => `${name}${v}-${p}`), ...l.map((k) => `${name}${v}+${k}`)]);
+}
+
+/** The TV page: which camera to show large right now. {id, cam, type, t} or null. A ring goes before anything else a camera sees.
+    tv_cameras (or the main cameras) say which cameras count; tv_hold is how long, in seconds. */
+export function tvEvent(hass, cfg, now = Date.now()) {
+  const only = cfg.tv_cameras || cfg.main_cameras, hold = (Number(cfg.tv_hold) || 60) * 1000, l = [];
+  for (const id of eventIds(hass, cfg)) {
+    const s = hass.states[id], t = Date.parse(s.state), type = s.attributes.event_type, cam = cameraOf(hass, cfg, id), ring = type === "ring" || type === "doorbell";
+    if (!t || !type || ["package_stranded", "sound"].includes(type) || !cam || (only && !only.includes(cam))) continue;
+    if (now - t < (ring ? hold * 1.5 : hold) && now - t > -3e4) l.push({ id, cam, type, t, ring });
+  }
+  return l.sort((a, b) => b.ring - a.ring || b.t - a.t)[0] || null;
+}
+/** The next entries of all calendars. The same entry in two calendars is one line. */
+export function agenda(lists, now, tz, max = 4) {
+  const seen = new Set(), out = [];
+  for (const e of lists.flat()) {
+    const day = !!e?.start?.date, t = day ? zoned(`${e.start.date}T00:00:00`, tz) : Date.parse(e?.start?.dateTime), end = day ? zoned(`${e.end?.date || e.start.date}T00:00:00`, tz) : Date.parse(e?.end?.dateTime), key = `${t}${e?.summary}`;
+    if (!t || (end || t) <= now || seen.has(key)) continue;
+    seen.add(key);
+    out.push({ t, day, name: e.summary || "Busy" });
+  }
+  return out.sort((a, b) => a.t - b.t).slice(0, max);
 }
 
 const KINDS = [["laundry", /laundry|utility room/], ["bath", /bath|toilet|wc|shower/], ["kitchen", /kitchen|pantry/], ["dining", /dining|breakfast/], ["gym", /gym|fitness|workout/], ["office", /office|study|desk/],
@@ -949,7 +983,7 @@ class DuskDashboardCard extends Base {
   getCardSize() { return 12; }
 
   setConfig(config) {
-    const pages = ["home", "rooms", "lights", "climate", "security", "energy", "cards"];
+    const pages = ["home", "rooms", "lights", "climate", "security", "energy", "cards", "tv"];
     if (!pages.includes(config?.page || "home")) throw new Error(`'page' must be one of: ${pages.join(", ")}`);
     this._own = { page: "home", ...config };
     this._built = false;
@@ -974,7 +1008,7 @@ class DuskDashboardCard extends Base {
   get hass() { return this._hass; }
 
   connectedCallback() {
-    this._base = location.pathname.split("/")[1];
+    this._base = this._own?.dashboard || location.pathname.split("/")[1]; // on a TV the address says nothing about the dashboard
     this._clock = setInterval(() => this._draw(), 10000);
     this._ro && this.shadowRoot.querySelectorAll(".emb").forEach((x) => this._ro.observe(x));
     this._camT = setInterval(() => this._cams(), 20000);
@@ -1038,6 +1072,8 @@ class DuskDashboardCard extends Base {
     if (film?.old === this) film.left();
     clearInterval(this._clock);
     clearInterval(this._camT);
+    clearInterval(this._evT);
+    this._evT = this._evKey = null;
     window.removeEventListener("resize", this._fit);
     for (const e of ["dusk-show", "dusk-reset"]) window.removeEventListener(e, this._ev);
     this._wo?.disconnect();
@@ -1055,7 +1091,7 @@ class DuskDashboardCard extends Base {
       const c = await this._hass.callWS({ type: "lovelace/config", url_path: this._base === "lovelace" ? null : this._base });
       const cards = (c.views || []).flatMap((v) => v.cards || []).filter((x) => x.type === "custom:dusk-dashboard-card");
       const { page, type, title, ...shared } = cards.find((x) => (x.page || "home") === "home") || {};
-      boards[this._base] = { shared, views: (c.views || []).map((v, i) => ({ path: v.path || String(i), title: v.title || `Page ${i + 1}`, icon: v.icon || "mdi:circle-outline", sub: v.subview, badge: (v.cards || []).find((x) => x.type === "custom:dusk-dashboard-card")?.badge })).filter((v) => !v.sub) };
+      boards[this._base] = { shared, views: (c.views || []).map((v, i) => ({ path: v.path || String(i), title: v.title || `Page ${i + 1}`, icon: v.icon || "mdi:circle-outline", sub: v.subview, badge: (v.cards || []).find((x) => x.type === "custom:dusk-dashboard-card")?.badge })).filter((v) => !v.sub), tv: (c.views || []).find((v) => (v.cards || []).some((x) => x.type === "custom:dusk-dashboard-card" && x.page === "tv"))?.path };
       this._mix();
       this._draw();
       this._extras();
@@ -1101,6 +1137,14 @@ class DuskDashboardCard extends Base {
     const app = this.shadowRoot.querySelector(".app");
     if (!app) return;
     const top = Math.max(0, Math.round(this.getBoundingClientRect().top + (window.scrollY || 0)));
+    if (this.c.page === "tv") { // drawn for 1280 x 720 and scaled to any TV
+      this._w = this.clientWidth;
+      const h = innerHeight - top, z = Math.min((this._w || innerWidth) / 1280, h / 720);
+      app.style.zoom = z;
+      app.style.setProperty("--z", z);
+      app.style.height = `${h / z}px`;
+      return this._fitAll();
+    }
     this._w = this.clientWidth;
     const w = this._w || innerWidth, h = innerHeight - top;
     const was = this._phone;
@@ -1176,6 +1220,12 @@ class DuskDashboardCard extends Base {
     if (film?.old === this && film.to && !film.back) return; // stands still while it is left
     if (!this._built) this._build();
     const h = this._hass, c = this.c, now = houseTime(), st = h.states;
+    if (c.page === "tv") {
+      this._back(h, c, now);
+      this._p_tv(h, c, now);
+      if (this._refit) { this._refit = false; this._fitAll(); }
+      return;
+    }
     const view = boards[this._base]?.views?.find((v) => location.pathname.split("/")[2] === v.path);
     this._slot("title", `<h1 class="${c.page === "home" ? "gr" : ""}">${c.page === "home" ? hello(greeting(now.getHours()), firstName(h, c)) : esc(c.title || view?.title || cap(c.page))}</h1>${c.page === "home" ? `<p>${esc(this._summary())}</p>` : ""}`);
     const w = st[c.weather];
@@ -1183,15 +1233,20 @@ class DuskDashboardCard extends Base {
     this._slot("ck", `<b>${now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</b><span>${now.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}</span>`);
     this._inbox();
     this._slot("rail", this._rail());
-    const front = !c.photo && [this._phone && "frontp", "front"].find((x) => ART[x]);
-    if (front) {
-      const fl = houseModel(h, c);
-      this._art(this.shadowRoot.querySelector(".bg"), artOf(h, c, fl, front, null, phaseOf(st["sun.sun"], now), this._doors()), () => this._house(now));
-    } else if (this._ready()) this._slot("bg", this._house(now));
+    this._back(h, c, now);
     if (c.page !== "cards") this[`_p_${c.page}`](h, c, now);
     else this._columns();
     this._overlay();
     if (this._refit) { this._refit = false; this._fitAll(); }
+  }
+
+  /** The house behind everything. */
+  _back(h, c, now) {
+    const st = h.states, front = !c.photo && [this._phone && "frontp", "front"].find((x) => ART[x]);
+    if (front) {
+      const fl = houseModel(h, c);
+      this._art(this.shadowRoot.querySelector(".bg"), artOf(h, c, fl, front, null, phaseOf(st["sun.sun"], now), this._doors()), () => this._house(now));
+    } else if (this._ready()) this._slot("bg", this._house(now));
   }
 
   _build() {
@@ -1199,6 +1254,12 @@ class DuskDashboardCard extends Base {
     this._slots = {};
     this._emb = [];
     this._wxCard = null;
+    if (c.page === "tv") {
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
+        <div class="tvw"><div class="panel" data-s="thouse"></div><div class="panel" data-s="tnow"></div><div class="panel" data-s="tcal"></div></div><div class="tcam" data-s="tcam"></div></div></div>`;
+      this._built = true;
+      return this._size();
+    }
     const body = {
       home: `<div class="home"><div class="hero" data-s="hero"></div><div class="panel sec" data-s="sec"></div><div class="panel scn" data-s="scn"></div>
         <div class="panel third" data-s="lights"></div><div class="panel third" data-s="clim"></div><div class="panel third" data-s="now"></div></div>`,
@@ -1361,7 +1422,7 @@ class DuskDashboardCard extends Base {
     const pill = (down, up, i1, i2, l1, l2, mid) => `<div class="pil">${key(down, i1, l1, down, true)}<span>${mid}</span>${key(up, i2, l2, up, true)}</div>`;
     return `<div class="panel tv">${head}<div class="tvb"><div class="tvl">
       <div class="pad">${key("up", "mdi:chevron-up", "Up", "up", true)}${key("left", "mdi:chevron-left", "Left", "left", true)}${key("ok", "", "OK", "ok")}${key("right", "mdi:chevron-right", "Right", "right", true)}${key("down", "mdi:chevron-down", "Down", "down", true)}</div>
-      <div class="tvk">${key("back", "mdi:arrow-left", "Back")}${key("home", "mdi:home-outline", "Home")}${key("input", "mdi:import", "Input")}${key("settings", "mdi:cog-outline", "Settings")}</div></div>
+      <div class="tvk">${key("back", "mdi:arrow-left", "Back")}${key("home", "mdi:home-outline", "Home")}${key("input", "mdi:import", "Input")}${key("settings", "mdi:cog-outline", "Settings")}</div>${r.cast && boards[this._base]?.tv ? `<button class="b cen ${r.shows ? "on" : ""}" data-a="cast" data-v="${esc(id)}">${ic(r.shows ? "mdi:cast-off" : "mdi:cast")}<span class="t"><b>${r.shows ? "Stop showing the house" : "Show the house on this TV"}</b></span></button>` : ""}</div>
       <div class="tvr"><div class="tvn"></div>
       ${pill("voldown", "volup", "mdi:minus", "mdi:plus", "Volume down", "Volume up", `Volume<b class="vol"></b>`)}
       <div class="tvk">${key("mute", "mdi:volume-mute", "Mute")}${key("rewind", "mdi:rewind", "Rewind")}${key("playpause", "mdi:play-pause", "Play")}${key("play", "mdi:play", "Play")}${key("pause", "mdi:pause", "Pause")}${key("forward", "mdi:fast-forward", "Forward")}</div>
@@ -1639,6 +1700,75 @@ class DuskDashboardCard extends Base {
     this._slot("now", `<div class="ph">${ic("mdi:pulse")}Right now</div>${ev.length ? this._fitList("Right now", ev.map((x) => `<button class="b" data-a="${x.reset ? "reset" : "more"}" data-v="${esc(x.id)}">${ic(x.icon)}<span class="t"><b>${esc(x.name || nameOf(h, c, x.id, false))}</b><span>${esc(x.text)}</span></span></button>`)) : `<div class="empty">All quiet. TVs, music, motion, appliances and low batteries show up here.</div>`}`);
   }
 
+  /** The page for a TV. */
+  _p_tv(h, c, now) {
+    if (!this._ready()) return;
+    const st = h.states, tz = h.config?.time_zone, app = this.shadowRoot.querySelector(".app");
+    const row = (icon, title, sub = "", cls = "", end = "") => `<div class="tr ${cls}">${ic(icon)}<span class="t"><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span>${end}</div>`;
+    const list = (rows) => `<div class="fit">${rows.join("")}<div class="b more" hidden></div></div>`;
+    const time = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: tz });
+    // a camera takes over
+    const ev = tvEvent(h, c), was = app.classList.contains("ev");
+    app.classList.toggle("ev", !!ev);
+    const said = (e) => SEEN[e.type] || [cap(e.type), "mdi:motion-sensor"];
+    if (ev) {
+      this._loadLog();
+      const [w, i] = said(ev), past = (this._log || []).filter((e) => e.t < ev.t - 1000 && cameraOf(h, c, e.id) === ev.cam).slice(0, 4);
+      const key = `${ev.cam}|${ev.ring}`;
+      if (this._evKey !== key) { this._evKey = key; this._slot("tcam", `<div class="${ev.ring ? "ring" : ""}"><div class="cam"><img alt="" data-cam="${esc(ev.cam)}"><i class="lv" data-live="${esc(ev.cam)}"></i></div></div><div class="tinf" data-s="tinf"></div>`); this._slots.tinf = null; }
+      this._slot("tinf", `<div class="k">${ic(i)}</div><h2>${esc(w)}</h2><p>${esc(nameOf(h, c, ev.cam, false))} · ${esc(time(ev.t))}</p>${past.length ? `<ul>${past.map((e) => `<li><time>${esc(time(e.t))}</time>${esc(said(e)[0])}</li>`).join("")}</ul>` : ""}`);
+      this._lives();
+      if (!this._evT) { this._cams(true); this._evT = setInterval(() => { this._cams(); this._draw(); }, 5000); }
+    } else if (was || this._evKey) {
+      clearInterval(this._evT);
+      this._evT = this._evKey = null;
+      setTimeout(() => { if (!this._evKey) this._slot("tcam", ""); }, 600); // ends the video once it has faded
+    }
+    // the picture stands still for hours: everything moves a little every minute
+    const m = now.getMinutes();
+    this.shadowRoot.querySelector(".tvs").style.translate = ev ? "" : `${[0, 8, 14, 8, 0, -8, -14, -8][m % 8]}px ${[0, 5, 0, -5][m % 4]}px`;
+    const p = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).split(/\s/);
+    this._slot("tck", `<b>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ""}</b><span>${esc(now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }))}</span>`);
+    const w = st[c.weather], sky = (x) => cap(x === "partlycloudy" ? "partly cloudy" : String(x).replace(/-/g, " "));
+    this._forecast(h, c);
+    const date = new Date().toLocaleDateString("en-CA", { timeZone: tz }), fc = this._fc || [], today = fc.find((d) => d.datetime.slice(0, 10) === date); // the date as written: it is a day, not a moment
+    this._slot("twx", w && !GONE.includes(w.state) ? `<div class="n">${ic("mdi:" + (WX[w.state] || "thermometer"))}${w.attributes.temperature == null ? "–" : Math.round(w.attributes.temperature)}°</div><p>${esc(sky(w.state))}${today?.temperature != null ? ` · ${Math.round(today.temperature)}°${today.templow != null ? ` / ${Math.round(today.templow)}°` : ""}` : ""}</p>` : "");
+    this._slot("tban", inbox(h, c).filter((x) => !x.reset).slice(0, 3).map((x) => `<div class="${x.urgent ? "ur" : ""}">${ic(x.icon)}${esc(x.name)}<span>${esc(x.text)}</span></div>`).join(""));
+    // the house
+    const al = st[c.alarm], armed = al?.state.startsWith("armed"), bad = ["triggered", "pending"].includes(al?.state), att = attention(h, c), mute = silent(h, c), rows = [];
+    if (al) rows.push(row(bad ? "mdi:shield-alert" : armed ? "mdi:shield-lock" : "mdi:shield-off-outline", GONE.includes(al.state) ? "Alarm unavailable" : al.state === "disarmed" ? "Alarm off" : bad ? "Alarm!" : cap(al.state), "", bad ? "bad" : armed ? "gold" : ""));
+    if (att.length) for (const x of att) rows.push(row(x.icon, nameOf(h, c, x.id, false), x.text, x.rank ? "warn" : "bad"));
+    else rows.push(row(mute.length ? "mdi:lock-question" : "mdi:lock-check-outline", mute.length ? "Nothing open" : "Everything closed and locked", mute.length ? `${mute.length} sensor${mute.length > 1 ? "s aren't" : " isn't"} reporting` : "", mute.length ? "" : "ok"));
+    const warm = this._climates().filter((i) => st[i].attributes.current_temperature != null);
+    if (warm.length) rows.push(row("mdi:thermometer", warm.map((i) => `${Math.round(st[i].attributes.current_temperature)}°`).join("  ·  "), warm.map((i) => nameOf(h, c, i, false).replace(/ thermostat$/i, "")).join(" · ")));
+    this._slot("thouse", `<div class="ph">${ic("mdi:shield-home-outline")}${esc(c.name || "House")}</div>${list(rows)}`);
+    // what is on
+    const on = lightsOn(h, c), rooms = [...new Set(on.map((i) => h.areas?.[c.rooms?.[i] || areaOf(h, i)]?.name || nameOf(h, c, i, false)))];
+    const now2 = happening(h, c).filter((x) => !x.reset && !/battery/.test(x.icon) && !(c.notices || []).some((n) => n.entity === x.id)).map((x) => row(x.icon, x.name || nameOf(h, c, x.id, false), x.text));
+    if (on.length) now2.unshift(row("mdi:lightbulb-on-outline", `${on.length} light${on.length > 1 ? "s" : ""} on`, rooms.join(", "), "gold"));
+    this._slot("tnow", `<div class="ph">${ic("mdi:pulse")}Right now</div>${now2.length ? list(now2) : `<div class="empty">All quiet. Nothing is on.</div>`}`);
+    // what comes next: the calendar, or the weather when nothing is planned
+    this._loadAgenda(h, c);
+    const ag = agenda(this._cal || [], Date.now(), tz), key = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: tz }), day = (t) => (key(t) === key(Date.now()) || t < Date.now() ? "Today" : key(t) === key(Date.now() + 864e5) ? "Tomorrow" : new Date(t).toLocaleDateString([], { weekday: "long", timeZone: tz }));
+    this._slot("tcal", ag.length ? `<div class="ph">${ic("mdi:calendar-outline")}Coming up</div>${list(ag.map((e) => row(e.day ? "mdi:calendar-blank-outline" : "mdi:clock-outline", e.name, `${day(e.t)}${e.day ? "" : `, ${time(e.t)}`}`)))}`
+      : `<div class="ph">${ic("mdi:weather-partly-cloudy")}The next days</div>${list(fc.filter((d) => d.datetime.slice(0, 10) > date).slice(0, 4).map((d) => row("mdi:" + (WX[d.condition] || "weather-cloudy"), new Date(`${d.datetime.slice(0, 10)}T12:00:00Z`).toLocaleDateString([], { weekday: "long", timeZone: "UTC" }), d.precipitation_probability ? `${Math.round(d.precipitation_probability)}% rain` : sky(d.condition), "", `<em>${Math.round(d.temperature)}° <i>${d.templow != null ? `${Math.round(d.templow)}°` : ""}</i></em>`)))}`);
+  }
+
+  async _loadAgenda(h, c) {
+    if (Date.now() - (this._calT || 0) < 6e5) return;
+    this._calT = Date.now();
+    const ids = c.tv_calendars || Object.keys(h.states).filter((i) => dom(i) === "calendar" && !isHidden(h, c, i) && !GONE.includes(h.states[i].state));
+    const span = `?start=${new Date().toISOString()}&end=${new Date(Date.now() + 7 * 864e5).toISOString()}`;
+    this._cal = await Promise.all(ids.map((i) => h.callApi("GET", `calendars/${i}${span}`).catch(() => [])));
+    if (this.isConnected) this._draw();
+  }
+
+  _forecast(h, c) {
+    if (!h.states[c.weather] || this._unsubFc) return;
+    this._unsubFc = h.connection.subscribeMessage((m) => { this._fc = m.forecast; this._draw(); }, { type: "weather/subscribe_forecast", forecast_type: "daily", entity_id: c.weather });
+    this._unsubFc.catch?.(() => {});
+  }
+
   _climates() {
     const h = this._hass, lv = (i) => { const f = h.areas?.[areaOf(h, i)]?.floor_id; return h.floors?.[f]?.level ?? { second_floor: 2, first_floor: 1, basement: -1 }[f] ?? 0; };
     return Object.keys(h.states).filter((i) => dom(i) === "climate" && !isHidden(h, this.c, i) && !away(h, i)).sort((a, b) => lv(b) - lv(a));
@@ -1769,10 +1899,7 @@ class DuskDashboardCard extends Base {
 
   _p_climate(h, c) {
     const w = h.states[c.weather];
-    if (w && !this._unsubFc) {
-      this._unsubFc = h.connection.subscribeMessage((m) => { this._fc = m.forecast; this._draw(); }, { type: "weather/subscribe_forecast", forecast_type: "daily", entity_id: c.weather });
-      this._unsubFc.catch?.(() => {});
-    }
+    this._forecast(h, c);
     const a = w?.attributes || {}, days = (this._fc || []).slice(0, 6);
     this._slot("wxl", w ? `<div><div class="huge">${a.temperature == null ? "–" : Math.round(a.temperature)}<sup>°</sup></div><div class="cond">${esc(cap(w.state === "partlycloudy" ? "partly cloudy" : w.state.replace("-", " ")))}${a.wind_speed != null ? ` · wind ${Math.round(a.wind_speed)} ${esc(a.wind_speed_unit || "")}` : ""}</div></div>
       ${days.length ? `<div class="panel fc">${days.map((d) => `<div><small>${dayName(d.datetime)}</small>${ic("mdi:" + (WX[d.condition] || "weather-cloudy"))}<br><b>${Math.round(d.temperature)}°</b> <em>${d.templow != null ? Math.round(d.templow) + "°" : ""}</em>${d.precipitation_probability ? `<small>${Math.round(d.precipitation_probability)}% rain</small>` : ""}</div>`).join("")}</div>` : ""}` : `<div class="empty">Set "weather" on the Home page's card to see the forecast.</div>`);
@@ -1975,6 +2102,7 @@ class DuskDashboardCard extends Base {
       info: () => { this._all = null; this._info(v); },
       key: () => { if (this._ran && ev.detail) this._ran = false; else this._key(b.dataset.k); }, // letting go after holding is not one more press
       app: () => { const r = tvRemote(h, this.c, this._all.slice(TV.length)); this._app(r.remote, r.apps[v]); },
+      cast: () => { const r = tvRemote(h, this.c, v); if (r.shows) this._call("media_player", "turn_off", { entity_id: r.cast }); else this._call("cast", "show_lovelace_view", { entity_id: r.cast, dashboard_path: this._base, view_path: boards[this._base].tv }); },
       tvon: () => { this._waking = { id: v, at: Date.now() }; setTimeout(() => this._draw(), 15100); this._call("remote", "turn_on", { entity_id: tvRemote(h, this.c, v).remote }); },
       tvoff: () => { this._waking = null; this._call("remote", "turn_off", { entity_id: tvRemote(h, this.c, v).remote }); },
       snap: () => { this._snap(v); },

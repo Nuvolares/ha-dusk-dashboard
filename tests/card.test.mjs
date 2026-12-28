@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { tvEvent, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -416,6 +416,25 @@ test("TVs that are on are listed first", () => {
   h.states["media_player.tv"] = s("on", { device_class: "tv" }); h.states["media_player.tv2"] = s("off", { device_class: "tv" }); h.states["media_player.tv3"] = s("unavailable", { device_class: "tv" });
   h.states["media_player.tv4"] = s("playing", { device_class: "tv", media_title: "Film" }); h.states["media_player.tv5"] = s("standby", { device_class: "tv" });
   assert.deepEqual(happening(h, cfg).map((x) => x.text), ["On", "Film", "Battery 9%", "Song · Band", "3 new · tap to clear"]);
+});
+
+test("the TV page shows the camera that saw something", () => {
+  const now = Date.parse("2026-01-01T12:00:00Z"), at = (sec) => new Date(now - sec * 1000).toISOString(), types = { event_types: ["person", "ring"] };
+  const h = (a, b, type = "person") => ({ states: { "event.a": s(at(a), { ...types, event_type: type }), "event.b": s(at(b), { ...types, event_type: "person" }), "camera.a": s("idle"), "camera.b": s("idle") }, entities: { "event.a": { device_id: "a" }, "camera.a": { device_id: "a" }, "event.b": { device_id: "b" }, "camera.b": { device_id: "b" } }, areas: {} });
+  assert.equal(tvEvent(h(20, 5), {}, now).cam, "camera.b");
+  assert.equal(tvEvent(h(20, 5, "ring"), {}, now).cam, "camera.a"); // the doorbell goes first
+  assert.equal(tvEvent(h(80, 70, "ring"), {}, now).cam, "camera.a"); // and stays longer
+  assert.equal(tvEvent(h(80, 70), {}, now), null);
+  assert.equal(tvEvent(h(80, 5), { tv_cameras: ["camera.a"] }, now), null);
+  assert.equal(tvEvent(h(5, 80, "package_stranded"), {}, now), null);
+  assert.equal(tvEvent(h(80, 70), { tv_hold: 75 }, now).cam, "camera.b");
+});
+
+test("the next calendar entries", () => {
+  const now = Date.parse("2026-01-01T17:00:00Z"), tz = "America/New_York", e = (a, b, summary) => ({ start: { dateTime: a }, end: { dateTime: b }, summary }), d = (a, b, summary) => ({ start: { date: a }, end: { date: b }, summary });
+  const l = agenda([[e("2026-01-01T20:00:00Z", "2026-01-01T21:00:00Z", "Dentist"), e("2026-01-01T10:00:00Z", "2026-01-01T11:00:00Z", "Over")], [e("2026-01-01T20:00:00Z", "2026-01-01T21:00:00Z", "Dentist"), d("2026-01-01", "2026-01-02", "Holiday"), d("2025-12-31", "2026-01-01", "Eve")]], now, tz);
+  assert.deepEqual(l.map((x) => [x.name, x.day]), [["Holiday", true], ["Dentist", false]]);
+  assert.equal(l[0].t, Date.parse("2026-01-01T05:00:00Z"));
 });
 
 test("the remote of a TV", () => {
