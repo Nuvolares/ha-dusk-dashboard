@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.2 — 2026-12-28
+
+- Clock, dates and times always follow Home Assistant's time zone, not the one of the browser you are looking from.
+
 ## 0.18.1 — 2026-12-28
 
 - Pages made of cards: a column disappears while all its cards hide themselves (e.g. a printer that isn't printing), instead of leaving an empty box.

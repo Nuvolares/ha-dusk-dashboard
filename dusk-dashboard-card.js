@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.18.1";
+const VERSION = "0.18.2";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -36,8 +36,22 @@ export function firstName(hass, cfg = {}) {
   return i ? (cfg.names?.[i] || hass.states[i].attributes.friendly_name || "").trim().split(" ")[0] : "";
 }
 
+/** The clock of the house: a Date whose hours and day are those at Home Assistant's place, wherever the browser is. */
+let houseZone;
+export const setHouseZone = (hass) => { houseZone = hass?.config?.time_zone || houseZone; };
+export function houseTime(t = Date.now(), zone = houseZone) {
+  const d = new Date(t);
+  if (!zone || Number.isNaN(+d)) return d;
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(d).map((x) => [x.type, Number(x.value)]));
+    return new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  } catch {
+    return d; // a browser that doesn't know the zone
+  }
+}
+
 /** night | dawn | day | dusk, from sun.sun (or the clock when there is none). */
-export function phaseOf(sun, now = new Date()) {
+export function phaseOf(sun, now = houseTime()) {
   const el = Number(sun?.attributes?.elevation);
   if (sun && Number.isFinite(el)) return el > 8 ? "day" : el < -8 ? "night" : sun.attributes.rising ? "dawn" : "dusk";
   const h = now.getHours();
@@ -297,7 +311,7 @@ export const cap = (s) => { const t = String(s ?? "").replace(/_/g, " "); return
 /** Weekday of a daily forecast. Midnight UTC means "that date", not the evening before. */
 export function dayName(iso) {
   const utc = /T00:00(:00(\.0+)?)?(Z|\+00:00)$/.test(iso);
-  return new Date(iso).toLocaleDateString([], { weekday: "short", ...(utc ? { timeZone: "UTC" } : {}) });
+  return utc ? new Date(iso).toLocaleDateString([], { weekday: "short", timeZone: "UTC" }) : houseTime(iso).toLocaleDateString([], { weekday: "short" });
 }
 
 /** What a thermostat card shows. kind: heat | cool | off | idle */
@@ -912,6 +926,7 @@ class DuskDashboardCard extends Base {
   }
 
   set hass(h) {
+    setHouseZone(h);
     const first = !this._hass;
     this._hass = h;
     for (const e of this._emb) e.hass = h;
@@ -1122,7 +1137,7 @@ class DuskDashboardCard extends Base {
     if (!this._hass || !this.c) return;
     if (film?.old === this && film.to && !film.back) return; // stands still while it is left
     if (!this._built) this._build();
-    const h = this._hass, c = this.c, now = new Date(), st = h.states;
+    const h = this._hass, c = this.c, now = houseTime(), st = h.states;
     const view = boards[this._base]?.views?.find((v) => location.pathname.split("/")[2] === v.path);
     this._slot("title", `<h1 class="${c.page === "home" ? "gr" : ""}">${c.page === "home" ? hello(greeting(now.getHours()), firstName(h, c)) : esc(c.title || view?.title || cap(c.page))}</h1>${c.page === "home" ? `<p>${esc(this._summary())}</p>` : ""}`);
     const w = st[c.weather];
@@ -1545,7 +1560,7 @@ class DuskDashboardCard extends Base {
     rp.style.backgroundImage = sel.picture ? `url("${encodeURI(sel.picture)}")` : "";
     if (sel.picture) { rp.replaceChildren(); rp._key = ""; } else {
       const ph = phaseOf(h.states["sun.sun"]), lit = sel.lights ? sel.lit / sel.lights : 0, k = roomKind(sel.name, sel.outdoor);
-      const draw = () => ["porch", "drive"].includes(k) ? this._house(new Date()) : roomSvg({ kid: "bed", laundry: "bath", basement: "media", patio: "yard" }[k] || k, ph, lit && 0.45 + 0.55 * lit);
+      const draw = () => ["porch", "drive"].includes(k) ? this._house(houseTime()) : roomSvg({ kid: "bed", laundry: "bath", basement: "media", patio: "yard" }[k] || k, ph, lit && 0.45 + 0.55 * lit);
       if (scene) {
         const pics = artOf(h, c, floors, scene, sel, ph, this._doors());
         this._art(rp, pics, draw, spinOf(h, c, scene, sel, pics));
@@ -1879,10 +1894,11 @@ class DuskStatsCard extends Base {
   setConfig(c) { if (!Array.isArray(c?.entities)) throw new Error("List the sensors under 'entities'"); this.c = c; this._h = null; }
   getCardSize() { return 4; }
   set hass(h) {
+    setHouseZone(h);
     this._hass = h;
     const html = this.c.entities.map((e) => (typeof e === "string" ? { entity: e } : e)).map((e) => {
       const s = h.states[e.entity], n = Number(s?.state), bar = e.max && Number.isFinite(n), p = bar ? Math.min(100, (n / e.max) * 100) : 0, hot = e.warn != null && n >= e.warn;
-      const val = !s || GONE.includes(s.state) ? "–" : (s.attributes.device_class === "timestamp" || /^\d{4}-\d\d-\d\dT/.test(s.state)) ? new Date(s.state).toLocaleDateString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : Number.isFinite(n) ? `${n >= 100 ? Math.round(n).toLocaleString() : Math.round(n * 10) / 10}${s.attributes.unit_of_measurement ? " " + s.attributes.unit_of_measurement : ""}` : cap(s.state);
+      const val = !s || GONE.includes(s.state) ? "–" : (s.attributes.device_class === "timestamp" || /^\d{4}-\d\d-\d\dT/.test(s.state)) ? houseTime(s.state).toLocaleDateString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : Number.isFinite(n) ? `${n >= 100 ? Math.round(n).toLocaleString() : Math.round(n * 10) / 10}${s.attributes.unit_of_measurement ? " " + s.attributes.unit_of_measurement : ""}` : cap(s.state);
       return `<button data-v="${esc(e.entity)}"><span>${esc(e.name || s?.attributes.friendly_name || e.entity)}</span><b class="${hot ? "hot" : ""}">${esc(val)}</b>${bar ? `<i class="${hot ? "hot" : ""}" style="--p:${p}%"></i>` : ""}</button>`;
     }).join("");
     if (html === this._h) return;
@@ -1976,6 +1992,7 @@ export function updates(hass, cfg = {}) {
 
 class DuskUpdatesCard extends DuskList {
   set hass(h) {
+    setHouseZone(h);
     this._hass = h;
     const l = updates(h, this.c);
     this._show(l.length ? `${l.length} waiting · tap to read or install` : "Everything is up to date.", l.map((x) => ({ key: x.id, a: x.name, b: h.localize?.(`component.${x.platform}.title`) || cap(x.platform), c: x.busy ? "Installing…" : x.to, d: `now ${x.from}` })));
@@ -1986,6 +2003,7 @@ class DuskUpdatesCard extends DuskList {
 class DuskOfflineCard extends DuskList {
   constructor() { super(); this._seen = {}; }
   set hass(h) {
+    setHouseZone(h);
     this._hass = h;
     if (this._st === h.states) return;
     this._st = h.states;
