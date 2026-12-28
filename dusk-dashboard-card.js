@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.20.1";
+const VERSION = "0.20.2";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -317,7 +317,10 @@ export function happening(hass, cfg) {
   for (const [id, s] of Object.entries(hass.states)) {
     if (GONE.includes(s.state) || (hass.entities?.[id]?.labels || []).includes(cfg.hide_label || "hide_from_home") || (cfg.hide || []).includes(id)) continue;
     const d = dom(id), a = s.attributes, plat = hass.entities?.[id]?.platform;
-    if (d === "media_player" && s.state === "playing") add(id, [a.media_title, a.media_artist].filter(Boolean).join(" · ") || "Playing", "mdi:music");
+    if (d === "media_player" && a.device_class === "tv" && !["off", "standby"].includes(s.state)) { // most TVs only say that they are on
+      const now = tvRemote(hass, cfg, id)?.now || (s.state === "playing" && a.media_title ? { title: a.media_title, sub: a.media_artist, playing: true } : null);
+      out.push({ id, tv: true, text: now?.playing ? [now.title, now.sub].filter(Boolean).join(" · ") : "On", icon: "mdi:television" });
+    } else if (d === "media_player" && s.state === "playing") add(id, [a.media_title, a.media_artist].filter(Boolean).join(" · ") || "Playing", "mdi:music");
     else if ((d === "vacuum" && ["cleaning", "returning", "error"].includes(s.state)) || (d === "lawn_mower" && ["mowing", "returning", "error"].includes(s.state))) add(id, cap(s.state), d === "vacuum" ? "mdi:robot-vacuum" : "mdi:robot-mower");
     else if (d === "valve" && ["open", "opening"].includes(s.state)) add(id, "Watering", "mdi:sprinkler-variant");
     else if (d === "fan" && s.state === "on" && !isHidden(hass, cfg, id)) add(id, "On", "mdi:fan");
@@ -325,7 +328,7 @@ export function happening(hass, cfg) {
     else if (d === "binary_sensor" && a.device_class === "motion" && s.state === "on") add(id, "Motion", "mdi:motion-sensor");
     else if (d === "sensor" && a.device_class === "battery" && Number(s.state) < (cfg.low_battery ?? 25) && plat !== "mobile_app" && !id.endsWith("_health")) add(id, `Battery ${Math.round(s.state)}%`, "mdi:battery-alert-variant-outline");
   }
-  return [...out.filter((x) => !x.reset), ...out.filter((x) => x.reset)];
+  return [...out.filter((x) => x.tv), ...out.filter((x) => !x.reset && !x.tv), ...out.filter((x) => x.reset)];
 }
 
 export const cap = (s) => { const t = String(s ?? "").replace(/_/g, " "); return t ? t[0].toUpperCase() + t.slice(1) : ""; };
@@ -1633,7 +1636,7 @@ class DuskDashboardCard extends Base {
     const cl = this._climates();
     this._slot("clim", `<div class="ph">${ic("mdi:thermometer")}Climate<span class="sp"></span>${this._link("climate")}</div>${cl.length ? this._fitList("Climate", cl.map((i) => this._thermo(i, true))) : `<div class="empty">No thermostats found.</div>`}`);
     const ev = happening(h, c);
-    this._slot("now", `<div class="ph">${ic("mdi:pulse")}Right now</div>${ev.length ? this._fitList("Right now", ev.map((x) => `<button class="b" data-a="${x.reset ? "reset" : "more"}" data-v="${esc(x.id)}">${ic(x.icon)}<span class="t"><b>${esc(x.name || nameOf(h, c, x.id, false))}</b><span>${esc(x.text)}</span></span></button>`)) : `<div class="empty">All quiet. Music, motion, appliances and low batteries show up here.</div>`}`);
+    this._slot("now", `<div class="ph">${ic("mdi:pulse")}Right now</div>${ev.length ? this._fitList("Right now", ev.map((x) => `<button class="b" data-a="${x.reset ? "reset" : "more"}" data-v="${esc(x.id)}">${ic(x.icon)}<span class="t"><b>${esc(x.name || nameOf(h, c, x.id, false))}</b><span>${esc(x.text)}</span></span></button>`)) : `<div class="empty">All quiet. TVs, music, motion, appliances and low batteries show up here.</div>`}`);
   }
 
   _climates() {

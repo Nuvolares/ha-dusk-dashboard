@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.2 — 2026-12-28
+
+- "Right now" lists TVs that are on, first in the list, with what is playing if the TV reports it. A tap opens the remote.
+
 ## 0.20.1 — 2026-12-28
 
 - App buttons on the TV remote use links; many TVs refuse app ids. When a TV refuses an app, the remote says so.

@@ -411,6 +411,13 @@ test("clock follows the house, not the browser", () => {
   assert.equal(+houseTime(t, "No/Zone"), t);
 });
 
+test("TVs that are on are listed first", () => {
+  const h = hass();
+  h.states["media_player.tv"] = s("on", { device_class: "tv" }); h.states["media_player.tv2"] = s("off", { device_class: "tv" }); h.states["media_player.tv3"] = s("unavailable", { device_class: "tv" });
+  h.states["media_player.tv4"] = s("playing", { device_class: "tv", media_title: "Film" }); h.states["media_player.tv5"] = s("standby", { device_class: "tv" });
+  assert.deepEqual(happening(h, cfg).map((x) => x.text), ["On", "Film", "Battery 9%", "Song · Band", "3 new · tap to clear"]);
+});
+
 test("the remote of a TV", () => {
   const tv = (platform, state, extra = {}) => ({
     states: { "media_player.tv": s(state, { supported_features: 128, volume_level: 0.274, ...extra }), "remote.tv": s(state), "media_player.tv_cast": s("paused", { media_title: "Film", app_name: "YouTube", entity_picture: "/p" }), "remote.other": s("on") },
