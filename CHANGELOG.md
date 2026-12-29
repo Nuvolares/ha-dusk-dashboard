@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.0 — 2026-12-29
+
+- TV page: with `floor` it shows that floor of the house, cut open, next to its cards; the rooms light up with the real lights. Needs the floor pictures of `picture_pack`.
+
 ## 0.24.0 — 2026-12-29
 
 - The pages for TVs can have a dashboard of their own: `tv_dashboard` in the home page's options names it. One view per TV, each with its `room`: the page shows the music of that room, and the TV remote sends each TV its own page.

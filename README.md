@@ -71,6 +71,7 @@ Options on the `home` page apply to all pages. All are optional.
 | `extra` | More switches to show in their room. Plugs and wall switches are there by themselves; the label `show_in_room` (or `show_label`) does the same as `extra` |
 | `names` | `entity: name`, to rename something here only |
 | `room` | For the page `tv`: the area of the TV. The page shows the music there, and the TV remote sends this page to the TV in that room |
+| `floor` | For the page `tv`: the id of a floor, e.g. `first_floor`. The page shows this floor's picture from `picture_pack` next to the cards instead of the house behind them |
 | `tv_dashboard` | On the home page: address of a dashboard that holds only pages for TVs, one view per TV, e.g. `my-tvs`. Its cards need `page: tv`, `room` and `dashboard` |
 | `tv_cameras`, `tv_hold`, `tv_calendars` | For the page `tv`: which cameras count (default: `main_cameras`), for how many seconds a doorbell fills the screen (default 90; what cameras see is only a short message), and which calendars to list (default: all). Put the page in a view with `subview: true` to keep it out of the menu, and set `dashboard` to the dashboard's address, e.g. `casa-dusk`; a TV needs it to find the settings of the home page |
 | `tv_apps` | App buttons on the TV remote: list of `name`, `icon`, `app` (a link such as `netflix://`; app ids are refused by many TVs). Default: YouTube, Netflix, Prime Video, Disney+; `[]` for none |

@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.24.0";
+const VERSION = "0.25.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -534,6 +534,12 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 [data-s="thouse"] .tr { min-height: 42px; } .tr.many .t span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow: hidden; line-height: 1.2; }
 .tmu { display: flex; align-items: center; gap: 18px; margin-top: 4px; } .tmu .cv { position: relative; flex: none; display: grid; place-items: center; width: 126px; height: 126px; border-radius: 14px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 10px 26px rgba(0,0,0,.4); } .tmu .cv ha-icon { --mdc-icon-size: 48px; color: var(--gold); } .tmu .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .tmu .t { min-width: 0; } .tmu b, .tmu .t span { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; overflow-wrap: anywhere; } .tmu b { -webkit-line-clamp: 3; font-size: 22px; line-height: 1.18; font-weight: 600; } .tmu .t span { -webkit-line-clamp: 2; margin-top: 6px; font-size: 17px; line-height: 1.25; color: #c3cbd5; }
 .tpos { margin-top: auto; } .tpos > div { height: 5px; border-radius: 3px; background: rgba(255,255,255,.2); overflow: hidden; } .tpos > div i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #ffe7a3, var(--gold2)); } .tpos p { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: 15px; color: #c3cbd5; font-variant-numeric: tabular-nums; }
+.flo { display: none; } .pl .flo { display: block; position: absolute; transition: opacity .5s; } .pl.ev .flo { opacity: 0; } .flo .fr::after { display: none; } .flo .fr > img { object-fit: fill; }
+.tvp.pl .bg { background: radial-gradient(circle at 69% 50%, #22304d, #0d1524 62%, #080d17); } .tvp.pl:not(.ev) .bg::after { display: none; }
+.pl .tvh { position: relative; width: 470px; } .pl .tck b { font-size: 80px; } .pl .tck b small { font-size: 29px; } .pl .tck span { font-size: 21px; } .pl .twx { position: absolute; right: 0; top: 4px; } .pl .twx .n { font-size: 54px; } .pl .twx .n ha-icon { --mdc-icon-size: 48px; } .pl .twx p { font-size: 17px; margin-top: 14px; }
+.pl .tban { position: absolute; z-index: 1; top: 0; right: 0; width: 376px; margin: 0; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; gap: 8px; } .pl .tban div { padding: 8px 15px; font-size: 16.5px; line-height: 1.2; gap: 10px; } .pl .tban ha-icon { --mdc-icon-size: 21px; flex: none; }
+.pl .tvw { width: 470px; grid-template-columns: minmax(0, 1fr); grid-template-rows: 196px 156px 140px; gap: 12px; } .pl .tvw .panel { height: auto; min-height: 0; padding: 10px 20px; } .pl .tvw .fit { gap: 0; } .pl .tduo .sld { inset: 10px 20px; } .pl .tduo .dots { top: 22px; } .pl .tvw .ph { margin-bottom: 0; } .pl .tr .t span { line-height: 1.2; } .pl .tvw .tr { min-height: 40px; } .pl .tr.many .t span { -webkit-line-clamp: 2; }
+.pl .tmu { margin-top: 2px; align-items: flex-start; } .pl .tmu .cv { width: 98px; height: 98px; } .pl .tmu b { -webkit-line-clamp: 2; font-size: 19px; } .pl .tmu .t span { -webkit-line-clamp: 1; margin-top: 2px; font-size: 15px; } .pl .tpos { position: absolute; left: 116px; right: 0; bottom: 0; } .pl .tpos p { margin-top: 2px; font-size: 13px; line-height: 1.2; }
 .tgo { position: absolute; z-index: 5; top: 26px; left: 50%; translate: -50% 0; display: flex; gap: 10px; padding: 8px; border-radius: 18px; background: rgba(28,30,35,.94); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; } .tvp.go .tgo { opacity: 1; visibility: visible; } .tgo .b { width: auto; padding: 0 18px; white-space: nowrap; font-size: 17px; cursor: pointer; }
 .tcam { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; align-items: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; } .tvp.ev .tcam { opacity: 1; visibility: visible; } .tvp.ev .tvh, .tvp.ev .tban, .tvp.ev .tvw { visibility: hidden; }
 .tcam .cam { height: auto; aspect-ratio: 16/9; border-radius: 22px; border: 2px solid rgba(255,255,255,.18); box-shadow: 0 24px 70px rgba(0,0,0,.55); } .tcam .ring { position: relative; } .tcam .ring .cam { border: 4px solid var(--gold2); } .tcam .ring::after { content: ""; position: absolute; inset: 0; border-radius: 22px; border: 4px solid #ffe7a3; box-shadow: 0 0 34px rgba(242,206,120,.75); animation: glow 1.4s ease-in-out infinite alternate; pointer-events: none; } @keyframes glow { from { opacity: 0; } } .tinf .k { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; } .tinf .k ha-icon { --mdc-icon-size: 40px; } .tinf h2 { margin: 18px 0 4px; font-size: 38px; line-height: 1.08; font-weight: 600; letter-spacing: -1px; } .tinf p { margin: 0; font-size: 23px; font-weight: 500; color: #dbe1e8; } .tinf ul { list-style: none; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,.2); font-size: 17px; line-height: 1.75; color: #c3cbd5; } .tinf time { font-variant-numeric: tabular-nums; margin-right: 10px; color: var(--ink); }
@@ -1274,7 +1280,7 @@ class DuskDashboardCard extends Base {
     if (!this._built) this._build();
     const h = this._hass, c = this.c, now = houseTime(), st = h.states;
     if (c.page === "tv") {
-      this._back(h, c, now);
+      if (!this._plan(h, c, now)) this._back(h, c, now);
       this._p_tv(h, c, now);
       if (this._refit) { this._refit = false; this._fitAll(); }
       return;
@@ -1293,6 +1299,18 @@ class DuskDashboardCard extends Base {
     if (this._refit) { this._refit = false; this._fitAll(); }
   }
 
+  /** The TV page with a floor of the house next to its cards (option "floor"). False without a picture of that floor. */
+  _plan(h, c, now) {
+    const f = c.floor && floorPack()?.list.find((x) => x.id === c.floor), app = this.shadowRoot.querySelector(".app"), el = this.shadowRoot.querySelector(".flo");
+    app.classList.toggle("pl", !!f);
+    if (!f) return !!c.floor && !this._ready(); // the pictures are not known yet: wait instead of showing the house for a moment
+    const [x0, y0, x1, y1] = f.box, [vx, vy, vw, vh] = f.view || [0, 0, 1000, (1000 * (floorPack().size?.[1] || 925)) / (floorPack().size?.[0] || 1000)], [bx, by, bw, bh] = [516, -4, 680, 660];
+    const s = Math.min(bw / (x1 - x0), bh / (y1 - y0)), x = bx + bw / 2 - (s * (x0 + x1)) / 2, y = by + bh / 2 - (s * (y0 + y1)) / 2;
+    Object.assign(el.style, { left: `${x + s * vx}px`, top: `${y + s * vy}px`, width: `${s * vw}px`, height: `${s * vh}px` });
+    this._art(el, floorArt(h, c, f, houseModel(h, c).flatMap((q) => q.rooms), phaseOf(h.states["sun.sun"], now)), () => "");
+    return true;
+  }
+
   /** The house behind everything. */
   _back(h, c, now) {
     const st = h.states, front = !c.photo && [this._phone && "frontp", "front"].find((x) => ART[x]);
@@ -1308,7 +1326,7 @@ class DuskDashboardCard extends Base {
     this._emb = [];
     this._wxCard = null;
     if (c.page === "tv") {
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="flo"></div><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
         <div class="tvw"><div class="panel" data-s="thouse"></div><div class="panel tduo"><div class="sld" data-s="tnow"></div><div class="sld" data-s="tmus"></div><div class="dots"><i></i><i></i></div></div><div class="panel" data-s="tcal"></div></div><div class="tcam" data-s="tcam"></div></div><nav class="tgo" data-s="tgo"></nav></div>`;
       this._built = true;
       const page = this.shadowRoot.querySelector(".app"), show = () => { // in a browser: a way out, for a few seconds after a touch; a TV never sees it
