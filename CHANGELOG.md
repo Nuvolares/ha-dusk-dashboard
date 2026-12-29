@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.27.1 — 2026-12-29
+
+- TV page: a smoother change between the music and the house. One page goes out of focus, then the other comes into focus, instead of both showing through each other. The next song comes into focus the same way.
+
 ## 0.27.0 — 2026-12-29
 
 - TV page: while music plays in the TV's room, a page with a large cover, title, artist and progress takes turns with the page of the house: 40 seconds the music, 20 seconds the house. A new song is shown at once. Behind it is the same picture of the house, out of focus.
