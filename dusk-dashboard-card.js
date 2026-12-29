@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.21.1";
+const VERSION = "0.22.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -244,6 +244,20 @@ export function attention(hass, cfg) {
     else if (dom(id) === "cover" && ["garage", "door", "gate"].includes(c) && s.state !== "closed" && !GONE.includes(s.state)) out.push({ id, text: s.state[0].toUpperCase() + s.state.slice(1), icon: "mdi:garage-open-variant", rank: 1 });
   }
   return out.sort((a, b) => a.rank - b.rank);
+}
+
+/** The same in a few lines, for a card with little room: several open doors and windows are one line that names them. */
+export function attentionLines(hass, cfg) {
+  const all = attention(hass, cfg), out = [], name = (x) => nameOf(hass, cfg, x.id, false);
+  const kind = (x) => (x.rank === 0 ? x.text : dom(x.id) === "lock" ? x.text : "Open"), groups = [...new Set(all.map(kind))];
+  const sort = (x) => (dom(x.id) === "cover" || hass.states[x.id].attributes.device_class === "garage_door" ? 0 : hass.states[x.id].attributes.device_class === "window" ? 2 : 1);
+  for (const g of groups) {
+    const l = all.filter((x) => kind(x) === g).sort((a, b) => sort(a) - sort(b));
+    if (l.length === 1) { out.push({ ...l[0], title: name(l[0]), text: l[0].text }); continue; }
+    const n = [2, 1, 0].map((k) => l.filter((x) => sort(x) === k).length), say = (c, one) => c && `${c} ${one}${c > 1 ? "s" : ""}`;
+    out.push({ ...l[0], many: true, title: g === "Open" ? `${[say(n[0], "window"), say(n[1], "door"), say(n[2], "garage")].filter(Boolean).join(", ")} open` : `${g}: ${l.length}`, text: l.map(name).join(", ") });
+  }
+  return out;
 }
 
 /** Things the overview can't vouch for: sensors of the shell that don't report. */
@@ -509,10 +523,15 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .tvs { position: absolute; inset: 34px 44px; display: flex; flex-direction: column; transition: translate 3s; text-shadow: 0 2px 14px rgba(0,0,0,.55); } .tvs .panel { text-shadow: none; background: linear-gradient(135deg, rgba(58,61,66,.82), rgba(28,30,35,.88)); }
 .tvh { display: flex; justify-content: space-between; align-items: flex-start; } .tck b { display: block; font-size: 92px; line-height: .95; font-weight: 400; letter-spacing: -4px; font-variant-numeric: tabular-nums; } .tck b small { font-size: 34px; letter-spacing: -1px; margin-left: 8px; } .tck span { display: block; margin-top: 8px; font-size: 25px; font-weight: 500; }
 .twx { text-align: right; } .twx .n { display: flex; align-items: center; justify-content: flex-end; gap: 14px; font-size: 64px; line-height: 1; letter-spacing: -2px; } .twx .n ha-icon { --mdc-icon-size: 58px; color: var(--gold); } .twx p { margin: 9px 0 0; font-size: 21px; font-weight: 500; }
-.tban { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .tban div { display: flex; align-items: center; gap: 12px; padding: 11px 20px; border-radius: 14px; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; font-size: 20px; font-weight: 600; text-shadow: none; } .tban div.ur { background: linear-gradient(105deg, #ffc3a0, #e58a5c); } .tban span { font-weight: 500; }
+.tban { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .tban div { display: flex; align-items: center; gap: 12px; padding: 11px 20px; border-radius: 14px; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; font-size: 20px; font-weight: 600; text-shadow: none; } .tban div.ur { background: linear-gradient(105deg, #ffc3a0, #e58a5c); } .tban div.sn { background: linear-gradient(135deg, rgba(58,61,66,.82), rgba(28,30,35,.88)); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); } .tban .sn ha-icon { color: var(--gold2); } .tban .sn span { color: rgba(255,255,255,.72); } .tban span { font-weight: 500; }
 .tvw { margin-top: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .tvw .panel { height: 268px; padding: 16px 20px; display: flex; flex-direction: column; } .tvw .ph { font-size: 21px; flex: none; margin-bottom: 6px; } .tvw .ph ha-icon { --mdc-icon-size: 25px; }
 .tr { display: flex; align-items: center; gap: 14px; min-height: 46px; min-width: 0; } .tr > ha-icon { --mdc-icon-size: 27px; flex: none; color: #dfe5ec; } .tr .t { flex: 1; min-width: 0; } .tr .t b { font-size: 18.5px; font-weight: 600; line-height: 1.2; } .tr .t span { font-size: 15.5px; margin: 0; color: #c3cbd5; } .tr.ok > ha-icon { color: var(--ok); } .tr.warn > ha-icon, .tr.warn .t b { color: var(--warn); } .tr.bad > ha-icon, .tr.bad .t b { color: var(--bad); } .tr.gold > ha-icon { color: var(--gold); } .tr > em { font-style: normal; font-size: 18.5px; font-weight: 600; font-variant-numeric: tabular-nums; } .tr > em i { font-style: normal; font-weight: 500; color: var(--mut); }
 .tvw .fit { display: flex; flex-direction: column; gap: 2px; } .tvw .b.more { justify-content: flex-start; padding: 0 0 0 41px; font-size: 16px; min-height: 30px; } .tvw .empty { font-size: 18px; }
+.tduo { position: relative; } .tduo .sld { position: absolute; inset: 16px 20px; display: flex; flex-direction: column; transition: opacity .8s, visibility .8s; } .tduo:not(.mu) .sld + .sld, .tduo.mu .sld:first-child { opacity: 0; visibility: hidden; }
+.tduo .dots { position: absolute; top: 26px; right: 20px; display: none; gap: 7px; } .tduo.two .dots { display: flex; } .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.28); transition: background .8s; } .tduo:not(.mu) .dots i:first-child, .tduo.mu .dots i:last-child { background: var(--gold); } .tduo.two .ph { padding-right: 34px; }
+[data-s="thouse"] .tr { min-height: 42px; } .tr.many .t span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow: hidden; line-height: 1.2; }
+.tmu { display: flex; align-items: center; gap: 18px; margin-top: 4px; } .tmu .cv { position: relative; flex: none; display: grid; place-items: center; width: 126px; height: 126px; border-radius: 14px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 10px 26px rgba(0,0,0,.4); } .tmu .cv ha-icon { --mdc-icon-size: 48px; color: var(--gold); } .tmu .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .tmu .t { min-width: 0; } .tmu b, .tmu .t span { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; overflow-wrap: anywhere; } .tmu b { -webkit-line-clamp: 3; font-size: 22px; line-height: 1.18; font-weight: 600; } .tmu .t span { -webkit-line-clamp: 2; margin-top: 6px; font-size: 17px; line-height: 1.25; color: #c3cbd5; }
+.tpos { margin-top: auto; } .tpos > div { height: 5px; border-radius: 3px; background: rgba(255,255,255,.2); overflow: hidden; } .tpos > div i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #ffe7a3, var(--gold2)); } .tpos p { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: 15px; color: #c3cbd5; font-variant-numeric: tabular-nums; }
 .tcam { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; align-items: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; } .tvp.ev .tcam { opacity: 1; visibility: visible; } .tvp.ev .tvh, .tvp.ev .tban, .tvp.ev .tvw { visibility: hidden; }
 .tcam .cam { height: auto; aspect-ratio: 16/9; border-radius: 22px; border: 2px solid rgba(255,255,255,.18); box-shadow: 0 24px 70px rgba(0,0,0,.55); } .tcam .ring { position: relative; } .tcam .ring .cam { border: 4px solid var(--gold2); } .tcam .ring::after { content: ""; position: absolute; inset: 0; border-radius: 22px; border: 4px solid #ffe7a3; box-shadow: 0 0 34px rgba(242,206,120,.75); animation: glow 1.4s ease-in-out infinite alternate; pointer-events: none; } @keyframes glow { from { opacity: 0; } } .tinf .k { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; } .tinf .k ha-icon { --mdc-icon-size: 40px; } .tinf h2 { margin: 18px 0 4px; font-size: 38px; line-height: 1.08; font-weight: 600; letter-spacing: -1px; } .tinf p { margin: 0; font-size: 23px; font-weight: 500; color: #dbe1e8; } .tinf ul { list-style: none; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,.2); font-size: 17px; line-height: 1.75; color: #c3cbd5; } .tinf time { font-variant-numeric: tabular-nums; margin-right: 10px; color: var(--ink); }
 /* TV remote */
@@ -621,16 +640,35 @@ export function artFiles(name) {
   return [["", own], ...Object.entries(a.more || {})].flatMap(([v, l]) => [...PHASES.map((p) => `${name}${v}-${p}`), ...l.map((k) => `${name}${v}+${k}`)]);
 }
 
-/** The TV page: which camera to show large right now. {id, cam, type, t} or null. A ring goes before anything else a camera sees.
-    tv_cameras (or the main cameras) say which cameras count; tv_hold is how long, in seconds. */
-export function tvEvent(hass, cfg, now = Date.now()) {
-  const only = cfg.tv_cameras || cfg.main_cameras, hold = (Number(cfg.tv_hold) || 60) * 1000, l = [];
+/** The TV page: what doorbells and cameras reported lately, newest first: [{id, cam, type, t, ring}].
+    tv_cameras (or the main cameras) say which cameras count. */
+function tvReports(hass, cfg, now) {
+  const only = cfg.tv_cameras || cfg.main_cameras, l = [];
   for (const id of eventIds(hass, cfg)) {
-    const s = hass.states[id], t = Date.parse(s.state), type = s.attributes.event_type, cam = cameraOf(hass, cfg, id), ring = type === "ring" || type === "doorbell";
-    if (!t || !type || ["package_stranded", "sound"].includes(type) || !cam || (only && !only.includes(cam))) continue;
-    if (now - t < (ring ? hold * 1.5 : hold) && now - t > -3e4) l.push({ id, cam, type, t, ring });
+    const s = hass.states[id], t = Date.parse(s.state), type = s.attributes.event_type, cam = cameraOf(hass, cfg, id);
+    if (!t || !type || ["package_stranded", "sound"].includes(type) || !cam || (only && !only.includes(cam)) || now - t <= -3e4) continue;
+    l.push({ id, cam, type, t, ring: type === "ring" || type === "doorbell" });
   }
-  return l.sort((a, b) => b.ring - a.ring || b.t - a.t)[0] || null;
+  return l.sort((a, b) => b.t - a.t);
+}
+/** The camera that fills the screen, or null. Only a doorbell does that; tv_hold is how long, in seconds. */
+export function tvEvent(hass, cfg, now = Date.now()) {
+  return tvReports(hass, cfg, now).find((e) => e.ring && now - e.t < (Number(cfg.tv_hold) || 90) * 1000) || null;
+}
+/** What cameras saw in the last five minutes, for a message: the newest per camera. */
+export function tvSeen(hass, cfg, now = Date.now(), max = 3) {
+  const cams = new Set();
+  return tvReports(hass, cfg, now).filter((e) => now - e.t < 3e5 && !cams.has(e.cam) && cams.add(e.cam)).slice(0, max);
+}
+/** The TV page: music in the room of the TV that shows the page, {id, room, title, sub, pic, pos, len} or null; pos and len in seconds.
+    When no TV shows it (the page in a browser), the rooms of all TVs that could count. */
+export function tvMusic(hass, cfg, now = Date.now()) {
+  const tvs = Object.keys(hass.states).filter((i) => dom(i) === "media_player").map((i) => ({ i, r: tvRemote(hass, cfg, i) })).filter((x) => x.r?.cast);
+  const showing = tvs.filter((x) => x.r.shows), rooms = (showing.length ? showing : tvs).map((x) => areaOf(hass, x.i)).filter(Boolean), own = tvs.flatMap((x) => [x.i, x.r.cast]);
+  const id = Object.keys(hass.states).find((i) => dom(i) === "media_player" && hass.states[i].state === "playing" && hass.states[i].attributes.media_title && hass.states[i].attributes.device_class !== "tv" && !own.includes(i) && !isHidden(hass, cfg, i) && rooms.includes(areaOf(hass, i)));
+  if (!id) return null;
+  const a = hass.states[id].attributes, len = Number(a.media_duration) || 0, at = Date.parse(a.media_position_updated_at);
+  return { id, room: hass.areas?.[areaOf(hass, id)]?.name || "", title: a.media_title, sub: a.media_artist || a.media_album_name || "", pic: a.entity_picture || "", len, pos: len && a.media_position != null ? Math.max(0, Math.min(len, Number(a.media_position) + (at ? (now - at) / 1000 : 0))) : null };
 }
 /** The next entries of all calendars. The same entry in two calendars is one line. */
 export function agenda(lists, now, tz, max = 4) {
@@ -1073,7 +1111,8 @@ class DuskDashboardCard extends Base {
     clearInterval(this._clock);
     clearInterval(this._camT);
     clearInterval(this._evT);
-    this._evT = this._evKey = null;
+    clearInterval(this._muT);
+    this._evT = this._evKey = this._muT = null;
     window.removeEventListener("resize", this._fit);
     for (const e of ["dusk-show", "dusk-reset"]) window.removeEventListener(e, this._ev);
     this._wo?.disconnect();
@@ -1256,7 +1295,7 @@ class DuskDashboardCard extends Base {
     this._wxCard = null;
     if (c.page === "tv") {
       this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
-        <div class="tvw"><div class="panel" data-s="thouse"></div><div class="panel" data-s="tnow"></div><div class="panel" data-s="tcal"></div></div><div class="tcam" data-s="tcam"></div></div></div>`;
+        <div class="tvw"><div class="panel" data-s="thouse"></div><div class="panel tduo"><div class="sld" data-s="tnow"></div><div class="sld" data-s="tmus"></div><div class="dots"><i></i><i></i></div></div><div class="panel" data-s="tcal"></div></div><div class="tcam" data-s="tcam"></div></div></div>`;
       this._built = true;
       return this._size();
     }
@@ -1707,7 +1746,7 @@ class DuskDashboardCard extends Base {
     const row = (icon, title, sub = "", cls = "", end = "") => `<div class="tr ${cls}">${ic(icon)}<span class="t"><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span>${end}</div>`;
     const list = (rows) => `<div class="fit">${rows.join("")}<div class="b more" hidden></div></div>`;
     const time = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: tz });
-    // a camera takes over
+    // the doorbell takes over
     const ev = tvEvent(h, c), was = app.classList.contains("ev");
     app.classList.toggle("ev", !!ev);
     const said = (e) => SEEN[e.type] || [cap(e.type), "mdi:motion-sensor"];
@@ -1733,25 +1772,54 @@ class DuskDashboardCard extends Base {
     this._forecast(h, c);
     const date = new Date().toLocaleDateString("en-CA", { timeZone: tz }), fc = this._fc || [], today = fc.find((d) => d.datetime.slice(0, 10) === date); // the date as written: it is a day, not a moment
     this._slot("twx", w && !GONE.includes(w.state) ? `<div class="n">${ic("mdi:" + (WX[w.state] || "thermometer"))}${w.attributes.temperature == null ? "–" : Math.round(w.attributes.temperature)}°</div><p>${esc(sky(w.state))}${today?.temperature != null ? ` · ${Math.round(today.temperature)}°${today.templow != null ? ` / ${Math.round(today.templow)}°` : ""}` : ""}</p>` : "");
-    this._slot("tban", inbox(h, c).filter((x) => !x.reset).slice(0, 3).map((x) => `<div class="${x.urgent ? "ur" : ""}">${ic(x.icon)}${esc(x.name)}<span>${esc(x.text)}</span></div>`).join(""));
+    this._slot("tban", inbox(h, c).filter((x) => !x.reset).slice(0, 3).map((x) => `<div class="${x.urgent ? "ur" : ""}">${ic(x.icon)}${esc(x.name)}<span>${esc(x.text)}</span></div>`).join("")
+      + tvSeen(h, c).map((e) => `<div class="sn">${ic(said(e)[1])}${esc(said(e)[0])}<span>${esc(nameOf(h, c, e.cam, false))} · ${esc(time(e.t))}</span></div>`).join(""));
     // the house
-    const al = st[c.alarm], armed = al?.state.startsWith("armed"), bad = ["triggered", "pending"].includes(al?.state), att = attention(h, c), mute = silent(h, c), rows = [];
+    const al = st[c.alarm], armed = al?.state.startsWith("armed"), bad = ["triggered", "pending"].includes(al?.state), att = attentionLines(h, c), mute = silent(h, c), rows = [];
     if (al) rows.push(row(bad ? "mdi:shield-alert" : armed ? "mdi:shield-lock" : "mdi:shield-off-outline", GONE.includes(al.state) ? "Alarm unavailable" : al.state === "disarmed" ? "Alarm off" : bad ? "Alarm!" : cap(al.state), "", bad ? "bad" : armed ? "gold" : ""));
-    if (att.length) for (const x of att) rows.push(row(x.icon, nameOf(h, c, x.id, false), x.text, x.rank ? "warn" : "bad"));
+    if (att.length) for (const x of att) rows.push(row(x.icon, x.title, x.text, `${x.rank ? "warn" : "bad"}${x.many ? " many" : ""}`));
     else rows.push(row(mute.length ? "mdi:lock-question" : "mdi:lock-check-outline", mute.length ? "Nothing open" : "Everything closed and locked", mute.length ? `${mute.length} sensor${mute.length > 1 ? "s aren't" : " isn't"} reporting` : "", mute.length ? "" : "ok"));
     const warm = this._climates().filter((i) => st[i].attributes.current_temperature != null);
-    if (warm.length) rows.push(row("mdi:thermometer", warm.map((i) => `${Math.round(st[i].attributes.current_temperature)}°`).join("  ·  "), warm.map((i) => nameOf(h, c, i, false).replace(/ thermostat$/i, "")).join(" · ")));
+    if (warm.length && (att.length < 2 || (att.length < 3 && !att.some((x) => x.many)))) rows.push(row("mdi:thermometer", warm.map((i) => `${Math.round(st[i].attributes.current_temperature)}°`).join("  ·  "), warm.map((i) => nameOf(h, c, i, false).replace(/ thermostat$/i, "")).join(" · ")));
     this._slot("thouse", `<div class="ph">${ic("mdi:shield-home-outline")}${esc(c.name || "House")}</div>${list(rows)}`);
     // what is on
     const on = lightsOn(h, c), rooms = [...new Set(on.map((i) => h.areas?.[c.rooms?.[i] || areaOf(h, i)]?.name || nameOf(h, c, i, false)))];
-    const now2 = happening(h, c).filter((x) => !x.reset && !x.shows && !/battery/.test(x.icon) && !(c.notices || []).some((n) => n.entity === x.id)).map((x) => row(x.icon, x.name || nameOf(h, c, x.id, false), x.text));
-    if (on.length) now2.unshift(row("mdi:lightbulb-on-outline", `${on.length} light${on.length > 1 ? "s" : ""} on`, rooms.join(", "), "gold"));
+    const mu = tvMusic(h, c), now2 = happening(h, c).filter((x) => x.id !== mu?.id && !x.reset && !x.shows && !/battery/.test(x.icon) && !(c.notices || []).some((n) => n.entity === x.id)).map((x) => row(x.icon, x.name || nameOf(h, c, x.id, false), x.text));
+    if (on.length) now2.unshift(row("mdi:lightbulb-on-outline", `${on.length} light${on.length > 1 ? "s" : ""} on`, rooms.join(", "), "gold many"));
     this._slot("tnow", `<div class="ph">${ic("mdi:pulse")}Right now</div>${now2.length ? list(now2) : `<div class="empty">All quiet. Nothing is on.</div>`}`);
+    this._music(mu, now2.length > 0);
     // what comes next: the calendar, or the weather when nothing is planned
     this._loadAgenda(h, c);
     const ag = agenda(this._cal || [], Date.now(), tz), key = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: tz }), day = (t) => (key(t) === key(Date.now()) || t < Date.now() ? "Today" : key(t) === key(Date.now() + 864e5) ? "Tomorrow" : new Date(t).toLocaleDateString([], { weekday: "long", timeZone: tz }));
     this._slot("tcal", ag.length ? `<div class="ph">${ic("mdi:calendar-outline")}Coming up</div>${list(ag.map((e) => row(e.day ? "mdi:calendar-blank-outline" : "mdi:clock-outline", e.name, `${day(e.t)}${e.day ? "" : `, ${time(e.t)}`}`)))}`
       : `<div class="ph">${ic("mdi:weather-partly-cloudy")}The next days</div>${list(fc.filter((d) => d.datetime.slice(0, 10) > date).slice(0, 4).map((d) => row("mdi:" + (WX[d.condition] || "weather-cloudy"), new Date(`${d.datetime.slice(0, 10)}T12:00:00Z`).toLocaleDateString([], { weekday: "long", timeZone: "UTC" }), d.precipitation_probability ? `${Math.round(d.precipitation_probability)}% rain` : sky(d.condition), "", `<em>${Math.round(d.temperature)}° <i>${d.templow != null ? `${Math.round(d.templow)}°` : ""}</i></em>`)))}`);
+  }
+
+  /** Music in the TV's room takes turns with "Right now", 20 seconds each; when nothing else is on it stays. */
+  _music(mu, turns) {
+    const box = this.shadowRoot.querySelector(".tduo");
+    this._mu = mu;
+    this._muTurns = turns;
+    if (!mu) {
+      clearInterval(this._muT);
+      this._muT = null;
+      return box.classList.remove("mu", "two"); // the slide keeps its content while it fades
+    }
+    const pic = mu.pic ? this._hass.hassUrl?.(mu.pic) || mu.pic : "";
+    this._slot("tmus", `<div class="ph">${ic("mdi:music")}${esc(mu.room || "Music")}</div><div class="tmu"><span class="cv">${ic("mdi:music")}${pic ? `<img alt="" src="${esc(pic)}" onerror="this.remove()">` : ""}</span><div class="t"><b>${esc(mu.title)}</b>${mu.sub ? `<span>${esc(mu.sub)}</span>` : ""}</div></div>${mu.pos != null ? `<div class="tpos"><div><i></i></div><p><span></span><span></span></p></div>` : ""}`);
+    if (!this._muT) { this._muAt = Date.now(); this._muT = setInterval(() => this._musicTick(), 1000); }
+    this._musicTick();
+  }
+  _musicTick() {
+    const mu = this._hass && this._mu && tvMusic(this._hass, this.c), box = this.shadowRoot.querySelector(".tduo"), p = box?.querySelector(".tpos");
+    if (!mu || !box) return;
+    box.classList.toggle("two", this._muTurns);
+    box.classList.toggle("mu", !this._muTurns || Math.floor((Date.now() - this._muAt) / 2e4) % 2 === 0);
+    if (!p || mu.pos == null) return;
+    const mmss = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`, [a, b] = p.querySelectorAll("span");
+    p.querySelector("i").style.width = `${(mu.pos / mu.len) * 100}%`;
+    a.textContent = mmss(mu.pos);
+    b.textContent = mmss(mu.len);
   }
 
   async _loadAgenda(h, c) {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tvEvent, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -421,13 +421,32 @@ test("TVs that are on are listed first", () => {
 test("the TV page shows the camera that saw something", () => {
   const now = Date.parse("2026-01-01T12:00:00Z"), at = (sec) => new Date(now - sec * 1000).toISOString(), types = { event_types: ["person", "ring"] };
   const h = (a, b, type = "person") => ({ states: { "event.a": s(at(a), { ...types, event_type: type }), "event.b": s(at(b), { ...types, event_type: "person" }), "camera.a": s("idle"), "camera.b": s("idle") }, entities: { "event.a": { device_id: "a" }, "camera.a": { device_id: "a" }, "event.b": { device_id: "b" }, "camera.b": { device_id: "b" } }, areas: {} });
-  assert.equal(tvEvent(h(20, 5), {}, now).cam, "camera.b");
-  assert.equal(tvEvent(h(20, 5, "ring"), {}, now).cam, "camera.a"); // the doorbell goes first
-  assert.equal(tvEvent(h(80, 70, "ring"), {}, now).cam, "camera.a"); // and stays longer
-  assert.equal(tvEvent(h(80, 70), {}, now), null);
-  assert.equal(tvEvent(h(80, 5), { tv_cameras: ["camera.a"] }, now), null);
-  assert.equal(tvEvent(h(5, 80, "package_stranded"), {}, now), null);
-  assert.equal(tvEvent(h(80, 70), { tv_hold: 75 }, now).cam, "camera.b");
+  assert.equal(tvEvent(h(20, 5), {}, now), null); // motion changes nothing
+  assert.equal(tvEvent(h(80, 5, "ring"), {}, now).cam, "camera.a");
+  assert.equal(tvEvent(h(95, 5, "ring"), {}, now), null);
+  assert.equal(tvEvent(h(95, 5, "ring"), { tv_hold: 120 }, now).cam, "camera.a");
+  assert.equal(tvEvent(h(5, 5, "ring"), { tv_cameras: ["camera.b"] }, now), null);
+  assert.deepEqual(tvSeen(h(20, 5), {}, now).map((e) => e.cam), ["camera.b", "camera.a"]);
+  assert.deepEqual(tvSeen(h(20, 400), {}, now).map((e) => e.cam), ["camera.a"]);
+  assert.deepEqual(tvSeen(h(5, 400, "package_stranded"), {}, now), []);
+});
+
+test("several open doors and windows are one line", () => {
+  const w = (n, c) => s("on", { friendly_name: n, device_class: c }), one = { states: { "binary_sensor.a": w("Window A", "window") }, entities: {}, areas: {} };
+  assert.deepEqual(attentionLines(one, {}).map((x) => [x.title, x.text]), [["Window A", "Open"]]);
+  const h = { states: { ...one.states, "binary_sensor.b": w("Window B", "window"), "binary_sensor.d": w("Back Door", "door"), "cover.g": s("opening", { friendly_name: "Garage", device_class: "garage" }), "lock.f": s("unlocked", { friendly_name: "Front Lock" }), "binary_sensor.l": w("Sink", "moisture") }, entities: {}, areas: {} };
+  assert.deepEqual(attentionLines(h, {}).map((x) => [x.title, x.text]), [["Sink", "Water detected"], ["2 windows, 1 door, 1 garage open", "Garage, Back Door, Window A, Window B"], ["Front Lock", "Unlocked"]]);
+});
+
+test("the TV page shows the music of its own room", () => {
+  const now = Date.parse("2026-01-01T12:00:00Z"), song = { media_title: "Song", media_artist: "Band", media_duration: 200, media_position: 30, media_position_updated_at: "2026-01-01T11:59:50Z" };
+  const h = (den, gym, app = "A078F6B0") => ({ states: { "media_player.tv": s("on", { device_class: "tv" }), "remote.tv": s("on"), "media_player.tv_cast": s("playing", { app_id: app, media_title: "x" }), "media_player.den": s(den, song), "media_player.gym": s(gym, song) },
+    entities: { "media_player.tv": { platform: "androidtv_remote", device_id: "a", area_id: "den" }, "remote.tv": { device_id: "a" }, "media_player.tv_cast": { platform: "cast", device_id: "b", area_id: "den" }, "media_player.den": { area_id: "den" }, "media_player.gym": { area_id: "gym" } },
+    devices: { a: { model: "M" }, b: { model: "M" } }, areas: { den: { name: "Den" }, gym: { name: "Gym" } } });
+  const m = tvMusic(h("playing", "playing"), {}, now);
+  assert.deepEqual([m.id, m.room, m.title, m.sub, m.pos, m.len], ["media_player.den", "Den", "Song", "Band", 40, 200]);
+  assert.equal(tvMusic(h("paused", "playing"), {}, now), null); // other rooms stay in the list
+  assert.equal(tvMusic(h("playing", "idle", "other"), {}, now).id, "media_player.den"); // no TV shows it: a browser
 });
 
 test("the next calendar entries", () => {

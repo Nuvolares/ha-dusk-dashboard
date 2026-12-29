@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.22.0 — 2026-12-28
+
+- TV page: only a doorbell fills the screen now. What cameras see is a small message under the clock, for five minutes, the newest per camera.
+- TV page: music playing in the room of the TV takes turns with "Right now", 20 seconds each, with cover, title, artist and progress. When nothing else is on, the music stays.
+- TV page: several open doors and windows are one line that counts and names them.
+- `tv_hold` is now how long the doorbell stays, 90 seconds by default.
+
 ## 0.21.1 — 2026-12-28
 
 - TV page: when the doorbell rings only the frame glows; the picture itself no longer gets brighter and darker.
