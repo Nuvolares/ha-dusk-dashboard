@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.28.0 — 2026-12-29
+
+- TV pages: the house behind them is always out of focus, also without music. When the pages take turns the background stands still and only what is on it changes.
+
 ## 0.27.1 — 2026-12-29
 
 - TV page: a smoother change between the music and the house. One page goes out of focus, then the other comes into focus, instead of both showing through each other. The next song comes into focus the same way.

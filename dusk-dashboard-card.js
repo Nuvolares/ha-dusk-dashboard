@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.27.1";
+const VERSION = "0.28.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -528,7 +528,8 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .b.more { background: none; box-shadow: none; color: var(--gold); min-height: 40px; justify-content: center; font-size: 13px; font-weight: 600; } .two .b.more { min-height: 52px; }
 .ov { position: absolute; inset: 0; z-index: 9; background: rgba(6,9,15,.72); display: grid; place-items: center; padding: 28px; } .app > .ov { top: calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) / var(--z, 1)); bottom: calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) / var(--z, 1)); } .ov .panel { background: #2b2e34; width: min(980px, 100%); max-height: 100%; overflow: auto; } .ov .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
 /* the page for a TV: nothing to press, read from the sofa */
-.app.tvp { display: block; padding: 0; cursor: default; } .tvp .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,10,18,.55), rgba(6,10,18,0) 40%, rgba(6,10,18,0) 52%, rgba(6,10,18,.82)); transition: background-color .6s; } .tvp.ev .bg::after { background-color: rgba(6,10,18,.8); }
+.app.tvp { display: block; padding: 0; cursor: default; } /* the house behind it is always out of focus. Drawn small and enlarged, which is little work for a TV */
+.tvp .bg { inset: auto; left: 37.5%; top: 37.5%; width: 25%; height: 25%; scale: 4.2; filter: blur(2.6px) brightness(var(--br, 1)); } .tvp .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,10,18,.3) 25%, rgba(6,10,18,.55) 42%, rgba(6,10,18,.5) 75%, rgba(6,10,18,.35)); transition: background-color .6s; } .tvp.ev .bg::after { background-color: rgba(6,10,18,.7); }
 .tvs { position: absolute; inset: 34px 44px; display: flex; flex-direction: column; transition: translate 3s; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
 .tvh { display: flex; justify-content: space-between; align-items: flex-start; } .tck b { display: block; font-size: 96px; line-height: .95; font-weight: 300; letter-spacing: -4px; font-variant-numeric: tabular-nums; } .tck b small { font-size: 34px; letter-spacing: -1px; margin-left: 8px; } .tck h2 { margin: 12px 0 0; font-size: 34px; line-height: 1.1; font-weight: 500; letter-spacing: -.5px; } .tck span { display: block; margin-top: 6px; font-size: 20px; font-weight: 500; color: #dbe1e8; }
 .twx { text-align: right; } .twx .n { display: flex; align-items: center; justify-content: flex-end; gap: 14px; font-size: 64px; line-height: 1; letter-spacing: -2px; } .twx .n ha-icon { --mdc-icon-size: 58px; color: var(--gold); } .twx p { margin: 9px 0 0; font-size: 21px; font-weight: 500; }
@@ -541,13 +542,11 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .tmu { display: flex; align-items: center; gap: 22px; height: 100%; } .tmu .cv { position: relative; flex: none; display: grid; place-items: center; width: 168px; height: 168px; border-radius: 14px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 14px 34px rgba(0,0,0,.45); } .tmu .cv ha-icon { --mdc-icon-size: 56px; color: var(--gold); } .tmu .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .tmu .t { flex: 1; min-width: 0; } .tmu b, .tmu .t span { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; overflow-wrap: anywhere; } .tmu b { -webkit-line-clamp: 2; font-size: 28px; line-height: 1.22; font-weight: 600; letter-spacing: -.6px; } .tmu .t span { -webkit-line-clamp: 1; margin-top: 6px; font-size: 19px; line-height: 1.25; color: #d3d9e1; }
 .n3 .tmu { gap: 18px; } .n3 .tmu .cv { width: 132px; height: 132px; } .n3 .tmu b { font-size: 22px; } .n3 .tmu .t span { font-size: 17px; }
 .n4 .panel { padding: 16px 18px 18px; } .n4 .tr { gap: 11px; } .n4 .tr .t b { font-size: 18px; } .n4 .tr .t span { font-size: 15px; } .n4 .tmu { gap: 14px; } .n4 .tmu .cv { width: 96px; height: 96px; } .n4 .tmu b { font-size: 18px; letter-spacing: -.2px; } .n4 .tmu .t span { font-size: 15px; } .n4 .tpos { margin-top: 12px; }
-/* the page that takes turns with it while music plays: the same house, out of focus. Drawn small and enlarged, which is little work for a TV */
-.tvp .bgb { inset: auto; left: 37.5%; top: 37.5%; width: 25%; height: 25%; scale: 4.2; filter: blur(2.6px) brightness(var(--br, 1)); will-change: opacity; opacity: 0; visibility: hidden; transition: opacity 1.9s ease-in-out, visibility 1.9s; } .tvp .bgb::after { background: linear-gradient(90deg, rgba(6,10,18,.3) 25%, rgba(6,10,18,.6) 42%, rgba(6,10,18,.5) 75%, rgba(6,10,18,.35)); }
 /* one page goes out of focus, then the other comes into focus: never two sharp ones at once */
 .tbig { position: absolute; inset: 0; display: flex; flex-direction: column; } .tban { transition: translate 1.3s ease-in-out .3s; }
 .tbig, .big .tvh, .big .tvw, .big .tst { opacity: 0; filter: blur(18px); visibility: hidden; transition: opacity .9s ease-in, filter .9s ease-in, visibility 0s .9s; }
 .tvh, .tvw, .tst, .big:not(.ev) .tbig { opacity: 1; filter: none; visibility: visible; transition: opacity 1.1s ease-out .8s, filter 1.1s ease-out .8s, visibility 0s .8s; }
-.big:not(.ev) .bgb { opacity: 1; visibility: visible; } .tvp.ev .bgb, .tvp.ev .tvs > :not(.tcam) { transition: none; } .big .tban { translate: 0 -112px; }
+.tvp.ev .tvs > :not(.tcam) { transition: none; } .big .tban { translate: 0 -112px; }
 .tbh { display: flex; justify-content: space-between; align-items: flex-start; } .tbh b { display: block; font-size: 44px; line-height: 1; font-weight: 400; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; } .tbh b small { font-size: 20px; letter-spacing: -.5px; margin-left: 5px; } .tbh > div > span { display: block; margin-top: 5px; font-size: 18px; font-weight: 500; color: #dbe1e8; } .tbh .twx .n { font-size: 40px; gap: 10px; } .tbh .twx .n ha-icon { --mdc-icon-size: 38px; } .tbh .twx p { margin-top: 6px; font-size: 18px; }
 .tbm { flex: 1; min-height: 0; display: flex; align-items: center; gap: 48px; padding: var(--tb, 0px) 40px 0; } .tbm .cv { position: relative; flex: none; display: grid; place-items: center; width: var(--cv, 390px); height: var(--cv, 390px); border-radius: 22px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 30px 80px rgba(0,0,0,.6); } .tbm .cv ha-icon { --mdc-icon-size: 110px; color: var(--gold); } .tbm .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tbm .x { flex: 1; min-width: 0; } .tbm h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: 2.2px; text-transform: uppercase; color: var(--gold); } .tbm h1, .tbm p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .tbm h1 { margin: 10px 0 6px; font-size: 64px; line-height: 1.22; font-weight: 600; letter-spacing: -2.2px; } .tbm h1.l { font-size: 46px; letter-spacing: -1.4px; } .tbm p { margin: 0; -webkit-line-clamp: 1; font-size: 30px; line-height: 1.25; font-weight: 500; } .tbm p + p { margin-top: 5px; font-size: 21px; color: #c9d1db; }
@@ -1296,6 +1295,7 @@ class DuskDashboardCard extends Base {
     const h = this._hass, c = this.c, now = houseTime(), st = h.states;
     if (c.page === "tv") {
       this._back(h, c, now);
+      this.shadowRoot.querySelector(".bg").style.setProperty("--br", phaseOf(st["sun.sun"], now) === "night" ? 1.45 : 1); // the house stays recognizable at night
       this._p_tv(h, c, now);
       if (this._refit) { this._refit = false; this._fitAll(); }
       return;
@@ -1315,12 +1315,12 @@ class DuskDashboardCard extends Base {
   }
 
   /** The house behind everything. */
-  _back(h, c, now, at = "bg") {
+  _back(h, c, now) {
     const st = h.states, front = !c.photo && [this._phone && "frontp", "front"].find((x) => ART[x]);
     if (front) {
       const fl = houseModel(h, c);
-      this._art(this.shadowRoot.querySelector(`[data-s="${at}"]`), artOf(h, c, fl, front, null, phaseOf(st["sun.sun"], now), this._doors()), () => this._house(now));
-    } else if (this._ready()) this._slot(at, this._house(now));
+      this._art(this.shadowRoot.querySelector(".bg"), artOf(h, c, fl, front, null, phaseOf(st["sun.sun"], now), this._doors()), () => this._house(now));
+    } else if (this._ready()) this._slot("bg", this._house(now));
   }
 
   _build() {
@@ -1329,7 +1329,7 @@ class DuskDashboardCard extends Base {
     this._emb = [];
     this._wxCard = null;
     if (c.page === "tv") {
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="bg bgb" data-s="bgb"></div><div class="tvs"><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
         <div class="tvw"><div class="panel" data-s="tlook"></div><div class="panel" data-s="tnow"></div><div class="panel" data-s="tmus"></div><div class="panel" data-s="tcal"></div></div><div class="tst" data-s="tst"></div><div class="tbig"><div class="tbh"><div data-s="bck"></div><div class="twx" data-s="bwx"></div></div><div class="tbm" data-s="tbm"></div></div><div class="tcam" data-s="tcam"></div></div></div>`;
       this._built = true;
       return this._size();
@@ -1827,7 +1827,7 @@ class DuskDashboardCard extends Base {
     const mu = tvMusic(h, c), now2 = happening(h, c).filter((x) => x.id !== mu?.id && !x.reset && !x.shows && !/battery/.test(x.icon) && !(c.notices || []).some((n) => n.entity === x.id)).map((x) => row(x.icon, x.name || nameOf(h, c, x.id, false), x.text));
     if (on.length) now2.unshift(row("mdi:lightbulb-on-outline", `${on.length} light${on.length > 1 ? "s" : ""} on`, rooms.join(", "), "gold many"));
     this._slot("tnow", card("Right now", now2));
-    this._music(mu, h, c, now);
+    this._music(mu, h);
     // what comes next: the calendar, or the weather when nothing is planned
     this._loadAgenda(h, c);
     const ag = agenda(this._cal || [], Date.now(), tz, 3), key = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: tz }), day = (t) => (key(t) === key(Date.now()) || t < Date.now() ? "Today" : key(t) === key(Date.now() + 864e5) ? "Tomorrow" : new Date(t).toLocaleDateString([], { weekday: "long", timeZone: tz }));
@@ -1839,7 +1839,7 @@ class DuskDashboardCard extends Base {
   }
 
   /** Music in the TV's room: a card on the page, and a page of its own that takes turns with it. */
-  _music(mu, h, c, now) {
+  _music(mu, h) {
     this._mu = mu;
     if (!mu) {
       clearInterval(this._muT);
@@ -1847,8 +1847,6 @@ class DuskDashboardCard extends Base {
       return this.shadowRoot.querySelector(".app").classList.remove("big"); // it keeps its content while it fades
     }
     if (this._muKey !== mu.title) { this._muKey = mu.title; this._muAt = Date.now(); } // a new song is shown at once
-    this._back(h, c, now, "bgb");
-    this.shadowRoot.querySelector(".bgb").style.setProperty("--br", phaseOf(h.states["sun.sun"], now) === "night" ? 1.45 : 1); // the house stays recognizable at night
     const pic = mu.pic ? h.hassUrl?.(mu.pic) || mu.pic : "", cover = `<span class="cv">${ic("mdi:music")}${pic ? `<img alt="" src="${esc(pic)}" onload="this.animate([{opacity:0},{opacity:1}],600)" onerror="this.remove()">` : ""}</span>`, bar = mu.pos != null ? `<div class="tpos"><i></i></div>` : "";
     this._slot("tmus", `<div class="tmu">${cover}<div class="t"><h3>${esc(mu.room || "Music")}</h3><b>${esc(mu.title)}</b>${mu.sub ? `<span>${esc(mu.sub)}</span>` : ""}${bar}</div></div>`);
     const mid = this.shadowRoot.querySelector(".tbm"), other = mid.dataset.song && mid.dataset.song !== mu.title;
