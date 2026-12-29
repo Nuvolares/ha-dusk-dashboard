@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.0 — 2026-12-28
+
+- Notices take the option `clear`: a button entity that is pressed when the notice is tapped, e.g. for a package that was brought in.
+- A picture of your own can have a different crop on phones: `phone: [x, y, width]` in its scene, in percent of the picture.
+
 ## 0.22.0 — 2026-12-28
 
 - TV page: only a doorbell fills the screen now. What cameras see is a small message under the clock, for five minutes, the newest per camera.

@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.22.0";
+const VERSION = "0.23.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -266,6 +266,8 @@ export function silent(hass, cfg) {
     || (dom(id) === "binary_sensor" && ["door", "window", "garage_door", "opening", "smoke", "gas", "carbon_monoxide"].includes(s.attributes.device_class)))).map(([id]) => id);
 }
 
+/** The button that takes a notice away, e.g. for a package that was brought in. */
+const clearOf = (hass, n) => (n.clear && hass.states[n.clear] && hass.states[n.clear].state !== "unavailable" ? n.clear : undefined);
 /** What the envelope in the header lists: water and smoke, weather alerts, then the `notices`. */
 export function inbox(hass, cfg) {
   const out = attention(hass, cfg).filter((x) => x.rank === 0).map((x) => ({ ...x, n: 1, urgent: true, name: nameOf(hass, cfg, x.id, false) }));
@@ -279,7 +281,7 @@ export function inbox(hass, cfg) {
   }
   for (const n of cfg.notices || []) {
     const s = hass.states[n.entity]?.state, num = Number(s);
-    if (s === "on" || num > 0) out.push({ id: n.entity, n: num > 0 ? num : 1, name: n.name || nameOf(hass, cfg, n.entity, false), text: num > 0 ? `${num} new` : n.text || "Yes", icon: n.icon || "mdi:bell", reset: dom(n.entity) === "counter" });
+    if (s === "on" || num > 0) out.push({ id: n.entity, n: num > 0 ? num : 1, name: n.name || nameOf(hass, cfg, n.entity, false), text: num > 0 ? `${num} new` : n.text || "Yes", icon: n.icon || "mdi:bell", reset: dom(n.entity) === "counter", clear: clearOf(hass, n) });
   }
   return out;
 }
@@ -326,7 +328,7 @@ export function happening(hass, cfg) {
   const add = (id, text, icon) => out.push({ id, text, icon });
   for (const n of cfg.notices || []) {
     const s = hass.states[n.entity]?.state;
-    if (s === "on" || Number(s) > 0) out.push({ id: n.entity, name: n.name, text: Number(s) > 0 ? `${s} new · tap to clear` : n.text || "Yes", icon: n.icon || "mdi:bell", reset: dom(n.entity) === "counter" });
+    if (s === "on" || Number(s) > 0) out.push({ id: n.entity, name: n.name, text: Number(s) > 0 ? `${s} new · tap to clear` : n.text || "Yes", icon: n.icon || "mdi:bell", reset: dom(n.entity) === "counter", clear: clearOf(hass, n) });
   }
   for (const [id, s] of Object.entries(hass.states)) {
     if (GONE.includes(s.state) || (hass.entities?.[id]?.labels || []).includes(cfg.hide_label || "hide_from_home") || (cfg.hide || []).includes(id)) continue;
@@ -609,7 +611,7 @@ const PHONE = `
 .main { padding: 0 12px 12px; overflow: auto; } .home, .rooms, .clim, .secu { display: flex; flex-direction: column; height: auto; gap: 12px; } .home > *, .rooms > *, .clim > *, .secu > * { flex: none; min-width: 0; align-self: stretch; }
 .hero { min-height: 292px; } .fc { grid-template-columns: repeat(6, minmax(0,1fr)); padding: 12px 6px; } .fc div { font-size: 12.5px; } .th:not(.mini) .rw { flex-wrap: wrap; row-gap: 10px; } .th:not(.mini) .rd { flex: 1 0 100%; } .fit, .zm { overflow: visible; height: auto; flex: none; } .secw, .cards, .cw.fill .cc { height: auto; } .cw.fill .emb, .cw.fill .emb > * { flex: none; height: var(--ph, auto); } .cards { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: none; }
 .doll.tall { height: 460px; } .bk { left: 12px; top: 12px; width: 50px; height: 50px; } .bk + .rs { left: 70px; max-width: calc(100% - 144px); } .lts { grid-template-columns: minmax(0,1fr) !important; } .lf { flex-direction: column-reverse; } .lsum { margin: 90px 0 0; } .doll { height: 300px; } .rs { left: 12px; top: 12px; font-size: 24px; min-height: 50px; max-width: calc(100% - 86px); } .ra { right: 12px; top: 12px; width: 50px; height: 50px; } .ri { left: 12px; bottom: 12px; } .pk { left: 0; right: 0; top: 70px; grid-template-columns: 1fr 1fr; padding: 10px; gap: 10px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
-.rp .fr > img { object-position: 50% 0; } .rp .mv { top: 0; translate: -50% 0; } .cams { height: auto; grid-template-columns: 1fr; } .cam { aspect-ratio: 16/9; height: auto; } .drs { grid-template-columns: 1fr; } .row { min-height: 44px; font-size: 14px; } .grow { flex: none; } .mtabs { display: block !important; margin-bottom: 12px; } .mtabs .tabs { display: flex; } .mtabs button { flex: 1; justify-content: center; padding: 0 6px; }
+.rp .fr > img { object-position: 50% 0; } .rp .mv { top: 0; translate: -50% 0; } .rp .fr.crop > img, .rp .fr.crop > .mv { inset: 0 auto auto 0; width: calc(10000% / var(--cw)); height: auto; max-width: none; translate: calc(var(--cx) * -1%) max(var(--cy) * -1%, 100cqh - 100%); } .cams { height: auto; grid-template-columns: 1fr; } .cam { aspect-ratio: 16/9; height: auto; } .drs { grid-template-columns: 1fr; } .row { min-height: 44px; font-size: 14px; } .grow { flex: none; } .mtabs { display: block !important; margin-bottom: 12px; } .mtabs .tabs { display: flex; } .mtabs button { flex: 1; justify-content: center; padding: 0 6px; }
 .en { height: auto; grid-template: none; grid-template-columns: 1fr 1fr; } .kp { grid-column: span 1; padding: 12px 14px; } .kp b { font-size: 27px; } .en .big, .en .us, .en .pl { grid-column: 1 / -1; } .en .ct { height: 210px; flex: none; } .en .ph { flex-wrap: wrap; } .ov { padding: 12px; } .rb, .mini .rb { width: 44px; height: 44px; }
 .tvb { grid-template-columns: minmax(0, 1fr); gap: 12px; } .tvl, .tvr { gap: 11px; } .pad { width: 220px; } .tvk .b { min-height: 52px; } .pil button { height: 50px; } .tv .ph { margin-bottom: 8px; } .ov .panel.tv { padding: 10px 14px 14px; }
 `.replace(/([^{}]+)\{/g, (_, s) => s.split(",").map((x) => (x.includes(".app.phone") ? x : ` .phone ${x.trim()}`)).join(",") + " {");
@@ -1392,7 +1394,7 @@ class DuskDashboardCard extends Base {
     this._loadLog();
     const tz = { timeZone: h.config?.time_zone }, time = (t) => { const d = new Date(t), today = d.toLocaleDateString([], tz) === new Date().toLocaleDateString([], tz); return d.toLocaleString([], { ...tz, ...(today ? {} : { weekday: "short" }), hour: "numeric", minute: "2-digit" }); };
     const where = (id) => c.names?.[id] || nameOf(h, c, id, false).replace(/\s*(detection|doorbell|events?)$/i, "") || nameOf(h, c, id, false);
-    const fresh = l.map((x) => `<button class="b ${x.urgent ? "ur" : ""}" data-a="${x.weather ? "weather" : x.reset ? "reset" : "more"}" data-v="${esc(x.id)}">${ic(x.icon)}<span class="t"><b>${esc(x.name)}</b><span>${esc(x.text)}${x.reset ? " · tap to clear" : ""}</span></span></button>`).join("");
+    const fresh = l.map((x) => `<button class="b ${x.urgent ? "ur" : ""}" data-a="${x.weather ? "weather" : x.reset ? "reset" : x.clear ? "clear" : "more"}" data-v="${esc(x.clear || x.id)}">${ic(x.icon)}<span class="t"><b>${esc(x.name)}</b><span>${esc(x.text)}${x.reset || x.clear ? " · tap to clear" : ""}</span></span></button>`).join("");
     const log = this._log?.map((e) => { const [w, i] = SEEN[e.type] || [cap(e.type), "mdi:bell-outline"]; return `<button class="row" data-a="more" data-v="${esc(cameraOf(h, c, e.id) || e.id)}">${ic(i)}<span>${esc(w)} · ${esc(where(e.id))}${e.n > 1 ? ` <em>${e.n} times</em>` : ""}</span><time>${esc(time(e.t))}</time></button>`; }).join("");
     (this._lists ||= {})[NOTES] = `<div class="ibx">${fresh ? `<div class="col">${fresh}</div>${l.filter((x) => x.reset).length > 1 ? `<button class="b mid" data-a="resetall">Clear all counts</button>` : ""}` : `<div class="empty">Nothing new.</div>`}
       <h4>Doorbell and cameras, last 24 hours${this._log?.length ? " · tap to open the camera" : ""}</h4>${log == null ? `<div class="empty">${this._logErr ? "The history could not be read." : "Loading…"}</div>` : log || `<div class="empty">No doorbell or camera events.</div>`}</div>`;
@@ -1591,7 +1593,7 @@ class DuskDashboardCard extends Base {
     return houseSvg(phaseOf(h.states["sun.sun"], now), ins.map((f) => ({ lit: f.rooms.filter((r) => r.lights).map((r) => r.lit > 0) })), { garage: this._doors(), porch: out.slice(0, 1).some((r) => r.lit), yard: out.slice(1).some((r) => r.lit), view: this._phone ? "165 -200 930 2010" : c.page === "home" ? "0 62 1880 1058" : "0 0 1600 900" });
   }
   /* Shows pictures in el. Another room or time of day fades in once it is loaded; lamps fade on and off in place. */
-  _art(el, pics, draw, spin = []) {
+  _art(el, pics, draw, spin = [], crop = null) {
     if (!el) return;
     const key = `${pics.map((p) => `${p.f}:${p.o}`)}|${spin.map((x) => x.k)}`;
     if (el._key === key) return;
@@ -1606,7 +1608,8 @@ class DuskDashboardCard extends Base {
     let fr = [...el.children].find((x) => x.dataset?.f === base && !x._old);
     if (!fr) {
       fr = document.createElement("div");
-      fr.className = "fr";
+      fr.className = crop ? "fr crop" : "fr";
+      if (crop) ["--cx", "--cy", "--cw"].forEach((k, i) => fr.style.setProperty(k, Number(crop[i])));
       fr.dataset.f = base;
       const first = pics.map((p) => load(fr, p));
       fr._ready = Promise.all(first).then(() => {
@@ -1736,7 +1739,7 @@ class DuskDashboardCard extends Base {
     const cl = this._climates();
     this._slot("clim", `<div class="ph">${ic("mdi:thermometer")}Climate<span class="sp"></span>${this._link("climate")}</div>${cl.length ? this._fitList("Climate", cl.map((i) => this._thermo(i, true))) : `<div class="empty">No thermostats found.</div>`}`);
     const ev = happening(h, c);
-    this._slot("now", `<div class="ph">${ic("mdi:pulse")}Right now</div>${ev.length ? this._fitList("Right now", ev.map((x) => `<button class="b" data-a="${x.reset ? "reset" : "more"}" data-v="${esc(x.id)}">${ic(x.icon)}<span class="t"><b>${esc(x.name || nameOf(h, c, x.id, false))}</b><span>${esc(x.text)}</span></span></button>`)) : `<div class="empty">All quiet. TVs, music, motion, appliances and low batteries show up here.</div>`}`);
+    this._slot("now", `<div class="ph">${ic("mdi:pulse")}Right now</div>${ev.length ? this._fitList("Right now", ev.map((x) => `<button class="b" data-a="${x.reset ? "reset" : x.clear ? "clear" : "more"}" data-v="${esc(x.clear || x.id)}">${ic(x.icon)}<span class="t"><b>${esc(x.name || nameOf(h, c, x.id, false))}</b><span>${esc(x.text)}${x.clear ? " · tap to clear" : ""}</span></span></button>`)) : `<div class="empty">All quiet. TVs, music, motion, appliances and low batteries show up here.</div>`}`);
   }
 
   /** The page for a TV. */
@@ -1871,7 +1874,7 @@ class DuskDashboardCard extends Base {
       const draw = () => ["porch", "drive"].includes(k) ? this._house(houseTime()) : roomSvg({ kid: "bed", laundry: "bath", basement: "media", patio: "yard" }[k] || k, ph, lit && 0.45 + 0.55 * lit);
       if (scene) {
         const pics = artOf(h, c, floors, scene, sel, ph, this._doors());
-        this._art(rp, pics, draw, spinOf(h, c, scene, sel, pics));
+        this._art(rp, pics, draw, spinOf(h, c, scene, sel, pics), ART[scene].phone);
       }
       else if (this._ready()) this._drawing(rp, draw());
     }
@@ -2180,6 +2183,7 @@ class DuskDashboardCard extends Base {
       cover: () => this._confirm(v) && this._call("cover", st === "closed" ? "open_cover" : "close_cover", { entity_id: v }),
       arm: () => this._call("alarm_control_panel", `alarm_arm_${v}`, { entity_id: this.c.alarm }),
       reset: () => this._call("counter", "reset", { entity_id: v }),
+      clear: () => this._call("button", "press", { entity_id: v }),
       alloff: () => this._confirm("alloff") && this._call("light", "turn_off", { entity_id: lightsOn(h, this.c) }),
       everyoff: () => this._confirm("everyoff") && this._call("light", "turn_off", { entity_id: lightFloors(h, this.c).flatMap((f) => f.on) }),
       flooroff: () => this._confirm(`floor:${v}`) && this._call("light", "turn_off", { entity_id: lightFloors(h, this.c).find((f) => f.id === v)?.on || [] }),
