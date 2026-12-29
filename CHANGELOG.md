@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.24.0 — 2026-12-29
+
+- The pages for TVs can have a dashboard of their own: `tv_dashboard` in the home page's options names it. One view per TV, each with its `room`: the page shows the music of that room, and the TV remote sends each TV its own page.
+- In a browser, a touch or the mouse shows a way back from a TV page, and buttons for the other TVs.
+
 ## 0.23.0 — 2026-12-28
 
 - Notices take the option `clear`: a button entity that is pressed when the notice is tapped, e.g. for a package that was brought in.

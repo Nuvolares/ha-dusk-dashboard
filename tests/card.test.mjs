@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { tvPages, tvPageFor, attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -446,7 +446,19 @@ test("the TV page shows the music of its own room", () => {
   const m = tvMusic(h("playing", "playing"), {}, now);
   assert.deepEqual([m.id, m.room, m.title, m.sub, m.pos, m.len], ["media_player.den", "Den", "Song", "Band", 40, 200]);
   assert.equal(tvMusic(h("paused", "playing"), {}, now), null); // other rooms stay in the list
+  assert.equal(tvMusic(h("playing", "playing"), { room: "gym" }, now).id, "media_player.gym"); // each page has its room
   assert.equal(tvMusic(h("playing", "idle", "other"), {}, now).id, "media_player.den"); // no TV shows it: a browser
+});
+
+test("every TV gets the page of its room", () => {
+  const card = (x) => ({ cards: [{ type: "custom:dusk-dashboard-card", ...x }] });
+  const p = tvPages("my-tvs", { views: [{ path: "den", title: "Den", ...card({ page: "tv", room: "den" }) }, { title: "Gym", ...card({ page: "tv", room: "gym" }) }, { path: "x", ...card({ page: "home" }) }] });
+  assert.deepEqual(p, [{ dash: "my-tvs", path: "den", title: "Den", room: "den" }, { dash: "my-tvs", path: "1", title: "Gym", room: "gym" }]);
+  assert.equal(tvPageFor(p, "gym").path, "1");
+  assert.equal(tvPageFor(p, "attic").path, "den");
+  assert.equal(tvPageFor([...p, { path: "any", room: "" }], "attic").path, "any");
+  assert.equal(tvPageFor([], "den"), undefined);
+  assert.deepEqual(tvPages("x", null), []);
 });
 
 test("the next calendar entries", () => {

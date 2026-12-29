@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.23.0";
+const VERSION = "0.24.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -534,6 +534,7 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 [data-s="thouse"] .tr { min-height: 42px; } .tr.many .t span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow: hidden; line-height: 1.2; }
 .tmu { display: flex; align-items: center; gap: 18px; margin-top: 4px; } .tmu .cv { position: relative; flex: none; display: grid; place-items: center; width: 126px; height: 126px; border-radius: 14px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 10px 26px rgba(0,0,0,.4); } .tmu .cv ha-icon { --mdc-icon-size: 48px; color: var(--gold); } .tmu .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .tmu .t { min-width: 0; } .tmu b, .tmu .t span { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; overflow-wrap: anywhere; } .tmu b { -webkit-line-clamp: 3; font-size: 22px; line-height: 1.18; font-weight: 600; } .tmu .t span { -webkit-line-clamp: 2; margin-top: 6px; font-size: 17px; line-height: 1.25; color: #c3cbd5; }
 .tpos { margin-top: auto; } .tpos > div { height: 5px; border-radius: 3px; background: rgba(255,255,255,.2); overflow: hidden; } .tpos > div i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #ffe7a3, var(--gold2)); } .tpos p { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: 15px; color: #c3cbd5; font-variant-numeric: tabular-nums; }
+.tgo { position: absolute; z-index: 5; top: 26px; left: 50%; translate: -50% 0; display: flex; gap: 10px; padding: 8px; border-radius: 18px; background: rgba(28,30,35,.94); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; } .tvp.go .tgo { opacity: 1; visibility: visible; } .tgo .b { width: auto; padding: 0 18px; white-space: nowrap; font-size: 17px; cursor: pointer; }
 .tcam { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; align-items: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; } .tvp.ev .tcam { opacity: 1; visibility: visible; } .tvp.ev .tvh, .tvp.ev .tban, .tvp.ev .tvw { visibility: hidden; }
 .tcam .cam { height: auto; aspect-ratio: 16/9; border-radius: 22px; border: 2px solid rgba(255,255,255,.18); box-shadow: 0 24px 70px rgba(0,0,0,.55); } .tcam .ring { position: relative; } .tcam .ring .cam { border: 4px solid var(--gold2); } .tcam .ring::after { content: ""; position: absolute; inset: 0; border-radius: 22px; border: 4px solid #ffe7a3; box-shadow: 0 0 34px rgba(242,206,120,.75); animation: glow 1.4s ease-in-out infinite alternate; pointer-events: none; } @keyframes glow { from { opacity: 0; } } .tinf .k { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; } .tinf .k ha-icon { --mdc-icon-size: 40px; } .tinf h2 { margin: 18px 0 4px; font-size: 38px; line-height: 1.08; font-weight: 600; letter-spacing: -1px; } .tinf p { margin: 0; font-size: 23px; font-weight: 500; color: #dbe1e8; } .tinf ul { list-style: none; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,.2); font-size: 17px; line-height: 1.75; color: #c3cbd5; } .tinf time { font-variant-numeric: tabular-nums; margin-right: 10px; color: var(--ink); }
 /* TV remote */
@@ -662,11 +663,18 @@ export function tvSeen(hass, cfg, now = Date.now(), max = 3) {
   const cams = new Set();
   return tvReports(hass, cfg, now).filter((e) => now - e.t < 3e5 && !cams.has(e.cam) && cams.add(e.cam)).slice(0, max);
 }
-/** The TV page: music in the room of the TV that shows the page, {id, room, title, sub, pic, pos, len} or null; pos and len in seconds.
+/** The pages for TVs in a dashboard: [{dash, path, title, room}]. */
+export function tvPages(dash, config) {
+  return (config?.views || []).map((v, i) => ({ v, i, card: (v.cards || []).find((x) => x.type === "custom:dusk-dashboard-card" && x.page === "tv") })).filter((x) => x.card)
+    .map(({ v, i, card }) => ({ dash, path: v.path || String(i), title: v.title || "TV", room: card.room || "" }));
+}
+/** The page for a TV in this room: its own, else one that belongs to no room, else the first. */
+export const tvPageFor = (pages, room) => pages?.find((p) => p.room && p.room === room) || pages?.find((p) => !p.room) || pages?.[0];
+/** The TV page: music in the room of the page (option "room"), or else of the TV that shows the page, {id, room, title, sub, pic, pos, len} or null; pos and len in seconds.
     When no TV shows it (the page in a browser), the rooms of all TVs that could count. */
 export function tvMusic(hass, cfg, now = Date.now()) {
   const tvs = Object.keys(hass.states).filter((i) => dom(i) === "media_player").map((i) => ({ i, r: tvRemote(hass, cfg, i) })).filter((x) => x.r?.cast);
-  const showing = tvs.filter((x) => x.r.shows), rooms = (showing.length ? showing : tvs).map((x) => areaOf(hass, x.i)).filter(Boolean), own = tvs.flatMap((x) => [x.i, x.r.cast]);
+  const showing = tvs.filter((x) => x.r.shows), rooms = cfg.room ? [cfg.room] : (showing.length ? showing : tvs).map((x) => areaOf(hass, x.i)).filter(Boolean), own = tvs.flatMap((x) => [x.i, x.r.cast]);
   const id = Object.keys(hass.states).find((i) => dom(i) === "media_player" && hass.states[i].state === "playing" && hass.states[i].attributes.media_title && hass.states[i].attributes.device_class !== "tv" && !own.includes(i) && !isHidden(hass, cfg, i) && rooms.includes(areaOf(hass, i)));
   if (!id) return null;
   const a = hass.states[id].attributes, len = Number(a.media_duration) || 0, at = Date.parse(a.media_position_updated_at);
@@ -936,7 +944,7 @@ let frame = []; // the parts of Home Assistant that are hidden: [element, css]
 const live = new Set(); // Dusk pages on screen
 const NOTES = "Notifications";
 const TV = "tv:"; // in front of the entity, when the remote is what is open
-const boards = {}; // dashboard path -> {views, shared}, one copy for all pages
+const boards = {}; // dashboard path -> {views, shared, tvs}, one copy for all pages
 
 /* Swiping between pages: the next page follows the finger beside this one; menu, clock and background stand still.
    Home Assistant only keeps one view, so the page being left waits in a layer below until the swipe is decided. */
@@ -1132,7 +1140,11 @@ class DuskDashboardCard extends Base {
       const c = await this._hass.callWS({ type: "lovelace/config", url_path: this._base === "lovelace" ? null : this._base });
       const cards = (c.views || []).flatMap((v) => v.cards || []).filter((x) => x.type === "custom:dusk-dashboard-card");
       const { page, type, title, ...shared } = cards.find((x) => (x.page || "home") === "home") || {};
-      boards[this._base] = { shared, views: (c.views || []).map((v, i) => ({ path: v.path || String(i), title: v.title || `Page ${i + 1}`, icon: v.icon || "mdi:circle-outline", sub: v.subview, badge: (v.cards || []).find((x) => x.type === "custom:dusk-dashboard-card")?.badge })).filter((v) => !v.sub), tv: (c.views || []).find((v) => (v.cards || []).some((x) => x.type === "custom:dusk-dashboard-card" && x.page === "tv"))?.path };
+      boards[this._base] = { shared, views: (c.views || []).map((v, i) => ({ path: v.path || String(i), title: v.title || `Page ${i + 1}`, icon: v.icon || "mdi:circle-outline", sub: v.subview, badge: (v.cards || []).find((x) => x.type === "custom:dusk-dashboard-card")?.badge })).filter((v) => !v.sub), tvs: tvPages(this._base, c) };
+      if (shared.tv_dashboard && shared.tv_dashboard !== this._base) { // the pages for TVs have a dashboard of their own
+        const b = boards[this._base];
+        this._hass.callWS({ type: "lovelace/config", url_path: shared.tv_dashboard }).then((t) => { b.tvs = [...tvPages(shared.tv_dashboard, t), ...b.tvs]; this._draw(); }).catch((err) => console.warn("dusk-dashboard: could not read the dashboard for TVs", err));
+      }
       this._mix();
       this._draw();
       this._extras();
@@ -1297,8 +1309,20 @@ class DuskDashboardCard extends Base {
     this._wxCard = null;
     if (c.page === "tv") {
       this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
-        <div class="tvw"><div class="panel" data-s="thouse"></div><div class="panel tduo"><div class="sld" data-s="tnow"></div><div class="sld" data-s="tmus"></div><div class="dots"><i></i><i></i></div></div><div class="panel" data-s="tcal"></div></div><div class="tcam" data-s="tcam"></div></div></div>`;
+        <div class="tvw"><div class="panel" data-s="thouse"></div><div class="panel tduo"><div class="sld" data-s="tnow"></div><div class="sld" data-s="tmus"></div><div class="dots"><i></i><i></i></div></div><div class="panel" data-s="tcal"></div></div><div class="tcam" data-s="tcam"></div></div><nav class="tgo" data-s="tgo"></nav></div>`;
       this._built = true;
+      const page = this.shadowRoot.querySelector(".app"), show = () => { // in a browser: a way out, for a few seconds after a touch; a TV never sees it
+        page.classList.add("go");
+        clearTimeout(this._goT);
+        this._goT = setTimeout(() => page.classList.remove("go"), 5000);
+      };
+      for (const e of ["pointermove", "pointerdown"]) page.addEventListener(e, show);
+      page.addEventListener("click", (ev) => {
+        const to = ev.composedPath().find((n) => n.dataset?.to)?.dataset.to;
+        if (!to || !page.classList.contains("go")) return;
+        history.pushState(null, "", to);
+        window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+      });
       return this._size();
     }
     const body = {
@@ -1463,7 +1487,7 @@ class DuskDashboardCard extends Base {
     const pill = (down, up, i1, i2, l1, l2, mid) => `<div class="pil">${key(down, i1, l1, down, true)}<span>${mid}</span>${key(up, i2, l2, up, true)}</div>`;
     return `<div class="panel tv">${head}<div class="tvb"><div class="tvl">
       <div class="pad">${key("up", "mdi:chevron-up", "Up", "up", true)}${key("left", "mdi:chevron-left", "Left", "left", true)}${key("ok", "", "OK", "ok")}${key("right", "mdi:chevron-right", "Right", "right", true)}${key("down", "mdi:chevron-down", "Down", "down", true)}</div>
-      <div class="tvk">${key("back", "mdi:arrow-left", "Back")}${key("home", "mdi:home-outline", "Home")}${key("input", "mdi:import", "Input")}${key("settings", "mdi:cog-outline", "Settings")}</div>${r.cast && boards[this._base]?.tv ? `<button class="b cen ${r.shows ? "on" : ""}" data-a="cast" data-v="${esc(id)}">${ic(r.shows ? "mdi:cast-off" : "mdi:cast")}<span class="t"><b>${r.shows ? "Stop showing the house" : "Show the house on this TV"}</b></span></button>` : ""}</div>
+      <div class="tvk">${key("back", "mdi:arrow-left", "Back")}${key("home", "mdi:home-outline", "Home")}${key("input", "mdi:import", "Input")}${key("settings", "mdi:cog-outline", "Settings")}</div>${r.cast && boards[this._base]?.tvs?.length ? `<button class="b cen ${r.shows ? "on" : ""}" data-a="cast" data-v="${esc(id)}">${ic(r.shows ? "mdi:cast-off" : "mdi:cast")}<span class="t"><b>${r.shows ? "Stop showing the house" : "Show the house on this TV"}</b></span></button>` : ""}</div>
       <div class="tvr"><div class="tvn"></div>
       ${pill("voldown", "volup", "mdi:minus", "mdi:plus", "Volume down", "Volume up", `Volume<b class="vol"></b>`)}
       <div class="tvk">${key("mute", "mdi:volume-mute", "Mute")}${key("rewind", "mdi:rewind", "Rewind")}${key("playpause", "mdi:play-pause", "Play")}${key("play", "mdi:play", "Play")}${key("pause", "mdi:pause", "Pause")}${key("forward", "mdi:fast-forward", "Forward")}</div>
@@ -1777,6 +1801,8 @@ class DuskDashboardCard extends Base {
     this._slot("twx", w && !GONE.includes(w.state) ? `<div class="n">${ic("mdi:" + (WX[w.state] || "thermometer"))}${w.attributes.temperature == null ? "–" : Math.round(w.attributes.temperature)}°</div><p>${esc(sky(w.state))}${today?.temperature != null ? ` · ${Math.round(today.temperature)}°${today.templow != null ? ` / ${Math.round(today.templow)}°` : ""}` : ""}</p>` : "");
     this._slot("tban", inbox(h, c).filter((x) => !x.reset).slice(0, 3).map((x) => `<div class="${x.urgent ? "ur" : ""}">${ic(x.icon)}${esc(x.name)}<span>${esc(x.text)}</span></div>`).join("")
       + tvSeen(h, c).map((e) => `<div class="sn">${ic(said(e)[1])}${esc(said(e)[0])}<span>${esc(nameOf(h, c, e.cam, false))} · ${esc(time(e.t))}</span></div>`).join(""));
+    const at = location.pathname.split("/").slice(1, 3).join("/"), tvs = boards[this._base]?.tvs || [];
+    this._slot("tgo", `<button class="b" data-to="/${esc(this._base)}">${ic("mdi:arrow-left")}<span>Back to the dashboard</span></button>${tvs.length > 1 ? tvs.map((p) => `<button class="b ${at === `${p.dash}/${p.path}` ? "on" : ""}" data-to="/${esc(p.dash)}/${esc(p.path)}"><span>${esc(p.title)}</span></button>`).join("") : ""}`);
     // the house
     const al = st[c.alarm], armed = al?.state.startsWith("armed"), bad = ["triggered", "pending"].includes(al?.state), att = attentionLines(h, c), mute = silent(h, c), rows = [];
     if (al) rows.push(row(bad ? "mdi:shield-alert" : armed ? "mdi:shield-lock" : "mdi:shield-off-outline", GONE.includes(al.state) ? "Alarm unavailable" : al.state === "disarmed" ? "Alarm off" : bad ? "Alarm!" : cap(al.state), "", bad ? "bad" : armed ? "gold" : ""));
@@ -2173,7 +2199,7 @@ class DuskDashboardCard extends Base {
       info: () => { this._all = null; this._info(v); },
       key: () => { if (this._ran && ev.detail) this._ran = false; else this._key(b.dataset.k); }, // letting go after holding is not one more press
       app: () => { const r = tvRemote(h, this.c, this._all.slice(TV.length)); this._app(r.remote, r.apps[v]); },
-      cast: () => { const r = tvRemote(h, this.c, v); if (r.shows) this._call("media_player", "turn_off", { entity_id: r.cast }); else this._call("cast", "show_lovelace_view", { entity_id: r.cast, dashboard_path: this._base, view_path: boards[this._base].tv }); },
+      cast: () => { const r = tvRemote(h, this.c, v); if (r.shows) this._call("media_player", "turn_off", { entity_id: r.cast }); else { const p = tvPageFor(boards[this._base].tvs, areaOf(h, v)); this._call("cast", "show_lovelace_view", { entity_id: r.cast, dashboard_path: p.dash, view_path: p.path }); } },
       tvon: () => { this._waking = { id: v, at: Date.now() }; setTimeout(() => this._draw(), 15100); this._call("remote", "turn_on", { entity_id: tvRemote(h, this.c, v).remote }); },
       tvoff: () => { this._waking = null; this._call("remote", "turn_off", { entity_id: tvRemote(h, this.c, v).remote }); },
       snap: () => { this._snap(v); },
