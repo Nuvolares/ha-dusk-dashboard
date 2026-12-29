@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.26.0";
+const VERSION = "0.27.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -538,10 +538,17 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .tvw h3 { margin: 0 0 8px; font-size: 14px; line-height: 1.3; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); } .tvw .more { padding: 4px 0 0 41px; font-size: 16px; font-weight: 500; color: #c3cbd5; }
 .tr { display: flex; align-items: center; gap: 14px; min-height: 50px; min-width: 0; } .tr > ha-icon { --mdc-icon-size: 27px; flex: none; color: #dfe5ec; } .tr .t { flex: 1; min-width: 0; } .tr .t b { font-size: 20px; font-weight: 600; line-height: 1.2; } .tr .t span { font-size: 16px; line-height: 1.25; margin: 0; color: #c3cbd5; } .tr.warn > ha-icon, .tr.warn .t b { color: var(--warn); } .tr.bad > ha-icon, .tr.bad .t b { color: var(--bad); } .tr.gold > ha-icon { color: var(--gold); } .tr > em { font-style: normal; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; } .tr > em i { font-style: normal; font-weight: 500; color: var(--mut); }
 .tr.many .t span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; }
-.tduo { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .tduo .sld { grid-area: 1 / 1; min-width: 0; transition: opacity .8s, visibility .8s; } .tduo:not(.has) .sld + .sld { display: none; } .tduo:not(.mu) .sld + .sld, .tduo.mu .sld:first-child { opacity: 0; visibility: hidden; }
-.tduo .dots { position: absolute; top: 21px; right: 22px; display: none; gap: 7px; } .tduo.two .dots { display: flex; } .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.28); transition: background .8s; } .tduo:not(.mu) .dots i:first-child, .tduo.mu .dots i:last-child { background: var(--gold); }
-.tmu { display: flex; align-items: center; gap: 22px; height: 100%; } .tmu .cv { position: relative; flex: none; display: grid; place-items: center; width: 168px; height: 168px; border-radius: 14px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 14px 34px rgba(0,0,0,.45); } .tmu .cv ha-icon { --mdc-icon-size: 56px; color: var(--gold); } .tmu .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .tmu .t { flex: 1; min-width: 0; } .tmu b, .tmu .t span { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; overflow-wrap: anywhere; } .tmu b { -webkit-line-clamp: 2; font-size: 28px; line-height: 1.12; font-weight: 600; letter-spacing: -.6px; } .tmu .t span { -webkit-line-clamp: 1; margin-top: 6px; font-size: 19px; line-height: 1.25; color: #d3d9e1; }
+.tmu { display: flex; align-items: center; gap: 22px; height: 100%; } .tmu .cv { position: relative; flex: none; display: grid; place-items: center; width: 168px; height: 168px; border-radius: 14px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 14px 34px rgba(0,0,0,.45); } .tmu .cv ha-icon { --mdc-icon-size: 56px; color: var(--gold); } .tmu .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .tmu .t { flex: 1; min-width: 0; } .tmu b, .tmu .t span { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; overflow-wrap: anywhere; } .tmu b { -webkit-line-clamp: 2; font-size: 28px; line-height: 1.22; font-weight: 600; letter-spacing: -.6px; } .tmu .t span { -webkit-line-clamp: 1; margin-top: 6px; font-size: 19px; line-height: 1.25; color: #d3d9e1; }
 .n3 .tmu { gap: 18px; } .n3 .tmu .cv { width: 132px; height: 132px; } .n3 .tmu b { font-size: 22px; } .n3 .tmu .t span { font-size: 17px; }
+.n4 .panel { padding: 16px 18px 18px; } .n4 .tr { gap: 11px; } .n4 .tr .t b { font-size: 18px; } .n4 .tr .t span { font-size: 15px; } .n4 .tmu { gap: 14px; } .n4 .tmu .cv { width: 96px; height: 96px; } .n4 .tmu b { font-size: 18px; letter-spacing: -.2px; } .n4 .tmu .t span { font-size: 15px; } .n4 .tpos { margin-top: 12px; }
+/* the page that takes turns with it while music plays: the same house, out of focus. Drawn small and enlarged, which is little work for a TV */
+.tvp .bgb { inset: auto; left: 37.5%; top: 37.5%; width: 25%; height: 25%; scale: 4.2; filter: blur(2.6px) brightness(var(--br, 1)); will-change: opacity; opacity: 0; visibility: hidden; transition: opacity 1.2s, visibility 1.2s; } .tvp .bgb::after { background: linear-gradient(90deg, rgba(6,10,18,.3) 25%, rgba(6,10,18,.6) 42%, rgba(6,10,18,.5) 75%, rgba(6,10,18,.35)); }
+.tbig { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity 1.2s, visibility 1.2s; } .tvh, .tvw, .tst { transition: opacity 1.2s, visibility 1.2s; } .tban { transition: translate 1.2s; }
+.big:not(.ev) .bgb, .big:not(.ev) .tbig { opacity: 1; visibility: visible; } .big .tvh, .big .tvw, .big .tst { opacity: 0; visibility: hidden; } .big .tban { translate: 0 -112px; }
+.tbh { display: flex; justify-content: space-between; align-items: flex-start; } .tbh b { display: block; font-size: 44px; line-height: 1; font-weight: 400; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; } .tbh b small { font-size: 20px; letter-spacing: -.5px; margin-left: 5px; } .tbh > div > span { display: block; margin-top: 5px; font-size: 18px; font-weight: 500; color: #dbe1e8; } .tbh .twx .n { font-size: 40px; gap: 10px; } .tbh .twx .n ha-icon { --mdc-icon-size: 38px; } .tbh .twx p { margin-top: 6px; font-size: 18px; }
+.tbm { flex: 1; min-height: 0; display: flex; align-items: center; gap: 48px; padding: var(--tb, 0px) 40px 0; } .tbm .cv { position: relative; flex: none; display: grid; place-items: center; width: var(--cv, 390px); height: var(--cv, 390px); border-radius: 22px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 30px 80px rgba(0,0,0,.6); } .tbm .cv ha-icon { --mdc-icon-size: 110px; color: var(--gold); } .tbm .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tbm .x { flex: 1; min-width: 0; } .tbm h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: 2.2px; text-transform: uppercase; color: var(--gold); } .tbm h1, .tbm p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .tbm h1 { margin: 10px 0 6px; font-size: 64px; line-height: 1.22; font-weight: 600; letter-spacing: -2.2px; } .tbm h1.l { font-size: 46px; letter-spacing: -1.4px; } .tbm p { margin: 0; -webkit-line-clamp: 1; font-size: 30px; line-height: 1.25; font-weight: 500; } .tbm p + p { margin-top: 5px; font-size: 21px; color: #c9d1db; }
+.tbm .tpos { height: 6px; margin-top: 28px; } .ttm { display: flex; justify-content: space-between; margin-top: 9px; font-size: 17px; color: #c9d1db; font-variant-numeric: tabular-nums; }
 .tpos { height: 5px; margin-top: 18px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; } .tpos i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #ffe7a3, var(--gold2)); }
 .tst { display: flex; align-items: center; gap: 30px; margin-top: 20px; min-height: 24px; font-size: 18px; font-weight: 500; color: #e3e8ee; white-space: nowrap; } .tst span { display: flex; align-items: center; gap: 10px; } .tst ha-icon { --mdc-icon-size: 23px; color: var(--gold); } .tst .ok ha-icon { color: var(--ok); } .tst .bad, .tst .bad ha-icon { color: var(--bad); }
 .tcam { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; align-items: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; } .tvp.ev .tcam { opacity: 1; visibility: visible; } .tvp.ev .tvh, .tvp.ev .tban, .tvp.ev .tvw, .tvp.ev .tst { visibility: hidden; }
@@ -679,6 +686,8 @@ export function tvPages(dash, config) {
 }
 /** The page for a TV in this room: its own, else one that belongs to no room, else the first. */
 export const tvPageFor = (pages, room) => pages?.find((p) => p.room && p.room === room) || pages?.find((p) => !p.room) || pages?.[0];
+/** Which page a TV shows while music plays: 40 seconds the music, 20 seconds the house, from the start of the song. */
+export const tvBig = (ms) => ms % 6e4 < 4e4;
 /** The TV page: music in the room of the page (option "room"), or else of the TV that shows the page, {id, room, title, sub, pic, pos, len} or null; pos and len in seconds.
     When no TV shows it (the page in a browser), the rooms of all TVs that could count. */
 export function tvMusic(hass, cfg, now = Date.now()) {
@@ -687,7 +696,7 @@ export function tvMusic(hass, cfg, now = Date.now()) {
   const id = Object.keys(hass.states).find((i) => dom(i) === "media_player" && hass.states[i].state === "playing" && hass.states[i].attributes.media_title && hass.states[i].attributes.device_class !== "tv" && !own.includes(i) && !isHidden(hass, cfg, i) && rooms.includes(areaOf(hass, i)));
   if (!id) return null;
   const a = hass.states[id].attributes, len = Number(a.media_duration) || 0, at = Date.parse(a.media_position_updated_at);
-  return { id, room: hass.areas?.[areaOf(hass, id)]?.name || "", title: a.media_title, sub: a.media_artist || a.media_album_name || "", pic: a.entity_picture || "", len, pos: len && a.media_position != null ? Math.max(0, Math.min(len, Number(a.media_position) + (at ? (now - at) / 1000 : 0))) : null };
+  return { id, room: hass.areas?.[areaOf(hass, id)]?.name || "", title: a.media_title, sub: a.media_artist || a.media_album_name || "", album: a.media_album_name || "", pic: a.entity_picture || "", len, pos: len && a.media_position != null ? Math.max(0, Math.min(len, Number(a.media_position) + (at ? (now - at) / 1000 : 0))) : null };
 }
 /** The next entries of all calendars. The same entry in two calendars is one line. */
 export function agenda(lists, now, tz, max = 4) {
@@ -1303,12 +1312,12 @@ class DuskDashboardCard extends Base {
   }
 
   /** The house behind everything. */
-  _back(h, c, now) {
+  _back(h, c, now, at = "bg") {
     const st = h.states, front = !c.photo && [this._phone && "frontp", "front"].find((x) => ART[x]);
     if (front) {
       const fl = houseModel(h, c);
-      this._art(this.shadowRoot.querySelector(".bg"), artOf(h, c, fl, front, null, phaseOf(st["sun.sun"], now), this._doors()), () => this._house(now));
-    } else if (this._ready()) this._slot("bg", this._house(now));
+      this._art(this.shadowRoot.querySelector(`[data-s="${at}"]`), artOf(h, c, fl, front, null, phaseOf(st["sun.sun"], now), this._doors()), () => this._house(now));
+    } else if (this._ready()) this._slot(at, this._house(now));
   }
 
   _build() {
@@ -1317,8 +1326,8 @@ class DuskDashboardCard extends Base {
     this._emb = [];
     this._wxCard = null;
     if (c.page === "tv") {
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
-        <div class="tvw"><div class="panel" data-s="tlook"></div><div class="panel tduo"><div class="sld" data-s="tnow"></div><div class="sld" data-s="tmus"></div><div class="dots"><i></i><i></i></div></div><div class="panel" data-s="tcal"></div></div><div class="tst" data-s="tst"></div><div class="tcam" data-s="tcam"></div></div></div>`;
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="bg bgb" data-s="bgb"></div><div class="tvs"><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
+        <div class="tvw"><div class="panel" data-s="tlook"></div><div class="panel" data-s="tnow"></div><div class="panel" data-s="tmus"></div><div class="panel" data-s="tcal"></div></div><div class="tst" data-s="tst"></div><div class="tbig"><div class="tbh"><div data-s="bck"></div><div class="twx" data-s="bwx"></div></div><div class="tbm" data-s="tbm"></div></div><div class="tcam" data-s="tcam"></div></div></div>`;
       this._built = true;
       return this._size();
     }
@@ -1791,11 +1800,13 @@ class DuskDashboardCard extends Base {
     const m = now.getMinutes();
     this.shadowRoot.querySelector(".tvs").style.translate = ev ? "" : `${[0, 8, 14, 8, 0, -8, -14, -8][m % 8]}px ${[0, 5, 0, -5][m % 4]}px`;
     const p = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).split(/\s/);
-    this._slot("tck", `<b>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ""}</b><h2>${esc(tvGreeting(h, now.getHours()))}</h2><span>${esc(now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }))}</span>`);
+    const clock = `<b>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ""}</b>`, today0 = `<span>${esc(now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }))}</span>`;
+    this._slot("tck", `${clock}<h2>${esc(tvGreeting(h, now.getHours()))}</h2>${today0}`);
+    this._slot("bck", clock + today0);
     const w = st[c.weather], sky = (x) => cap(x === "partlycloudy" ? "partly cloudy" : String(x).replace(/-/g, " "));
     this._forecast(h, c);
     const date = new Date().toLocaleDateString("en-CA", { timeZone: tz }), fc = this._fc || [], today = fc.find((d) => d.datetime.slice(0, 10) === date); // the date as written: it is a day, not a moment
-    this._slot("twx", w && !GONE.includes(w.state) ? `<div class="n">${ic("mdi:" + (WX[w.state] || "thermometer"))}${w.attributes.temperature == null ? "–" : Math.round(w.attributes.temperature)}°</div><p>${esc(sky(w.state))}${today?.temperature != null ? ` · ${Math.round(today.temperature)}°${today.templow != null ? ` / ${Math.round(today.templow)}°` : ""}` : ""}</p>` : "");
+    for (const at of ["twx", "bwx"]) this._slot(at, w && !GONE.includes(w.state) ? `<div class="n">${ic("mdi:" + (WX[w.state] || "thermometer"))}${w.attributes.temperature == null ? "–" : Math.round(w.attributes.temperature)}°</div><p>${esc(sky(w.state))}${today?.temperature != null ? ` · ${Math.round(today.temperature)}°${today.templow != null ? ` / ${Math.round(today.templow)}°` : ""}` : ""}</p>` : "");
     this._slot("tban", inbox(h, c).filter((x) => !x.reset).slice(0, 3).map((x) => `<div class="${x.urgent ? "ur" : ""}">${ic(x.icon)}${esc(x.name)}<span>${esc(x.text)}</span></div>`).join("")
       + tvSeen(h, c).map((e) => `<div class="sn">${ic(said(e)[1])}${esc(said(e)[0])}<span>${esc(nameOf(h, c, e.cam, false))} · ${esc(time(e.t))}</span></div>`).join(""));
     // the state of the house in one quiet line; only what needs a look gets a card
@@ -1812,40 +1823,46 @@ class DuskDashboardCard extends Base {
     const on = lightsOn(h, c), rooms = [...new Set(on.map((i) => h.areas?.[c.rooms?.[i] || areaOf(h, i)]?.name || nameOf(h, c, i, false)))];
     const mu = tvMusic(h, c), now2 = happening(h, c).filter((x) => x.id !== mu?.id && !x.reset && !x.shows && !/battery/.test(x.icon) && !(c.notices || []).some((n) => n.entity === x.id)).map((x) => row(x.icon, x.name || nameOf(h, c, x.id, false), x.text));
     if (on.length) now2.unshift(row("mdi:lightbulb-on-outline", `${on.length} light${on.length > 1 ? "s" : ""} on`, rooms.join(", "), "gold many"));
-    if (now2.length || !mu) this._slot("tnow", card("Right now", now2)); // else it keeps its content while it fades
-    this._music(mu, now2.length > 0);
+    this._slot("tnow", card("Right now", now2));
+    this._music(mu, h, c, now);
     // what comes next: the calendar, or the weather when nothing is planned
     this._loadAgenda(h, c);
     const ag = agenda(this._cal || [], Date.now(), tz, 3), key = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: tz }), day = (t) => (key(t) === key(Date.now()) || t < Date.now() ? "Today" : key(t) === key(Date.now() + 864e5) ? "Tomorrow" : new Date(t).toLocaleDateString([], { weekday: "long", timeZone: tz }));
     this._slot("tcal", ag.length ? card("Coming up", ag.map((e) => row(e.day ? "mdi:calendar-blank-outline" : "mdi:clock-outline", e.name, `${day(e.t)}${e.day ? "" : `, ${time(e.t)}`}`)))
       : card("The next days", fc.filter((d) => d.datetime.slice(0, 10) > date).slice(0, 3).map((d) => row("mdi:" + (WX[d.condition] || "weather-cloudy"), new Date(`${d.datetime.slice(0, 10)}T12:00:00Z`).toLocaleDateString([], { weekday: "long", timeZone: "UTC" }), d.precipitation_probability ? `${Math.round(d.precipitation_probability)}% rain` : sky(d.condition), "", `<em>${Math.round(d.temperature)}° <i>${d.templow != null ? `${Math.round(d.templow)}°` : ""}</i></em>`))));
-    const box = this.shadowRoot.querySelector(".tvw"), used = [look.length, now2.length || mu, ag.length || fc.length].map(Boolean);
+    const box = this.shadowRoot.querySelector(".tvw"), used = [look.length, now2.length, mu, ag.length || fc.length].map(Boolean);
     used.forEach((u, i) => box.children[i].classList.toggle("no", !u));
     box.className = `tvw n${used.filter(Boolean).length}`;
   }
 
-  /** Music in the TV's room takes turns with "Right now", 20 seconds each; when nothing else is on it stays. */
-  _music(mu, turns) {
-    const box = this.shadowRoot.querySelector(".tduo");
+  /** Music in the TV's room: a card on the page, and a page of its own that takes turns with it. */
+  _music(mu, h, c, now) {
     this._mu = mu;
-    this._muTurns = turns;
     if (!mu) {
       clearInterval(this._muT);
-      this._muT = null;
-      return box.classList.remove("mu", "two", "has");
+      this._muT = this._muKey = null;
+      return this.shadowRoot.querySelector(".app").classList.remove("big"); // it keeps its content while it fades
     }
-    const pic = mu.pic ? this._hass.hassUrl?.(mu.pic) || mu.pic : "";
-    box.classList.add("has");
-    this._slot("tmus", `<div class="tmu"><span class="cv">${ic("mdi:music")}${pic ? `<img alt="" src="${esc(pic)}" onerror="this.remove()">` : ""}</span><div class="t"><h3>${esc(mu.room || "Music")}</h3><b>${esc(mu.title)}</b>${mu.sub ? `<span>${esc(mu.sub)}</span>` : ""}${mu.pos != null ? `<div class="tpos"><i></i></div>` : ""}</div></div>`);
-    if (!this._muT) { this._muAt = Date.now(); this._muT = setInterval(() => this._musicTick(), 1000); }
+    if (this._muKey !== mu.title) { this._muKey = mu.title; this._muAt = Date.now(); } // a new song is shown at once
+    this._back(h, c, now, "bgb");
+    this.shadowRoot.querySelector(".bgb").style.setProperty("--br", phaseOf(h.states["sun.sun"], now) === "night" ? 1.45 : 1); // the house stays recognizable at night
+    const pic = mu.pic ? h.hassUrl?.(mu.pic) || mu.pic : "", cover = `<span class="cv">${ic("mdi:music")}${pic ? `<img alt="" src="${esc(pic)}" onerror="this.remove()">` : ""}</span>`, bar = mu.pos != null ? `<div class="tpos"><i></i></div>` : "";
+    this._slot("tmus", `<div class="tmu">${cover}<div class="t"><h3>${esc(mu.room || "Music")}</h3><b>${esc(mu.title)}</b>${mu.sub ? `<span>${esc(mu.sub)}</span>` : ""}${bar}</div></div>`);
+    this._slot("tbm", `${cover}<div class="x"><h3>${esc(mu.room ? `Playing in ${mu.room}` : "Playing")}</h3><h1 class="${mu.title.length > 30 ? "l" : ""}">${esc(mu.title)}</h1>${mu.sub ? `<p>${esc(mu.sub)}</p>` : ""}${mu.album && mu.album !== mu.sub ? `<p>${esc(mu.album)}</p>` : ""}${bar}${bar && `<div class="ttm"><span></span><span></span></div>`}</div>`);
+    const ban = this.shadowRoot.querySelector(".tban").offsetHeight, mid = this.shadowRoot.querySelector(".tbm"); // messages stand above the cover
+    mid.style.setProperty("--tb", `${ban ? ban + 28 : 0}px`);
+    mid.style.setProperty("--cv", `${Math.min(390, ban ? 520 - ban : 390)}px`);
+    if (!this._muT) this._muT = setInterval(() => this._musicTick(), 1000);
     this._musicTick();
   }
   _musicTick() {
-    const mu = this._hass && this._mu && tvMusic(this._hass, this.c), box = this.shadowRoot.querySelector(".tduo"), p = box?.querySelector(".tpos");
-    if (!mu || !box) return;
-    box.classList.toggle("two", this._muTurns);
-    box.classList.toggle("mu", !this._muTurns || Math.floor((Date.now() - this._muAt) / 2e4) % 2 === 0);
-    if (p && mu.pos != null) p.firstChild.style.width = `${(mu.pos / mu.len) * 100}%`;
+    const mu = this._hass && this._mu && tvMusic(this._hass, this.c), sr = this.shadowRoot;
+    if (!mu) return;
+    sr.querySelector(".app").classList.toggle("big", tvBig(Date.now() - this._muAt));
+    if (mu.pos == null) return;
+    const mmss = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+    sr.querySelectorAll(".tpos i").forEach((i) => { i.style.width = `${(mu.pos / mu.len) * 100}%`; });
+    sr.querySelectorAll(".ttm span").forEach((x, i) => { x.textContent = mmss(i ? mu.len : mu.pos); });
   }
 
   async _loadAgenda(h, c) {

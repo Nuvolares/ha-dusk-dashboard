@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.0 — 2026-12-29
+
+- TV page: while music plays in the TV's room, a page with a large cover, title, artist and progress takes turns with the page of the house: 40 seconds the music, 20 seconds the house. A new song is shown at once. Behind it is the same picture of the house, out of focus.
+- TV page: the small music card has a place of its own and no longer takes turns with "Right now".
+
 ## 0.26.0 — 2026-12-29
 
 - TV page, calmer: a greeting ("Welcome home" when somebody just came home), and alarm, locks and temperatures in one line at the bottom. Cards show only when there is something to say, all of one size and only as tall as needed, so more of the house is visible.
