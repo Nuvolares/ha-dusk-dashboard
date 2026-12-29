@@ -504,6 +504,16 @@ test("the TV greets, and welcomes whoever just came home", () => {
   assert.equal(tvGreeting(h("home", 60), 23, now), "Good evening");
 });
 
+test("the camera page shows the three latest, newest first", () => {
+  const now = Date.parse("2026-01-05T20:00:00Z"), ago = { a: 300, b: 20, c: 600, d: 100 }, h = { states: {}, entities: {} };
+  for (const k in ago) {
+    h.states[`event.${k}`] = { state: new Date(now - ago[k] * 1000).toISOString(), attributes: { event_types: ["person"], event_type: "person" } };
+    h.states[`camera.${k}`] = { state: "idle", attributes: {} };
+    h.entities[`event.${k}`] = { device_id: k }; h.entities[`camera.${k}`] = { device_id: k };
+  }
+  assert.deepEqual(tvCams(h, {}, now).map((e) => e.cam), ["camera.b", "camera.d", "camera.a"]);
+});
+
 test("the pages of a TV take turns", () => {
   const run = (has, n) => { const l = ["house"]; while (l.length < n) l.push(tvNext(l.at(-1), has)); return l.join(); };
   assert.equal(run({}, 3), "house,house,house");

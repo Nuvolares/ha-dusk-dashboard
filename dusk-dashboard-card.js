@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.29.0";
+const VERSION = "0.29.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -554,10 +554,10 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .tbm .tpos { height: 6px; margin-top: 28px; } .ttm { display: flex; justify-content: space-between; margin-top: 9px; font-size: 17px; color: #c9d1db; font-variant-numeric: tabular-nums; }
 .tpos { height: 5px; margin-top: 18px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; } .tpos i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #ffe7a3, var(--gold2)); }
 .tst { display: flex; align-items: center; gap: 30px; margin-top: 20px; min-height: 24px; font-size: 18px; font-weight: 500; color: #e3e8ee; white-space: nowrap; } .tst span { display: flex; align-items: center; gap: 10px; } .tst ha-icon { --mdc-icon-size: 23px; color: var(--gold); } .tst .ok ha-icon { color: var(--ok); } .tst .bad, .tst .bad ha-icon { color: var(--bad); }
-/* cameras that saw something: one large, two side by side, one large and two small, or two by two */
+/* cameras that saw something: one, two side by side, or the latest large and the two before it, newer above older */
 .tcs { display: grid; place-content: center; gap: 16px; } .tcs .c { position: relative; overflow: hidden; aspect-ratio: 16/9; border-radius: 20px; background: rgba(18,22,30,.74); box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 20px 50px rgba(0,0,0,.45); } .tcs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tcs .c > div { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 12px; padding: 34px 20px 13px; background: linear-gradient(transparent, rgba(6,10,18,.82)); font-size: 21px; } .tcs ha-icon { --mdc-icon-size: 26px; color: var(--gold2); flex: none; } .tcs b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tcs span { margin-left: auto; font-size: 18px; color: #dbe1e8; white-space: nowrap; }
-.tcs.n1 { grid-template-columns: 940px; } .tcs.n2 { grid-template-columns: repeat(2, 588px); } .tcs.n3 { grid-template-columns: 784px 384px; } .tcs.n3 .c:first-child { grid-row: span 2; } .tcs.n3 .c + .c { aspect-ratio: auto; } .tcs.n4 { grid-template-columns: repeat(2, 466px); } .tcs.n3 .c + .c > div, .tcs.n4 .c > div { padding: 30px 16px 10px; font-size: 18px; gap: 10px; } .tcs.n3 .c + .c span, .tcs.n4 span { font-size: 16px; }
+.tcs.n1 { grid-template-columns: 940px; } .tcs.n2 { grid-template-columns: repeat(2, 588px); } .tcs.n3 { grid-template-columns: 784px 384px; } .tcs.n3 .c:first-child { grid-row: span 2; } .tcs.n3 .c + .c { aspect-ratio: auto; } .tcs.n3 .c + .c > div { padding: 30px 16px 10px; font-size: 18px; gap: 10px; } .tcs.n3 .c + .c span { font-size: 16px; }
 .tcam { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; align-items: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; } .tvp.ev .tcam { opacity: 1; visibility: visible; } .tvp.ev .tvh, .tvp.ev .tban, .tvp.ev .tvw, .tvp.ev .tst { visibility: hidden; }
 .tcam .cam { height: auto; aspect-ratio: 16/9; border-radius: 22px; border: 2px solid rgba(255,255,255,.18); box-shadow: 0 24px 70px rgba(0,0,0,.55); } .tcam .ring { position: relative; } .tcam .ring .cam { border: 4px solid var(--gold2); } .tcam .ring::after { content: ""; position: absolute; inset: 0; border-radius: 22px; border: 4px solid #ffe7a3; box-shadow: 0 0 34px rgba(242,206,120,.75); animation: glow 1.4s ease-in-out infinite alternate; pointer-events: none; } @keyframes glow { from { opacity: 0; } } .tinf .k { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; } .tinf .k ha-icon { --mdc-icon-size: 40px; } .tinf h2 { margin: 18px 0 4px; font-size: 38px; line-height: 1.08; font-weight: 600; letter-spacing: -1px; } .tinf p { margin: 0; font-size: 23px; font-weight: 500; color: #dbe1e8; } .tinf ul { list-style: none; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,.2); font-size: 17px; line-height: 1.75; color: #c3cbd5; } .tinf time { font-variant-numeric: tabular-nums; margin-right: 10px; color: var(--ink); }
 /* TV remote */
@@ -696,7 +696,7 @@ export const tvPageFor = (pages, room) => pages?.find((p) => p.room && p.room ==
 /** The cameras that saw something in the last minutes, newest first, for the camera page. */
 export function tvCams(hass, cfg, now = Date.now()) {
   const cams = new Set();
-  return tvReports(hass, cfg, now).filter((e) => now - e.t < (Number(cfg.tv_motion) || 15) * 6e4 && !cams.has(e.cam) && cams.add(e.cam)).slice(0, 4);
+  return tvReports(hass, cfg, now).filter((e) => now - e.t < (Number(cfg.tv_motion) || 15) * 6e4 && !cams.has(e.cam) && cams.add(e.cam)).slice(0, 3);
 }
 /** The pages of a TV take turns: the music, the house, the cameras. Music and cameras only when there is something to show. */
 export function tvNext(page, has) {
