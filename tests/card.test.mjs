@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tvBig, tvGreeting, tvPages, tvPageFor, attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { tvNext, tvStay, tvCams, tvGreeting, tvPages, tvPageFor, attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -427,6 +427,9 @@ test("the TV page shows the camera that saw something", () => {
   assert.equal(tvEvent(h(95, 5, "ring"), { tv_hold: 120 }, now).cam, "camera.a");
   assert.equal(tvEvent(h(5, 5, "ring"), { tv_cameras: ["camera.b"] }, now), null);
   assert.deepEqual(tvSeen(h(20, 5), {}, now).map((e) => e.cam), ["camera.b", "camera.a"]);
+  assert.deepEqual(tvCams(h(800, 400), {}, now).map((e) => e.cam), ["camera.b", "camera.a"]);
+  assert.deepEqual(tvCams(h(1000, 400), {}, now).map((e) => e.cam), ["camera.b"]);
+  assert.deepEqual(tvCams(h(1000, 950), {}, now), []); // nothing in the last 15 minutes: no page
   assert.deepEqual(tvSeen(h(20, 400), {}, now).map((e) => e.cam), ["camera.a"]);
   assert.deepEqual(tvSeen(h(5, 400, "package_stranded"), {}, now), []);
 });
@@ -501,6 +504,12 @@ test("the TV greets, and welcomes whoever just came home", () => {
   assert.equal(tvGreeting(h("home", 60), 23, now), "Good evening");
 });
 
-test("the music page takes turns with the house", () => {
-  assert.deepEqual([0, 39, 40, 59, 60, 99, 100].map((x) => tvBig(x * 1000)), [true, true, false, false, true, true, false]);
+test("the pages of a TV take turns", () => {
+  const run = (has, n) => { const l = ["house"]; while (l.length < n) l.push(tvNext(l.at(-1), has)); return l.join(); };
+  assert.equal(run({}, 3), "house,house,house");
+  assert.equal(run({ cams: true }, 4), "house,cams,house,cams");
+  assert.equal(run({ music: true }, 4), "house,music,house,music");
+  assert.equal(run({ music: true, cams: true }, 5), "house,cams,music,house,cams");
+  assert.equal(tvNext("cams", {}), "house");
+  assert.deepEqual([tvStay("music", { music: true }), tvStay("house", { music: true }), tvStay("house", {}), tvStay("cams", {})], [40, 20, 40, 20]);
 });

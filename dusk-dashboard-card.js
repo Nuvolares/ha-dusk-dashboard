@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.28.0";
+const VERSION = "0.29.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -543,16 +543,21 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .n3 .tmu { gap: 18px; } .n3 .tmu .cv { width: 132px; height: 132px; } .n3 .tmu b { font-size: 22px; } .n3 .tmu .t span { font-size: 17px; }
 .n4 .panel { padding: 16px 18px 18px; } .n4 .tr { gap: 11px; } .n4 .tr .t b { font-size: 18px; } .n4 .tr .t span { font-size: 15px; } .n4 .tmu { gap: 14px; } .n4 .tmu .cv { width: 96px; height: 96px; } .n4 .tmu b { font-size: 18px; letter-spacing: -.2px; } .n4 .tmu .t span { font-size: 15px; } .n4 .tpos { margin-top: 12px; }
 /* one page goes out of focus, then the other comes into focus: never two sharp ones at once */
-.tbig { position: absolute; inset: 0; display: flex; flex-direction: column; } .tban { transition: translate 1.3s ease-in-out .3s; }
-.tbig, .big .tvh, .big .tvw, .big .tst { opacity: 0; filter: blur(18px); visibility: hidden; transition: opacity .9s ease-in, filter .9s ease-in, visibility 0s .9s; }
-.tvh, .tvw, .tst, .big:not(.ev) .tbig { opacity: 1; filter: none; visibility: visible; transition: opacity 1.1s ease-out .8s, filter 1.1s ease-out .8s, visibility 0s .8s; }
+.tbh, .tbm, .tcs { position: absolute; inset: 0; } .tbh { bottom: auto; } .tbm, .tcs { top: 74px; } .tban { transition: translate 1.3s ease-in-out .3s, opacity .9s; }
+.tbh, .tbm, .tcs, .alt .tvh, .alt .tvw, .alt .tst { opacity: 0; filter: blur(18px); visibility: hidden; transition: opacity .9s ease-in, filter .9s ease-in, visibility 0s .9s; }
+.tvh, .tvw, .tst, .alt:not(.ev) .tbh, .big:not(.ev) .tbm, .cams:not(.ev) .tcs { opacity: 1; filter: none; visibility: visible; transition: opacity 1.1s ease-out .8s, filter 1.1s ease-out .8s, visibility 0s .8s; }
+.cams .tban { opacity: 0; }
 .tvp.ev .tvs > :not(.tcam) { transition: none; } .big .tban { translate: 0 -112px; }
 .tbh { display: flex; justify-content: space-between; align-items: flex-start; } .tbh b { display: block; font-size: 44px; line-height: 1; font-weight: 400; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; } .tbh b small { font-size: 20px; letter-spacing: -.5px; margin-left: 5px; } .tbh > div > span { display: block; margin-top: 5px; font-size: 18px; font-weight: 500; color: #dbe1e8; } .tbh .twx .n { font-size: 40px; gap: 10px; } .tbh .twx .n ha-icon { --mdc-icon-size: 38px; } .tbh .twx p { margin-top: 6px; font-size: 18px; }
-.tbm { flex: 1; min-height: 0; display: flex; align-items: center; gap: 48px; padding: var(--tb, 0px) 40px 0; } .tbm .cv { position: relative; flex: none; display: grid; place-items: center; width: var(--cv, 390px); height: var(--cv, 390px); border-radius: 22px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 30px 80px rgba(0,0,0,.6); } .tbm .cv ha-icon { --mdc-icon-size: 110px; color: var(--gold); } .tbm .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tbm { display: flex; align-items: center; gap: 48px; padding: var(--tb, 0px) 40px 0; } .tbm .cv { position: relative; flex: none; display: grid; place-items: center; width: var(--cv, 390px); height: var(--cv, 390px); border-radius: 22px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 30px 80px rgba(0,0,0,.6); } .tbm .cv ha-icon { --mdc-icon-size: 110px; color: var(--gold); } .tbm .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tbm .x { flex: 1; min-width: 0; } .tbm h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: 2.2px; text-transform: uppercase; color: var(--gold); } .tbm h1, .tbm p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .tbm h1 { margin: 10px 0 6px; font-size: 64px; line-height: 1.22; font-weight: 600; letter-spacing: -2.2px; } .tbm h1.l { font-size: 46px; letter-spacing: -1.4px; } .tbm p { margin: 0; -webkit-line-clamp: 1; font-size: 30px; line-height: 1.25; font-weight: 500; } .tbm p + p { margin-top: 5px; font-size: 21px; color: #c9d1db; }
 .tbm .tpos { height: 6px; margin-top: 28px; } .ttm { display: flex; justify-content: space-between; margin-top: 9px; font-size: 17px; color: #c9d1db; font-variant-numeric: tabular-nums; }
 .tpos { height: 5px; margin-top: 18px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; } .tpos i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #ffe7a3, var(--gold2)); }
 .tst { display: flex; align-items: center; gap: 30px; margin-top: 20px; min-height: 24px; font-size: 18px; font-weight: 500; color: #e3e8ee; white-space: nowrap; } .tst span { display: flex; align-items: center; gap: 10px; } .tst ha-icon { --mdc-icon-size: 23px; color: var(--gold); } .tst .ok ha-icon { color: var(--ok); } .tst .bad, .tst .bad ha-icon { color: var(--bad); }
+/* cameras that saw something: one large, two side by side, one large and two small, or two by two */
+.tcs { display: grid; place-content: center; gap: 16px; } .tcs .c { position: relative; overflow: hidden; aspect-ratio: 16/9; border-radius: 20px; background: rgba(18,22,30,.74); box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 20px 50px rgba(0,0,0,.45); } .tcs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tcs .c > div { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 12px; padding: 34px 20px 13px; background: linear-gradient(transparent, rgba(6,10,18,.82)); font-size: 21px; } .tcs ha-icon { --mdc-icon-size: 26px; color: var(--gold2); flex: none; } .tcs b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tcs span { margin-left: auto; font-size: 18px; color: #dbe1e8; white-space: nowrap; }
+.tcs.n1 { grid-template-columns: 940px; } .tcs.n2 { grid-template-columns: repeat(2, 588px); } .tcs.n3 { grid-template-columns: 784px 384px; } .tcs.n3 .c:first-child { grid-row: span 2; } .tcs.n3 .c + .c { aspect-ratio: auto; } .tcs.n4 { grid-template-columns: repeat(2, 466px); } .tcs.n3 .c + .c > div, .tcs.n4 .c > div { padding: 30px 16px 10px; font-size: 18px; gap: 10px; } .tcs.n3 .c + .c span, .tcs.n4 span { font-size: 16px; }
 .tcam { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; align-items: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; } .tvp.ev .tcam { opacity: 1; visibility: visible; } .tvp.ev .tvh, .tvp.ev .tban, .tvp.ev .tvw, .tvp.ev .tst { visibility: hidden; }
 .tcam .cam { height: auto; aspect-ratio: 16/9; border-radius: 22px; border: 2px solid rgba(255,255,255,.18); box-shadow: 0 24px 70px rgba(0,0,0,.55); } .tcam .ring { position: relative; } .tcam .ring .cam { border: 4px solid var(--gold2); } .tcam .ring::after { content: ""; position: absolute; inset: 0; border-radius: 22px; border: 4px solid #ffe7a3; box-shadow: 0 0 34px rgba(242,206,120,.75); animation: glow 1.4s ease-in-out infinite alternate; pointer-events: none; } @keyframes glow { from { opacity: 0; } } .tinf .k { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; } .tinf .k ha-icon { --mdc-icon-size: 40px; } .tinf h2 { margin: 18px 0 4px; font-size: 38px; line-height: 1.08; font-weight: 600; letter-spacing: -1px; } .tinf p { margin: 0; font-size: 23px; font-weight: 500; color: #dbe1e8; } .tinf ul { list-style: none; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,.2); font-size: 17px; line-height: 1.75; color: #c3cbd5; } .tinf time { font-variant-numeric: tabular-nums; margin-right: 10px; color: var(--ink); }
 /* TV remote */
@@ -688,8 +693,18 @@ export function tvPages(dash, config) {
 }
 /** The page for a TV in this room: its own, else one that belongs to no room, else the first. */
 export const tvPageFor = (pages, room) => pages?.find((p) => p.room && p.room === room) || pages?.find((p) => !p.room) || pages?.[0];
-/** Which page a TV shows while music plays: 40 seconds the music, 20 seconds the house, from the start of the song. */
-export const tvBig = (ms) => ms % 6e4 < 4e4;
+/** The cameras that saw something in the last minutes, newest first, for the camera page. */
+export function tvCams(hass, cfg, now = Date.now()) {
+  const cams = new Set();
+  return tvReports(hass, cfg, now).filter((e) => now - e.t < (Number(cfg.tv_motion) || 15) * 6e4 && !cams.has(e.cam) && cams.add(e.cam)).slice(0, 4);
+}
+/** The pages of a TV take turns: the music, the house, the cameras. Music and cameras only when there is something to show. */
+export function tvNext(page, has) {
+  const order = ["music", "house", "cams"], at = order.indexOf(page);
+  return [1, 2, 3].map((k) => order[(at + k) % 3]).find((p) => p === "house" || has[p]);
+}
+/** For how many seconds a page stays. */
+export const tvStay = (page, has) => (page === "music" || (page === "house" && !has.music) ? 40 : 20);
 /** The TV page: music in the room of the page (option "room"), or else of the TV that shows the page, {id, room, title, sub, pic, pos, len} or null; pos and len in seconds.
     When no TV shows it (the page in a browser), the rooms of all TVs that could count. */
 export function tvMusic(hass, cfg, now = Date.now()) {
@@ -1142,7 +1157,8 @@ class DuskDashboardCard extends Base {
     clearInterval(this._camT);
     clearInterval(this._evT);
     clearInterval(this._muT);
-    this._evT = this._evKey = this._muT = null;
+    clearInterval(this._awT);
+    this._evT = this._evKey = this._muT = this._awT = null;
     window.removeEventListener("resize", this._fit);
     for (const e of ["dusk-show", "dusk-reset"]) window.removeEventListener(e, this._ev);
     this._wo?.disconnect();
@@ -1330,7 +1346,7 @@ class DuskDashboardCard extends Base {
     this._wxCard = null;
     if (c.page === "tv") {
       this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
-        <div class="tvw"><div class="panel" data-s="tlook"></div><div class="panel" data-s="tnow"></div><div class="panel" data-s="tmus"></div><div class="panel" data-s="tcal"></div></div><div class="tst" data-s="tst"></div><div class="tbig"><div class="tbh"><div data-s="bck"></div><div class="twx" data-s="bwx"></div></div><div class="tbm" data-s="tbm"></div></div><div class="tcam" data-s="tcam"></div></div></div>`;
+        <div class="tvw"><div class="panel" data-s="tlook"></div><div class="panel" data-s="tnow"></div><div class="panel" data-s="tmus"></div><div class="panel" data-s="tcal"></div></div><div class="tst" data-s="tst"></div><div class="tbh"><div data-s="bck"></div><div class="twx" data-s="bwx"></div></div><div class="tbm" data-s="tbm"></div><div class="tcs"></div><div class="tcam" data-s="tcam"></div></div></div>`;
       this._built = true;
       return this._size();
     }
@@ -1775,6 +1791,14 @@ class DuskDashboardCard extends Base {
     this._slot("now", `<div class="ph">${ic("mdi:pulse")}Right now</div>${ev.length ? this._fitList("Right now", ev.map((x) => `<button class="b" data-a="${x.reset ? "reset" : x.clear ? "clear" : "more"}" data-v="${esc(x.clear || x.id)}">${ic(x.icon)}<span class="t"><b>${esc(x.name || nameOf(h, c, x.id, false))}</b><span>${esc(x.text)}${x.clear ? " · tap to clear" : ""}</span></span></button>`)) : `<div class="empty">All quiet. TVs, music, motion, appliances and low batteries show up here.</div>`}`);
   }
 
+  /** Google TVs close a page after ten minutes in which nothing "plays". Home Assistant's receiver plays a hidden picture for that,
+      but repeats it only on devices with a touchscreen. On a TV the page asks for it itself. */
+  _awake() {
+    const rc = document.querySelector("hc-main");
+    if (!rc || this._awT) return;
+    this._awT = setInterval(() => rc.dispatchEvent(new CustomEvent("cast-view-changed", { detail: { title: this.c.title || "TV" } })), 4 * 6e4);
+  }
+
   /** The page for a TV. */
   _p_tv(h, c, now) {
     if (!this._ready()) return;
@@ -1828,6 +1852,10 @@ class DuskDashboardCard extends Base {
     if (on.length) now2.unshift(row("mdi:lightbulb-on-outline", `${on.length} light${on.length > 1 ? "s" : ""} on`, rooms.join(", "), "gold many"));
     this._slot("tnow", card("Right now", now2));
     this._music(mu, h);
+    this._seenCams(h, c, said, time);
+    if (!this._muT) this._muT = setInterval(() => this._turns(), 1000);
+    this._turns();
+    this._awake();
     // what comes next: the calendar, or the weather when nothing is planned
     this._loadAgenda(h, c);
     const ag = agenda(this._cal || [], Date.now(), tz, 3), key = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: tz }), day = (t) => (key(t) === key(Date.now()) || t < Date.now() ? "Today" : key(t) === key(Date.now() + 864e5) ? "Tomorrow" : new Date(t).toLocaleDateString([], { weekday: "long", timeZone: tz }));
@@ -1838,15 +1866,10 @@ class DuskDashboardCard extends Base {
     box.className = `tvw n${used.filter(Boolean).length}`;
   }
 
-  /** Music in the TV's room: a card on the page, and a page of its own that takes turns with it. */
+  /** Music in the TV's room: a card on the page of the house, and a page of its own. */
   _music(mu, h) {
     this._mu = mu;
-    if (!mu) {
-      clearInterval(this._muT);
-      this._muT = this._muKey = null;
-      return this.shadowRoot.querySelector(".app").classList.remove("big"); // it keeps its content while it fades
-    }
-    if (this._muKey !== mu.title) { this._muKey = mu.title; this._muAt = Date.now(); } // a new song is shown at once
+    if (!mu) return; // the page keeps its content while it fades
     const pic = mu.pic ? h.hassUrl?.(mu.pic) || mu.pic : "", cover = `<span class="cv">${ic("mdi:music")}${pic ? `<img alt="" src="${esc(pic)}" onload="this.animate([{opacity:0},{opacity:1}],600)" onerror="this.remove()">` : ""}</span>`, bar = mu.pos != null ? `<div class="tpos"><i></i></div>` : "";
     this._slot("tmus", `<div class="tmu">${cover}<div class="t"><h3>${esc(mu.room || "Music")}</h3><b>${esc(mu.title)}</b>${mu.sub ? `<span>${esc(mu.sub)}</span>` : ""}${bar}</div></div>`);
     const mid = this.shadowRoot.querySelector(".tbm"), other = mid.dataset.song && mid.dataset.song !== mu.title;
@@ -1856,17 +1879,40 @@ class DuskDashboardCard extends Base {
     const ban = this.shadowRoot.querySelector(".tban").offsetHeight; // messages stand above the cover
     mid.style.setProperty("--tb", `${ban ? ban + 28 : 0}px`);
     mid.style.setProperty("--cv", `${Math.min(390, ban ? 520 - ban : 390)}px`);
-    if (!this._muT) this._muT = setInterval(() => this._musicTick(), 1000);
-    this._musicTick();
   }
-  _musicTick() {
-    const mu = this._hass && this._mu && tvMusic(this._hass, this.c), sr = this.shadowRoot;
-    if (!mu) return;
-    sr.querySelector(".app").classList.toggle("big", tvBig(Date.now() - this._muAt));
-    if (mu.pos == null) return;
-    const mmss = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
-    sr.querySelectorAll(".tpos i").forEach((i) => { i.style.width = `${(mu.pos / mu.len) * 100}%`; });
-    sr.querySelectorAll(".ttm span").forEach((x, i) => { x.textContent = mmss(i ? mu.len : mu.pos); });
+
+  /** The cameras that just saw something, with the picture they took. */
+  _seenCams(h, c, said, time) {
+    const l = this._tcs = tvCams(h, c), box = this.shadowRoot.querySelector(".tcs"), key = l.map((e) => e.cam).join();
+    if (!l.length) return; // the page keeps its content while it fades
+    if (box.dataset.k !== key) {
+      box.dataset.k = key;
+      box.className = `tcs n${l.length}`;
+      box.innerHTML = l.map((e, i) => `<div class="c"><img alt="" data-cam="${esc(e.cam)}"><div data-s="tc${i}"></div></div>`).join("");
+      l.forEach((e, i) => { this._slots[`tc${i}`] = null; });
+      this._cams(true);
+    }
+    l.forEach((e, i) => this._slot(`tc${i}`, `${ic(said(e)[1])}<b>${esc(nameOf(h, c, e.cam, false))}</b><span>${esc(said(e)[0])} · ${esc(time(e.t))}</span>`));
+  }
+
+  /** Whose turn it is. A new song is shown at once; motion waits for its turn. */
+  _turns() {
+    if (!this._hass || !this.isConnected) return;
+    const now = Date.now(), mu = this._mu && tvMusic(this._hass, this.c), sr = this.shadowRoot, app = sr.querySelector(".app"), has = { music: !!mu, cams: !!this._tcs?.length && now - this._tcs[0].t < (Number(this.c.tv_motion) || 15) * 6e4 };
+    let p = this._page || "house";
+    if (mu && this._muKey !== mu.title) { p = "music"; this._pageAt = now; }
+    else if ((p !== "house" && !has[p]) || now - (this._pageAt ||= now) >= tvStay(p, has) * 1000) { p = tvNext(p, has); this._pageAt = now; }
+    this._muKey = mu ? mu.title : null;
+    if (p === "cams" && this._page !== p) this._cams();
+    this._page = p;
+    app.classList.toggle("big", p === "music");
+    app.classList.toggle("cams", p === "cams");
+    app.classList.toggle("alt", p !== "house");
+    if (mu?.pos != null) {
+      const mmss = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+      sr.querySelectorAll(".tpos i").forEach((i) => { i.style.width = `${(mu.pos / mu.len) * 100}%`; });
+      sr.querySelectorAll(".ttm span").forEach((x, i) => { x.textContent = mmss(i ? mu.len : mu.pos); });
+    }
   }
 
   async _loadAgenda(h, c) {

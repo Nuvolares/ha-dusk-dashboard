@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.29.0 — 2026-12-29
+
+- TV pages: a page with up to four cameras that saw something in the last 15 minutes (`tv_motion`), each with the picture it took. It takes turns with the other pages and stays away when nothing moved.
+- TV pages stay open: Google TVs closed them after ten minutes.
+
 ## 0.28.0 — 2026-12-29
 
 - TV pages: the house behind them is always out of focus, also without music. When the pages take turns the background stands still and only what is on it changes.
