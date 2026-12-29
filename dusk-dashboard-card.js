@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.25.0";
+const VERSION = "0.25.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -540,7 +540,6 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .pl .tban { position: absolute; z-index: 1; top: 0; right: 0; width: 376px; margin: 0; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; gap: 8px; } .pl .tban div { padding: 8px 15px; font-size: 16.5px; line-height: 1.2; gap: 10px; } .pl .tban ha-icon { --mdc-icon-size: 21px; flex: none; }
 .pl .tvw { width: 470px; grid-template-columns: minmax(0, 1fr); grid-template-rows: 196px 156px 140px; gap: 12px; } .pl .tvw .panel { height: auto; min-height: 0; padding: 10px 20px; } .pl .tvw .fit { gap: 0; } .pl .tduo .sld { inset: 10px 20px; } .pl .tduo .dots { top: 22px; } .pl .tvw .ph { margin-bottom: 0; } .pl .tr .t span { line-height: 1.2; } .pl .tvw .tr { min-height: 40px; } .pl .tr.many .t span { -webkit-line-clamp: 2; }
 .pl .tmu { margin-top: 2px; align-items: flex-start; } .pl .tmu .cv { width: 98px; height: 98px; } .pl .tmu b { -webkit-line-clamp: 2; font-size: 19px; } .pl .tmu .t span { -webkit-line-clamp: 1; margin-top: 2px; font-size: 15px; } .pl .tpos { position: absolute; left: 116px; right: 0; bottom: 0; } .pl .tpos p { margin-top: 2px; font-size: 13px; line-height: 1.2; }
-.tgo { position: absolute; z-index: 5; top: 26px; left: 50%; translate: -50% 0; display: flex; gap: 10px; padding: 8px; border-radius: 18px; background: rgba(28,30,35,.94); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; } .tvp.go .tgo { opacity: 1; visibility: visible; } .tgo .b { width: auto; padding: 0 18px; white-space: nowrap; font-size: 17px; cursor: pointer; }
 .tcam { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; align-items: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; } .tvp.ev .tcam { opacity: 1; visibility: visible; } .tvp.ev .tvh, .tvp.ev .tban, .tvp.ev .tvw { visibility: hidden; }
 .tcam .cam { height: auto; aspect-ratio: 16/9; border-radius: 22px; border: 2px solid rgba(255,255,255,.18); box-shadow: 0 24px 70px rgba(0,0,0,.55); } .tcam .ring { position: relative; } .tcam .ring .cam { border: 4px solid var(--gold2); } .tcam .ring::after { content: ""; position: absolute; inset: 0; border-radius: 22px; border: 4px solid #ffe7a3; box-shadow: 0 0 34px rgba(242,206,120,.75); animation: glow 1.4s ease-in-out infinite alternate; pointer-events: none; } @keyframes glow { from { opacity: 0; } } .tinf .k { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; } .tinf .k ha-icon { --mdc-icon-size: 40px; } .tinf h2 { margin: 18px 0 4px; font-size: 38px; line-height: 1.08; font-weight: 600; letter-spacing: -1px; } .tinf p { margin: 0; font-size: 23px; font-weight: 500; color: #dbe1e8; } .tinf ul { list-style: none; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,.2); font-size: 17px; line-height: 1.75; color: #c3cbd5; } .tinf time { font-variant-numeric: tabular-nums; margin-right: 10px; color: var(--ink); }
 /* TV remote */
@@ -1327,20 +1326,8 @@ class DuskDashboardCard extends Base {
     this._wxCard = null;
     if (c.page === "tv") {
       this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="flo"></div><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
-        <div class="tvw"><div class="panel" data-s="thouse"></div><div class="panel tduo"><div class="sld" data-s="tnow"></div><div class="sld" data-s="tmus"></div><div class="dots"><i></i><i></i></div></div><div class="panel" data-s="tcal"></div></div><div class="tcam" data-s="tcam"></div></div><nav class="tgo" data-s="tgo"></nav></div>`;
+        <div class="tvw"><div class="panel" data-s="thouse"></div><div class="panel tduo"><div class="sld" data-s="tnow"></div><div class="sld" data-s="tmus"></div><div class="dots"><i></i><i></i></div></div><div class="panel" data-s="tcal"></div></div><div class="tcam" data-s="tcam"></div></div></div>`;
       this._built = true;
-      const page = this.shadowRoot.querySelector(".app"), show = () => { // in a browser: a way out, for a few seconds after a touch; a TV never sees it
-        page.classList.add("go");
-        clearTimeout(this._goT);
-        this._goT = setTimeout(() => page.classList.remove("go"), 5000);
-      };
-      for (const e of ["pointermove", "pointerdown"]) page.addEventListener(e, show);
-      page.addEventListener("click", (ev) => {
-        const to = ev.composedPath().find((n) => n.dataset?.to)?.dataset.to;
-        if (!to || !page.classList.contains("go")) return;
-        history.pushState(null, "", to);
-        window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
-      });
       return this._size();
     }
     const body = {
@@ -1819,8 +1806,6 @@ class DuskDashboardCard extends Base {
     this._slot("twx", w && !GONE.includes(w.state) ? `<div class="n">${ic("mdi:" + (WX[w.state] || "thermometer"))}${w.attributes.temperature == null ? "–" : Math.round(w.attributes.temperature)}°</div><p>${esc(sky(w.state))}${today?.temperature != null ? ` · ${Math.round(today.temperature)}°${today.templow != null ? ` / ${Math.round(today.templow)}°` : ""}` : ""}</p>` : "");
     this._slot("tban", inbox(h, c).filter((x) => !x.reset).slice(0, 3).map((x) => `<div class="${x.urgent ? "ur" : ""}">${ic(x.icon)}${esc(x.name)}<span>${esc(x.text)}</span></div>`).join("")
       + tvSeen(h, c).map((e) => `<div class="sn">${ic(said(e)[1])}${esc(said(e)[0])}<span>${esc(nameOf(h, c, e.cam, false))} · ${esc(time(e.t))}</span></div>`).join(""));
-    const at = location.pathname.split("/").slice(1, 3).join("/"), tvs = boards[this._base]?.tvs || [];
-    this._slot("tgo", `<button class="b" data-to="/${esc(this._base)}">${ic("mdi:arrow-left")}<span>Back to the dashboard</span></button>${tvs.length > 1 ? tvs.map((p) => `<button class="b ${at === `${p.dash}/${p.path}` ? "on" : ""}" data-to="/${esc(p.dash)}/${esc(p.path)}"><span>${esc(p.title)}</span></button>`).join("") : ""}`);
     // the house
     const al = st[c.alarm], armed = al?.state.startsWith("armed"), bad = ["triggered", "pending"].includes(al?.state), att = attentionLines(h, c), mute = silent(h, c), rows = [];
     if (al) rows.push(row(bad ? "mdi:shield-alert" : armed ? "mdi:shield-lock" : "mdi:shield-off-outline", GONE.includes(al.state) ? "Alarm unavailable" : al.state === "disarmed" ? "Alarm off" : bad ? "Alarm!" : cap(al.state), "", bad ? "bad" : armed ? "gold" : ""));

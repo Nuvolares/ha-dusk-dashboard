@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.1 — 2026-12-29
+
+- TV page: no buttons any more, not even in a browser. It is only for watching.
+
 ## 0.25.0 — 2026-12-29
 
 - TV page: with `floor` it shows that floor of the house, cut open, next to its cards; the rooms light up with the real lights. Needs the floor pictures of `picture_pack`.
