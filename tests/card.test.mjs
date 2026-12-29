@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tvPages, tvPageFor, attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { tvGreeting, tvPages, tvPageFor, attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -489,4 +489,14 @@ test("the remote of a TV", () => {
   const none = tv("samsungtv", "on"); delete none.states["remote.tv"];
   assert.equal(tvRemote(none, {}, "media_player.tv"), null);
   assert.equal(tvRemote(hass(), cfg, "light.den_lamp"), null);
+});
+
+test("the TV greets, and welcomes whoever just came home", () => {
+  const now = Date.parse("2026-01-05T20:00:00Z"), ago = (m) => new Date(now - m * 6e4).toISOString();
+  const h = (state, m, sun = 300) => ({ states: { "person.a": { state, last_changed: ago(m) }, "sun.sun": { state: "below_horizon", last_changed: ago(sun) } } });
+  assert.equal(tvGreeting(h("home", 3), 20, now), "Welcome home");
+  assert.equal(tvGreeting(h("home", 11), 20, now), "Good evening");
+  assert.equal(tvGreeting(h("not_home", 3), 9, now), "Good morning");
+  assert.equal(tvGreeting(h("home", 3, 3), 20, now), "Good evening"); // Home Assistant was restarted
+  assert.equal(tvGreeting(h("home", 60), 23, now), "Good evening");
 });

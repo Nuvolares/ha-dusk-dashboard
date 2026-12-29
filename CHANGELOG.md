@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.26.0 — 2026-12-29
+
+- TV page, calmer: a greeting ("Welcome home" when somebody just came home), and alarm, locks and temperatures in one line at the bottom. Cards show only when there is something to say, all of one size and only as tall as needed, so more of the house is visible.
+- TV page: the music card has a larger cover and title.
+- TV page: the option `floor` is gone again.
+
 ## 0.25.1 — 2026-12-29
 
 - TV page: no buttons any more, not even in a browser. It is only for watching.

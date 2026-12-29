@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.25.1";
+const VERSION = "0.26.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -28,6 +28,13 @@ export function away(hass, id) {
 const hello = (g, n) => (n ? `<span>${esc(g)},</span> <span>${esc(n)}</span>` : esc(g));
 export function greeting(hour) {
   return hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : hour < 22 ? "Good evening" : "Good night";
+}
+
+/** The greeting on a TV. Whoever came home in the last ten minutes is welcomed; states that are only as old as the last restart don't count. */
+export function tvGreeting(hass, hour, now = Date.now()) {
+  const at = (i) => Date.parse(hass.states[i]?.last_changed), start = at("sun.sun");
+  const came = Object.keys(hass.states).some((i) => i.startsWith("person.") && hass.states[i].state === "home" && now - at(i) < 6e5 && !(Math.abs(at(i) - start) < 12e4));
+  return came ? "Welcome home" : greeting(hour).replace("Good night", "Good evening");
 }
 
 /** First name of whoever is logged in. Logins without a person (a wall tablet's) have none. */
@@ -521,26 +528,23 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .b.more { background: none; box-shadow: none; color: var(--gold); min-height: 40px; justify-content: center; font-size: 13px; font-weight: 600; } .two .b.more { min-height: 52px; }
 .ov { position: absolute; inset: 0; z-index: 9; background: rgba(6,9,15,.72); display: grid; place-items: center; padding: 28px; } .app > .ov { top: calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) / var(--z, 1)); bottom: calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) / var(--z, 1)); } .ov .panel { background: #2b2e34; width: min(980px, 100%); max-height: 100%; overflow: auto; } .ov .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
 /* the page for a TV: nothing to press, read from the sofa */
-.app.tvp { display: block; padding: 0; cursor: default; } .tvp .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,10,18,.62), rgba(6,10,18,.05) 38%, rgba(6,10,18,.1) 55%, rgba(6,10,18,.72)); transition: background-color .6s; } .tvp.ev .bg::after { background-color: rgba(6,10,18,.8); }
-.tvs { position: absolute; inset: 34px 44px; display: flex; flex-direction: column; transition: translate 3s; text-shadow: 0 2px 14px rgba(0,0,0,.55); } .tvs .panel { text-shadow: none; background: linear-gradient(135deg, rgba(58,61,66,.82), rgba(28,30,35,.88)); }
-.tvh { display: flex; justify-content: space-between; align-items: flex-start; } .tck b { display: block; font-size: 92px; line-height: .95; font-weight: 400; letter-spacing: -4px; font-variant-numeric: tabular-nums; } .tck b small { font-size: 34px; letter-spacing: -1px; margin-left: 8px; } .tck span { display: block; margin-top: 8px; font-size: 25px; font-weight: 500; }
+.app.tvp { display: block; padding: 0; cursor: default; } .tvp .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,10,18,.55), rgba(6,10,18,0) 40%, rgba(6,10,18,0) 52%, rgba(6,10,18,.82)); transition: background-color .6s; } .tvp.ev .bg::after { background-color: rgba(6,10,18,.8); }
+.tvs { position: absolute; inset: 34px 44px; display: flex; flex-direction: column; transition: translate 3s; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
+.tvh { display: flex; justify-content: space-between; align-items: flex-start; } .tck b { display: block; font-size: 96px; line-height: .95; font-weight: 300; letter-spacing: -4px; font-variant-numeric: tabular-nums; } .tck b small { font-size: 34px; letter-spacing: -1px; margin-left: 8px; } .tck h2 { margin: 12px 0 0; font-size: 34px; line-height: 1.1; font-weight: 500; letter-spacing: -.5px; } .tck span { display: block; margin-top: 6px; font-size: 20px; font-weight: 500; color: #dbe1e8; }
 .twx { text-align: right; } .twx .n { display: flex; align-items: center; justify-content: flex-end; gap: 14px; font-size: 64px; line-height: 1; letter-spacing: -2px; } .twx .n ha-icon { --mdc-icon-size: 58px; color: var(--gold); } .twx p { margin: 9px 0 0; font-size: 21px; font-weight: 500; }
-.tban { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .tban div { display: flex; align-items: center; gap: 12px; padding: 11px 20px; border-radius: 14px; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; font-size: 20px; font-weight: 600; text-shadow: none; } .tban div.ur { background: linear-gradient(105deg, #ffc3a0, #e58a5c); } .tban div.sn { background: linear-gradient(135deg, rgba(58,61,66,.82), rgba(28,30,35,.88)); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); } .tban .sn ha-icon { color: var(--gold2); } .tban .sn span { color: rgba(255,255,255,.72); } .tban span { font-weight: 500; }
-.tvw { margin-top: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .tvw .panel { height: 268px; padding: 16px 20px; display: flex; flex-direction: column; } .tvw .ph { font-size: 21px; flex: none; margin-bottom: 6px; } .tvw .ph ha-icon { --mdc-icon-size: 25px; }
-.tr { display: flex; align-items: center; gap: 14px; min-height: 46px; min-width: 0; } .tr > ha-icon { --mdc-icon-size: 27px; flex: none; color: #dfe5ec; } .tr .t { flex: 1; min-width: 0; } .tr .t b { font-size: 18.5px; font-weight: 600; line-height: 1.2; } .tr .t span { font-size: 15.5px; margin: 0; color: #c3cbd5; } .tr.ok > ha-icon { color: var(--ok); } .tr.warn > ha-icon, .tr.warn .t b { color: var(--warn); } .tr.bad > ha-icon, .tr.bad .t b { color: var(--bad); } .tr.gold > ha-icon { color: var(--gold); } .tr > em { font-style: normal; font-size: 18.5px; font-weight: 600; font-variant-numeric: tabular-nums; } .tr > em i { font-style: normal; font-weight: 500; color: var(--mut); }
-.tvw .fit { display: flex; flex-direction: column; gap: 2px; } .tvw .b.more { justify-content: flex-start; padding: 0 0 0 41px; font-size: 16px; min-height: 30px; } .tvw .empty { font-size: 18px; }
-.tduo { position: relative; } .tduo .sld { position: absolute; inset: 16px 20px; display: flex; flex-direction: column; transition: opacity .8s, visibility .8s; } .tduo:not(.mu) .sld + .sld, .tduo.mu .sld:first-child { opacity: 0; visibility: hidden; }
-.tduo .dots { position: absolute; top: 26px; right: 20px; display: none; gap: 7px; } .tduo.two .dots { display: flex; } .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.28); transition: background .8s; } .tduo:not(.mu) .dots i:first-child, .tduo.mu .dots i:last-child { background: var(--gold); } .tduo.two .ph { padding-right: 34px; }
-[data-s="thouse"] .tr { min-height: 42px; } .tr.many .t span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow: hidden; line-height: 1.2; }
-.tmu { display: flex; align-items: center; gap: 18px; margin-top: 4px; } .tmu .cv { position: relative; flex: none; display: grid; place-items: center; width: 126px; height: 126px; border-radius: 14px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 10px 26px rgba(0,0,0,.4); } .tmu .cv ha-icon { --mdc-icon-size: 48px; color: var(--gold); } .tmu .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .tmu .t { min-width: 0; } .tmu b, .tmu .t span { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; overflow-wrap: anywhere; } .tmu b { -webkit-line-clamp: 3; font-size: 22px; line-height: 1.18; font-weight: 600; } .tmu .t span { -webkit-line-clamp: 2; margin-top: 6px; font-size: 17px; line-height: 1.25; color: #c3cbd5; }
-.tpos { margin-top: auto; } .tpos > div { height: 5px; border-radius: 3px; background: rgba(255,255,255,.2); overflow: hidden; } .tpos > div i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #ffe7a3, var(--gold2)); } .tpos p { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: 15px; color: #c3cbd5; font-variant-numeric: tabular-nums; }
-.flo { display: none; } .pl .flo { display: block; position: absolute; transition: opacity .5s; } .pl.ev .flo { opacity: 0; } .flo .fr::after { display: none; } .flo .fr > img { object-fit: fill; }
-.tvp.pl .bg { background: radial-gradient(circle at 69% 50%, #22304d, #0d1524 62%, #080d17); } .tvp.pl:not(.ev) .bg::after { display: none; }
-.pl .tvh { position: relative; width: 470px; } .pl .tck b { font-size: 80px; } .pl .tck b small { font-size: 29px; } .pl .tck span { font-size: 21px; } .pl .twx { position: absolute; right: 0; top: 4px; } .pl .twx .n { font-size: 54px; } .pl .twx .n ha-icon { --mdc-icon-size: 48px; } .pl .twx p { font-size: 17px; margin-top: 14px; }
-.pl .tban { position: absolute; z-index: 1; top: 0; right: 0; width: 376px; margin: 0; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; gap: 8px; } .pl .tban div { padding: 8px 15px; font-size: 16.5px; line-height: 1.2; gap: 10px; } .pl .tban ha-icon { --mdc-icon-size: 21px; flex: none; }
-.pl .tvw { width: 470px; grid-template-columns: minmax(0, 1fr); grid-template-rows: 196px 156px 140px; gap: 12px; } .pl .tvw .panel { height: auto; min-height: 0; padding: 10px 20px; } .pl .tvw .fit { gap: 0; } .pl .tduo .sld { inset: 10px 20px; } .pl .tduo .dots { top: 22px; } .pl .tvw .ph { margin-bottom: 0; } .pl .tr .t span { line-height: 1.2; } .pl .tvw .tr { min-height: 40px; } .pl .tr.many .t span { -webkit-line-clamp: 2; }
-.pl .tmu { margin-top: 2px; align-items: flex-start; } .pl .tmu .cv { width: 98px; height: 98px; } .pl .tmu b { -webkit-line-clamp: 2; font-size: 19px; } .pl .tmu .t span { -webkit-line-clamp: 1; margin-top: 2px; font-size: 15px; } .pl .tpos { position: absolute; left: 116px; right: 0; bottom: 0; } .pl .tpos p { margin-top: 2px; font-size: 13px; line-height: 1.2; }
-.tcam { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; align-items: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; } .tvp.ev .tcam { opacity: 1; visibility: visible; } .tvp.ev .tvh, .tvp.ev .tban, .tvp.ev .tvw { visibility: hidden; }
+.tban { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .tban div { display: flex; align-items: center; gap: 12px; padding: 11px 20px; border-radius: 14px; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; font-size: 20px; font-weight: 600; text-shadow: none; } .tban div.ur { background: linear-gradient(105deg, #ffc3a0, #e58a5c); } .tban div.sn { background: rgba(18,22,30,.68); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); } .tban .sn ha-icon { color: var(--gold2); } .tban .sn span { color: rgba(255,255,255,.72); } .tban span { font-weight: 500; }
+/* the cards share the row: all of one size, as tall as the fullest one; a card on its own stays at the right */
+.tvw { margin-top: auto; display: flex; justify-content: flex-end; align-items: stretch; gap: 16px; } .tvw .panel { flex: 1 1 0; min-width: 0; padding: 16px 22px 18px; border-radius: 20px; background: rgba(18,22,30,.62); border-color: rgba(255,255,255,.13); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); text-shadow: none; } .tvw .panel.no { display: none; } .tvw.n1 .panel { flex: 0 0 422px; }
+.tvw h3 { margin: 0 0 8px; font-size: 14px; line-height: 1.3; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); } .tvw .more { padding: 4px 0 0 41px; font-size: 16px; font-weight: 500; color: #c3cbd5; }
+.tr { display: flex; align-items: center; gap: 14px; min-height: 50px; min-width: 0; } .tr > ha-icon { --mdc-icon-size: 27px; flex: none; color: #dfe5ec; } .tr .t { flex: 1; min-width: 0; } .tr .t b { font-size: 20px; font-weight: 600; line-height: 1.2; } .tr .t span { font-size: 16px; line-height: 1.25; margin: 0; color: #c3cbd5; } .tr.warn > ha-icon, .tr.warn .t b { color: var(--warn); } .tr.bad > ha-icon, .tr.bad .t b { color: var(--bad); } .tr.gold > ha-icon { color: var(--gold); } .tr > em { font-style: normal; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; } .tr > em i { font-style: normal; font-weight: 500; color: var(--mut); }
+.tr.many .t span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; }
+.tduo { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .tduo .sld { grid-area: 1 / 1; min-width: 0; transition: opacity .8s, visibility .8s; } .tduo:not(.has) .sld + .sld { display: none; } .tduo:not(.mu) .sld + .sld, .tduo.mu .sld:first-child { opacity: 0; visibility: hidden; }
+.tduo .dots { position: absolute; top: 21px; right: 22px; display: none; gap: 7px; } .tduo.two .dots { display: flex; } .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.28); transition: background .8s; } .tduo:not(.mu) .dots i:first-child, .tduo.mu .dots i:last-child { background: var(--gold); }
+.tmu { display: flex; align-items: center; gap: 22px; height: 100%; } .tmu .cv { position: relative; flex: none; display: grid; place-items: center; width: 168px; height: 168px; border-radius: 14px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 14px 34px rgba(0,0,0,.45); } .tmu .cv ha-icon { --mdc-icon-size: 56px; color: var(--gold); } .tmu .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .tmu .t { flex: 1; min-width: 0; } .tmu b, .tmu .t span { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; overflow-wrap: anywhere; } .tmu b { -webkit-line-clamp: 2; font-size: 28px; line-height: 1.12; font-weight: 600; letter-spacing: -.6px; } .tmu .t span { -webkit-line-clamp: 1; margin-top: 6px; font-size: 19px; line-height: 1.25; color: #d3d9e1; }
+.n3 .tmu { gap: 18px; } .n3 .tmu .cv { width: 132px; height: 132px; } .n3 .tmu b { font-size: 22px; } .n3 .tmu .t span { font-size: 17px; }
+.tpos { height: 5px; margin-top: 18px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; } .tpos i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #ffe7a3, var(--gold2)); }
+.tst { display: flex; align-items: center; gap: 30px; margin-top: 20px; min-height: 24px; font-size: 18px; font-weight: 500; color: #e3e8ee; white-space: nowrap; } .tst span { display: flex; align-items: center; gap: 10px; } .tst ha-icon { --mdc-icon-size: 23px; color: var(--gold); } .tst .ok ha-icon { color: var(--ok); } .tst .bad, .tst .bad ha-icon { color: var(--bad); }
+.tcam { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; align-items: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; } .tvp.ev .tcam { opacity: 1; visibility: visible; } .tvp.ev .tvh, .tvp.ev .tban, .tvp.ev .tvw, .tvp.ev .tst { visibility: hidden; }
 .tcam .cam { height: auto; aspect-ratio: 16/9; border-radius: 22px; border: 2px solid rgba(255,255,255,.18); box-shadow: 0 24px 70px rgba(0,0,0,.55); } .tcam .ring { position: relative; } .tcam .ring .cam { border: 4px solid var(--gold2); } .tcam .ring::after { content: ""; position: absolute; inset: 0; border-radius: 22px; border: 4px solid #ffe7a3; box-shadow: 0 0 34px rgba(242,206,120,.75); animation: glow 1.4s ease-in-out infinite alternate; pointer-events: none; } @keyframes glow { from { opacity: 0; } } .tinf .k { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; } .tinf .k ha-icon { --mdc-icon-size: 40px; } .tinf h2 { margin: 18px 0 4px; font-size: 38px; line-height: 1.08; font-weight: 600; letter-spacing: -1px; } .tinf p { margin: 0; font-size: 23px; font-weight: 500; color: #dbe1e8; } .tinf ul { list-style: none; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,.2); font-size: 17px; line-height: 1.75; color: #c3cbd5; } .tinf time { font-variant-numeric: tabular-nums; margin-right: 10px; color: var(--ink); }
 /* TV remote */
 .ov .panel.tv { width: min(760px, 100%); } .tvb { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px 26px; align-items: center; } .tvl, .tvr { display: flex; flex-direction: column; gap: 14px; min-width: 0; } .tv .ph { margin-bottom: 14px; gap: 10px; } .tv .ph > span:first-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1279,7 +1283,7 @@ class DuskDashboardCard extends Base {
     if (!this._built) this._build();
     const h = this._hass, c = this.c, now = houseTime(), st = h.states;
     if (c.page === "tv") {
-      if (!this._plan(h, c, now)) this._back(h, c, now);
+      this._back(h, c, now);
       this._p_tv(h, c, now);
       if (this._refit) { this._refit = false; this._fitAll(); }
       return;
@@ -1298,18 +1302,6 @@ class DuskDashboardCard extends Base {
     if (this._refit) { this._refit = false; this._fitAll(); }
   }
 
-  /** The TV page with a floor of the house next to its cards (option "floor"). False without a picture of that floor. */
-  _plan(h, c, now) {
-    const f = c.floor && floorPack()?.list.find((x) => x.id === c.floor), app = this.shadowRoot.querySelector(".app"), el = this.shadowRoot.querySelector(".flo");
-    app.classList.toggle("pl", !!f);
-    if (!f) return !!c.floor && !this._ready(); // the pictures are not known yet: wait instead of showing the house for a moment
-    const [x0, y0, x1, y1] = f.box, [vx, vy, vw, vh] = f.view || [0, 0, 1000, (1000 * (floorPack().size?.[1] || 925)) / (floorPack().size?.[0] || 1000)], [bx, by, bw, bh] = [516, -4, 680, 660];
-    const s = Math.min(bw / (x1 - x0), bh / (y1 - y0)), x = bx + bw / 2 - (s * (x0 + x1)) / 2, y = by + bh / 2 - (s * (y0 + y1)) / 2;
-    Object.assign(el.style, { left: `${x + s * vx}px`, top: `${y + s * vy}px`, width: `${s * vw}px`, height: `${s * vh}px` });
-    this._art(el, floorArt(h, c, f, houseModel(h, c).flatMap((q) => q.rooms), phaseOf(h.states["sun.sun"], now)), () => "");
-    return true;
-  }
-
   /** The house behind everything. */
   _back(h, c, now) {
     const st = h.states, front = !c.photo && [this._phone && "frontp", "front"].find((x) => ART[x]);
@@ -1325,8 +1317,8 @@ class DuskDashboardCard extends Base {
     this._emb = [];
     this._wxCard = null;
     if (c.page === "tv") {
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="flo"></div><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
-        <div class="tvw"><div class="panel" data-s="thouse"></div><div class="panel tduo"><div class="sld" data-s="tnow"></div><div class="sld" data-s="tmus"></div><div class="dots"><i></i><i></i></div></div><div class="panel" data-s="tcal"></div></div><div class="tcam" data-s="tcam"></div></div></div>`;
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
+        <div class="tvw"><div class="panel" data-s="tlook"></div><div class="panel tduo"><div class="sld" data-s="tnow"></div><div class="sld" data-s="tmus"></div><div class="dots"><i></i><i></i></div></div><div class="panel" data-s="tcal"></div></div><div class="tst" data-s="tst"></div><div class="tcam" data-s="tcam"></div></div></div>`;
       this._built = true;
       return this._size();
     }
@@ -1776,7 +1768,7 @@ class DuskDashboardCard extends Base {
     if (!this._ready()) return;
     const st = h.states, tz = h.config?.time_zone, app = this.shadowRoot.querySelector(".app");
     const row = (icon, title, sub = "", cls = "", end = "") => `<div class="tr ${cls}">${ic(icon)}<span class="t"><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span>${end}</div>`;
-    const list = (rows) => `<div class="fit">${rows.join("")}<div class="b more" hidden></div></div>`;
+    const card = (title, rows) => (rows.length ? `<h3>${title}</h3>${rows.slice(0, rows.length > 3 ? 2 : 3).join("")}${rows.length > 3 ? `<div class="more">and ${rows.length - 2} more</div>` : ""}` : "");
     const time = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: tz });
     // the doorbell takes over
     const ev = tvEvent(h, c), was = app.classList.contains("ev");
@@ -1799,32 +1791,37 @@ class DuskDashboardCard extends Base {
     const m = now.getMinutes();
     this.shadowRoot.querySelector(".tvs").style.translate = ev ? "" : `${[0, 8, 14, 8, 0, -8, -14, -8][m % 8]}px ${[0, 5, 0, -5][m % 4]}px`;
     const p = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).split(/\s/);
-    this._slot("tck", `<b>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ""}</b><span>${esc(now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }))}</span>`);
+    this._slot("tck", `<b>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ""}</b><h2>${esc(tvGreeting(h, now.getHours()))}</h2><span>${esc(now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }))}</span>`);
     const w = st[c.weather], sky = (x) => cap(x === "partlycloudy" ? "partly cloudy" : String(x).replace(/-/g, " "));
     this._forecast(h, c);
     const date = new Date().toLocaleDateString("en-CA", { timeZone: tz }), fc = this._fc || [], today = fc.find((d) => d.datetime.slice(0, 10) === date); // the date as written: it is a day, not a moment
     this._slot("twx", w && !GONE.includes(w.state) ? `<div class="n">${ic("mdi:" + (WX[w.state] || "thermometer"))}${w.attributes.temperature == null ? "–" : Math.round(w.attributes.temperature)}°</div><p>${esc(sky(w.state))}${today?.temperature != null ? ` · ${Math.round(today.temperature)}°${today.templow != null ? ` / ${Math.round(today.templow)}°` : ""}` : ""}</p>` : "");
     this._slot("tban", inbox(h, c).filter((x) => !x.reset).slice(0, 3).map((x) => `<div class="${x.urgent ? "ur" : ""}">${ic(x.icon)}${esc(x.name)}<span>${esc(x.text)}</span></div>`).join("")
       + tvSeen(h, c).map((e) => `<div class="sn">${ic(said(e)[1])}${esc(said(e)[0])}<span>${esc(nameOf(h, c, e.cam, false))} · ${esc(time(e.t))}</span></div>`).join(""));
-    // the house
-    const al = st[c.alarm], armed = al?.state.startsWith("armed"), bad = ["triggered", "pending"].includes(al?.state), att = attentionLines(h, c), mute = silent(h, c), rows = [];
-    if (al) rows.push(row(bad ? "mdi:shield-alert" : armed ? "mdi:shield-lock" : "mdi:shield-off-outline", GONE.includes(al.state) ? "Alarm unavailable" : al.state === "disarmed" ? "Alarm off" : bad ? "Alarm!" : cap(al.state), "", bad ? "bad" : armed ? "gold" : ""));
-    if (att.length) for (const x of att) rows.push(row(x.icon, x.title, x.text, `${x.rank ? "warn" : "bad"}${x.many ? " many" : ""}`));
-    else rows.push(row(mute.length ? "mdi:lock-question" : "mdi:lock-check-outline", mute.length ? "Nothing open" : "Everything closed and locked", mute.length ? `${mute.length} sensor${mute.length > 1 ? "s aren't" : " isn't"} reporting` : "", mute.length ? "" : "ok"));
+    // the state of the house in one quiet line; only what needs a look gets a card
+    const al = st[c.alarm], armed = al?.state.startsWith("armed"), bad = ["triggered", "pending"].includes(al?.state), att = attentionLines(h, c), mute = silent(h, c), line = [];
     const warm = this._climates().filter((i) => st[i].attributes.current_temperature != null);
-    if (warm.length && (att.length < 2 || (att.length < 3 && !att.some((x) => x.many)))) rows.push(row("mdi:thermometer", warm.map((i) => `${Math.round(st[i].attributes.current_temperature)}°`).join("  ·  "), warm.map((i) => nameOf(h, c, i, false).replace(/ thermostat$/i, "")).join(" · ")));
-    this._slot("thouse", `<div class="ph">${ic("mdi:shield-home-outline")}${esc(c.name || "House")}</div>${list(rows)}`);
+    if (al) line.push(["mdi:shield-" + (bad ? "alert" : al.state === "armed_home" ? "home" : armed ? "lock" : "off-outline"), GONE.includes(al.state) ? "Alarm unavailable" : al.state === "disarmed" ? "Alarm off" : al.state === "triggered" ? "Alarm!" : al.state === "pending" ? "Entry delay" : cap(al.state), bad ? "bad" : ""]);
+    if (!att.length) line.push(mute.length ? ["mdi:lock-question", `Nothing open, ${mute.length} sensor${mute.length > 1 ? "s aren't" : " isn't"} reporting`] : ["mdi:lock-check-outline", "Everything closed and locked", "ok"]);
+    if (warm.length) line.push(["mdi:thermometer", warm.slice(0, 4).map((i) => `${nameOf(h, c, i, false).replace(/ thermostat$/i, "")} ${Math.round(st[i].attributes.current_temperature)}°`).join(" · ")]);
+    this._slot("tst", line.map(([i, t, k = ""]) => `<span class="${k}">${ic(i)}${esc(t)}</span>`).join(""));
+    const look = att.map((x) => row(x.icon, x.title, x.text, `${x.rank ? "warn" : "bad"}${x.many ? " many" : ""}`));
+    if (al?.state === "triggered") look.unshift(row("mdi:shield-alert", "Alarm!", "", "bad"));
+    this._slot("tlook", card("Needs a look", look));
     // what is on
     const on = lightsOn(h, c), rooms = [...new Set(on.map((i) => h.areas?.[c.rooms?.[i] || areaOf(h, i)]?.name || nameOf(h, c, i, false)))];
     const mu = tvMusic(h, c), now2 = happening(h, c).filter((x) => x.id !== mu?.id && !x.reset && !x.shows && !/battery/.test(x.icon) && !(c.notices || []).some((n) => n.entity === x.id)).map((x) => row(x.icon, x.name || nameOf(h, c, x.id, false), x.text));
     if (on.length) now2.unshift(row("mdi:lightbulb-on-outline", `${on.length} light${on.length > 1 ? "s" : ""} on`, rooms.join(", "), "gold many"));
-    this._slot("tnow", `<div class="ph">${ic("mdi:pulse")}Right now</div>${now2.length ? list(now2) : `<div class="empty">All quiet. Nothing is on.</div>`}`);
+    if (now2.length || !mu) this._slot("tnow", card("Right now", now2)); // else it keeps its content while it fades
     this._music(mu, now2.length > 0);
     // what comes next: the calendar, or the weather when nothing is planned
     this._loadAgenda(h, c);
-    const ag = agenda(this._cal || [], Date.now(), tz), key = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: tz }), day = (t) => (key(t) === key(Date.now()) || t < Date.now() ? "Today" : key(t) === key(Date.now() + 864e5) ? "Tomorrow" : new Date(t).toLocaleDateString([], { weekday: "long", timeZone: tz }));
-    this._slot("tcal", ag.length ? `<div class="ph">${ic("mdi:calendar-outline")}Coming up</div>${list(ag.map((e) => row(e.day ? "mdi:calendar-blank-outline" : "mdi:clock-outline", e.name, `${day(e.t)}${e.day ? "" : `, ${time(e.t)}`}`)))}`
-      : `<div class="ph">${ic("mdi:weather-partly-cloudy")}The next days</div>${list(fc.filter((d) => d.datetime.slice(0, 10) > date).slice(0, 4).map((d) => row("mdi:" + (WX[d.condition] || "weather-cloudy"), new Date(`${d.datetime.slice(0, 10)}T12:00:00Z`).toLocaleDateString([], { weekday: "long", timeZone: "UTC" }), d.precipitation_probability ? `${Math.round(d.precipitation_probability)}% rain` : sky(d.condition), "", `<em>${Math.round(d.temperature)}° <i>${d.templow != null ? `${Math.round(d.templow)}°` : ""}</i></em>`)))}`);
+    const ag = agenda(this._cal || [], Date.now(), tz, 3), key = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: tz }), day = (t) => (key(t) === key(Date.now()) || t < Date.now() ? "Today" : key(t) === key(Date.now() + 864e5) ? "Tomorrow" : new Date(t).toLocaleDateString([], { weekday: "long", timeZone: tz }));
+    this._slot("tcal", ag.length ? card("Coming up", ag.map((e) => row(e.day ? "mdi:calendar-blank-outline" : "mdi:clock-outline", e.name, `${day(e.t)}${e.day ? "" : `, ${time(e.t)}`}`)))
+      : card("The next days", fc.filter((d) => d.datetime.slice(0, 10) > date).slice(0, 3).map((d) => row("mdi:" + (WX[d.condition] || "weather-cloudy"), new Date(`${d.datetime.slice(0, 10)}T12:00:00Z`).toLocaleDateString([], { weekday: "long", timeZone: "UTC" }), d.precipitation_probability ? `${Math.round(d.precipitation_probability)}% rain` : sky(d.condition), "", `<em>${Math.round(d.temperature)}° <i>${d.templow != null ? `${Math.round(d.templow)}°` : ""}</i></em>`))));
+    const box = this.shadowRoot.querySelector(".tvw"), used = [look.length, now2.length || mu, ag.length || fc.length].map(Boolean);
+    used.forEach((u, i) => box.children[i].classList.toggle("no", !u));
+    box.className = `tvw n${used.filter(Boolean).length}`;
   }
 
   /** Music in the TV's room takes turns with "Right now", 20 seconds each; when nothing else is on it stays. */
@@ -1835,10 +1832,11 @@ class DuskDashboardCard extends Base {
     if (!mu) {
       clearInterval(this._muT);
       this._muT = null;
-      return box.classList.remove("mu", "two"); // the slide keeps its content while it fades
+      return box.classList.remove("mu", "two", "has");
     }
     const pic = mu.pic ? this._hass.hassUrl?.(mu.pic) || mu.pic : "";
-    this._slot("tmus", `<div class="ph">${ic("mdi:music")}${esc(mu.room || "Music")}</div><div class="tmu"><span class="cv">${ic("mdi:music")}${pic ? `<img alt="" src="${esc(pic)}" onerror="this.remove()">` : ""}</span><div class="t"><b>${esc(mu.title)}</b>${mu.sub ? `<span>${esc(mu.sub)}</span>` : ""}</div></div>${mu.pos != null ? `<div class="tpos"><div><i></i></div><p><span></span><span></span></p></div>` : ""}`);
+    box.classList.add("has");
+    this._slot("tmus", `<div class="tmu"><span class="cv">${ic("mdi:music")}${pic ? `<img alt="" src="${esc(pic)}" onerror="this.remove()">` : ""}</span><div class="t"><h3>${esc(mu.room || "Music")}</h3><b>${esc(mu.title)}</b>${mu.sub ? `<span>${esc(mu.sub)}</span>` : ""}${mu.pos != null ? `<div class="tpos"><i></i></div>` : ""}</div></div>`);
     if (!this._muT) { this._muAt = Date.now(); this._muT = setInterval(() => this._musicTick(), 1000); }
     this._musicTick();
   }
@@ -1847,11 +1845,7 @@ class DuskDashboardCard extends Base {
     if (!mu || !box) return;
     box.classList.toggle("two", this._muTurns);
     box.classList.toggle("mu", !this._muTurns || Math.floor((Date.now() - this._muAt) / 2e4) % 2 === 0);
-    if (!p || mu.pos == null) return;
-    const mmss = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`, [a, b] = p.querySelectorAll("span");
-    p.querySelector("i").style.width = `${(mu.pos / mu.len) * 100}%`;
-    a.textContent = mmss(mu.pos);
-    b.textContent = mmss(mu.len);
+    if (p && mu.pos != null) p.firstChild.style.width = `${(mu.pos / mu.len) * 100}%`;
   }
 
   async _loadAgenda(h, c) {
