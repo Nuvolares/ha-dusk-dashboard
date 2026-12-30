@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.29.2";
+const VERSION = "0.29.3";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -529,7 +529,9 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .ov { position: absolute; inset: 0; z-index: 9; background: rgba(6,9,15,.72); display: grid; place-items: center; padding: 28px; } .app > .ov { top: calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) / var(--z, 1)); bottom: calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) / var(--z, 1)); } .ov .panel { background: #2b2e34; width: min(980px, 100%); max-height: 100%; overflow: auto; } .ov .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
 /* the page for a TV: nothing to press, read from the sofa */
 .app.tvp { display: block; padding: 0; cursor: default; } /* the house behind it is always out of focus. Drawn small and enlarged, which is little work for a TV */
-.tvp .bg { inset: auto; left: 37.5%; top: 37.5%; width: 25%; height: 25%; scale: 4.2; filter: blur(2.6px) brightness(var(--br, 1)); } .tvp .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,10,18,.3) 25%, rgba(6,10,18,.55) 42%, rgba(6,10,18,.5) 75%, rgba(6,10,18,.35)); transition: background-color .6s; } .tvp.ev .bg::after { background-color: rgba(6,10,18,.7); }
+.tvp .bg { inset: auto; left: 37.5%; top: 37.5%; width: 25%; height: 25%; scale: 4.2; filter: blur(2.6px) brightness(var(--br, 1)); } .tvp .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,10,18,.3) 25%, rgba(6,10,18,.55) 42%, rgba(6,10,18,.5) 75%, rgba(6,10,18,.35)); }
+/* or one finished picture: nothing has to be drawn again when the pages change */
+.tvp .bg.still { inset: 0; width: 100%; height: 100%; scale: none; filter: none; will-change: transform; contain: strict; } .tvp .bg.still::after { content: none; } .bg.still canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 2s; } .bg.still canvas.in { opacity: 1; }
 .tvs { position: absolute; inset: 34px 44px; display: flex; flex-direction: column; transition: translate 3s; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
 .tvh { display: flex; justify-content: space-between; align-items: flex-start; } .tck b { display: block; font-size: 96px; line-height: .95; font-weight: 300; letter-spacing: -4px; font-variant-numeric: tabular-nums; } .tck b small { font-size: 34px; letter-spacing: -1px; margin-left: 8px; } .tck h2 { margin: 12px 0 0; font-size: 34px; line-height: 1.1; font-weight: 500; letter-spacing: -.5px; } .tck span { display: block; margin-top: 6px; font-size: 20px; font-weight: 500; color: #dbe1e8; }
 .twx { text-align: right; } .twx .n { display: flex; align-items: center; justify-content: flex-end; gap: 14px; font-size: 64px; line-height: 1; letter-spacing: -2px; } .twx .n ha-icon { --mdc-icon-size: 58px; color: var(--gold); } .twx p { margin: 9px 0 0; font-size: 21px; font-weight: 500; }
@@ -1334,8 +1336,9 @@ class DuskDashboardCard extends Base {
   _back(h, c, now) {
     const st = h.states, front = !c.photo && [this._phone && "frontp", "front"].find((x) => ART[x]);
     if (front) {
-      const fl = houseModel(h, c);
-      this._art(this.shadowRoot.querySelector(".bg"), artOf(h, c, fl, front, null, phaseOf(st["sun.sun"], now), this._doors()), () => this._house(now));
+      const phase = phaseOf(st["sun.sun"], now), pics = artOf(h, c, houseModel(h, c), front, null, phase, this._doors()), el = this.shadowRoot.querySelector(".bg");
+      if (c.page === "tv" && !this._noStill) this._still(el, pics, phase === "night" ? 1.45 : 1);
+      else this._art(el, pics, () => this._house(now));
     } else if (this._ready()) this._slot("bg", this._house(now));
   }
 
@@ -1640,6 +1643,45 @@ class DuskDashboardCard extends Base {
     if (c.photo) return `<div style="position:absolute;inset:0;background:url('${encodeURI(c.photo)}') center/cover"></div>`;
     const m = houseModel(h, c), ins = m.filter((f) => !f.outdoor), out = m.find((f) => f.outdoor)?.rooms || [];
     return houseSvg(phaseOf(h.states["sun.sun"], now), ins.map((f) => ({ lit: f.rooms.filter((r) => r.lights).map((r) => r.lit > 0) })), { garage: this._doors(), porch: out.slice(0, 1).some((r) => r.lit), yard: out.slice(1).some((r) => r.lit), view: this._phone ? "165 -200 930 2010" : c.page === "home" ? "0 62 1880 1058" : "0 0 1600 900" });
+  }
+  /* The house behind the TV pages: painted once, out of focus, as one small picture. Another one only when the house looks different. */
+  _still(el, pics, light) {
+    const app = this.shadowRoot.querySelector(".app"), w = app.clientWidth, h = app.clientHeight, key = `${pics.map((p) => `${p.f}:${p.o}`)}|${light}|${w}x${h}`;
+    if (!w || !h || el._key === key) return;
+    el._key = key;
+    const got = (this._stills ||= new Map()), load = (f) => {
+      if (!got.has(f)) got.set(f, artUrl(this._hass, f).then((u) => { const i = new Image(); i.src = u; return i.decode().then(() => i); }));
+      return got.get(f).catch(() => { got.delete(f); return null; });
+    };
+    Promise.all(pics.map((p) => load(p.f))).then((imgs) => {
+      if (el._key !== key) return;
+      const W = 480, H = Math.round((W * h) / w), sharp = new OffscreenCanvas(W, H), a = sharp.getContext("2d"), cv = document.createElement("canvas"), b = cv.getContext("2d");
+      if (!("filter" in b)) { this._noStill = true; el._key = ""; return this._draw(); }
+      if (!imgs[0]) { // no connection: what is there stays, and it tries again
+        if (!el.children.length) el.innerHTML = this._house(houseTime());
+        return setTimeout(() => { if (el._key === key) el._key = ""; }, 30000);
+      }
+      for (const f of got.keys()) if (!pics.some((p) => p.f === f)) got.delete(f);
+      const shade = (x1, y1, stops) => { const g = a.createLinearGradient(0, 0, x1, y1); for (const [at, o] of stops) g.addColorStop(at, `rgba(6,10,18,${o})`); a.globalAlpha = 1; a.globalCompositeOperation = "source-over"; a.fillStyle = g; a.fillRect(0, 0, W, H); };
+      imgs.forEach((i, k) => {
+        if (!i) return;
+        const z = Math.max(W / i.naturalWidth, H / i.naturalHeight), iw = i.naturalWidth * z, ih = i.naturalHeight * z;
+        a.globalCompositeOperation = k ? "screen" : "source-over"; // the lamps shine on top
+        a.globalAlpha = k ? pics[k].o : 1;
+        a.drawImage(i, (W - iw) * 0.3, 0, iw, ih);
+      });
+      shade(0, H, [[0, 0.38], [0.22, 0], [0.66, 0], [1, 0.4]]);
+      shade(W, 0, [[0.25, 0.3], [0.42, 0.55], [0.75, 0.5], [1, 0.35]]);
+      cv.width = W; cv.height = H;
+      b.filter = `blur(${W * 0.0085}px) brightness(${light})`;
+      b.drawImage(sharp, -W * 0.025, -H * 0.025, W * 1.05, H * 1.05); // larger, so that the edges stay full
+      el.classList.add("still");
+      const old = [...el.children];
+      el.append(cv);
+      cv.offsetWidth; // the fade starts from here
+      cv.classList.add("in");
+      setTimeout(() => old.forEach((x) => x.remove()), 2200);
+    });
   }
   /* Shows pictures in el. Another room or time of day fades in once it is loaded; lamps fade on and off in place. */
   _art(el, pics, draw, spin = [], crop = null) {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.29.3 — 2026-12-29
+
+- TV pages: the house in the background stands still. It is painted once, out of focus, and only again when the house looks different; it no longer gets darker for the doorbell.
+
 ## 0.29.2 — 2026-12-29
 
 - TV pages: the short message about a camera disappears together with the camera page when `tv_motion` is less than five minutes.
