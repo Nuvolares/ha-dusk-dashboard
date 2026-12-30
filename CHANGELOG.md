@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.29.4 — 2026-12-29
+
+- TV pages: clock, date and weather are the same on all pages and stay where they are; only what is below them changes.
+- TV pages: the doorbell goes out of focus like the other pages when it is over.
+
 ## 0.29.3 — 2026-12-29
 
 - TV pages: the house in the background stands still. It is painted once, out of focus, and only again when the house looks different; it no longer gets darker for the doorbell.

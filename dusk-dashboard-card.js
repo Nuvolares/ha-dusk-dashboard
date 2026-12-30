@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.29.3";
+const VERSION = "0.29.4";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -533,8 +533,8 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 /* or one finished picture: nothing has to be drawn again when the pages change */
 .tvp .bg.still { inset: 0; width: 100%; height: 100%; scale: none; filter: none; will-change: transform; contain: strict; } .tvp .bg.still::after { content: none; } .bg.still canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 2s; } .bg.still canvas.in { opacity: 1; }
 .tvs { position: absolute; inset: 34px 44px; display: flex; flex-direction: column; transition: translate 3s; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
-.tvh { display: flex; justify-content: space-between; align-items: flex-start; } .tck b { display: block; font-size: 96px; line-height: .95; font-weight: 300; letter-spacing: -4px; font-variant-numeric: tabular-nums; } .tck b small { font-size: 34px; letter-spacing: -1px; margin-left: 8px; } .tck h2 { margin: 12px 0 0; font-size: 34px; line-height: 1.1; font-weight: 500; letter-spacing: -.5px; } .tck span { display: block; margin-top: 6px; font-size: 20px; font-weight: 500; color: #dbe1e8; }
-.twx { text-align: right; } .twx .n { display: flex; align-items: center; justify-content: flex-end; gap: 14px; font-size: 64px; line-height: 1; letter-spacing: -2px; } .twx .n ha-icon { --mdc-icon-size: 58px; color: var(--gold); } .twx p { margin: 9px 0 0; font-size: 21px; font-weight: 500; }
+/* the greeting; clock and weather above it stay on all pages */
+.tvh { padding-top: 112px; } .tvh h2 { margin: 0; font-size: 38px; line-height: 1.1; font-weight: 500; letter-spacing: -.6px; }
 .tban { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .tban div { display: flex; align-items: center; gap: 12px; padding: 11px 20px; border-radius: 14px; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; font-size: 20px; font-weight: 600; text-shadow: none; } .tban div.ur { background: linear-gradient(105deg, #ffc3a0, #e58a5c); } .tban div.sn { background: rgba(18,22,30,.68); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); } .tban .sn ha-icon { color: var(--gold2); } .tban .sn span { color: rgba(255,255,255,.72); } .tban span { font-weight: 500; }
 /* the cards share the row: all of one size, as tall as the fullest one; a card on its own stays at the right */
 .tvw { margin-top: auto; display: flex; justify-content: flex-end; align-items: stretch; gap: 16px; } .tvw .panel { flex: 1 1 0; min-width: 0; padding: 16px 22px 18px; border-radius: 20px; background: rgba(18,22,30,.74); border-color: rgba(255,255,255,.13); text-shadow: none; } .tvw .panel.no { display: none; } .tvw.n1 .panel { flex: 0 0 422px; }
@@ -545,12 +545,12 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .n3 .tmu { gap: 18px; } .n3 .tmu .cv { width: 132px; height: 132px; } .n3 .tmu b { font-size: 22px; } .n3 .tmu .t span { font-size: 17px; }
 .n4 .panel { padding: 16px 18px 18px; } .n4 .tr { gap: 11px; } .n4 .tr .t b { font-size: 18px; } .n4 .tr .t span { font-size: 15px; } .n4 .tmu { gap: 14px; } .n4 .tmu .cv { width: 96px; height: 96px; } .n4 .tmu b { font-size: 18px; letter-spacing: -.2px; } .n4 .tmu .t span { font-size: 15px; } .n4 .tpos { margin-top: 12px; }
 /* one page goes out of focus, then the other comes into focus: never two sharp ones at once */
-.tbh, .tbm, .tcs { position: absolute; inset: 0; } .tbh { bottom: auto; } .tbm, .tcs { top: 74px; } .tban { transition: translate 1.3s ease-in-out .3s, opacity .9s; }
-.tbh, .tbm, .tcs, .alt .tvh, .alt .tvw, .alt .tst { opacity: 0; filter: blur(18px); visibility: hidden; transition: opacity .9s ease-in, filter .9s ease-in, visibility 0s .9s; }
-.tvh, .tvw, .tst, .alt:not(.ev) .tbh, .big:not(.ev) .tbm, .cams:not(.ev) .tcs { opacity: 1; filter: none; visibility: visible; transition: opacity 1.1s ease-out .8s, filter 1.1s ease-out .8s, visibility 0s .8s; }
-.cams .tban { opacity: 0; }
-.tvp.ev .tvs > :not(.tcam) { transition: none; } .big .tban { translate: 0 -112px; }
-.tbh { display: flex; justify-content: space-between; align-items: flex-start; } .tbh b { display: block; font-size: 44px; line-height: 1; font-weight: 400; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; } .tbh b small { font-size: 20px; letter-spacing: -.5px; margin-left: 5px; } .tbh > div > span { display: block; margin-top: 5px; font-size: 18px; font-weight: 500; color: #dbe1e8; } .tbh .twx .n { font-size: 40px; gap: 10px; } .tbh .twx .n ha-icon { --mdc-icon-size: 38px; } .tbh .twx p { margin-top: 6px; font-size: 18px; }
+.tbh, .tbm, .tcs { position: absolute; inset: 0; } .tbh { bottom: auto; } .tbm, .tcs { top: 96px; } .tban { transition: translate 1.3s ease-in-out .3s, opacity .9s; }
+.tbm, .tcs, .alt .tvh, .alt .tvw, .alt .tst, .ev .tvh, .ev .tvw, .ev .tst { opacity: 0; filter: blur(18px); visibility: hidden; transition: opacity .9s ease-in, filter .9s ease-in, visibility 0s .9s; }
+.tvh, .tvw, .tst, .big:not(.ev) .tbm, .cams:not(.ev) .tcs { opacity: 1; filter: none; visibility: visible; transition: opacity 1.1s ease-out .8s, filter 1.1s ease-out .8s, visibility 0s .8s; }
+.cams .tban, .ev .tban { opacity: 0; } .big .tban { translate: 0 -54px; }
+.ev :is(.tvh, .tvw, .tst, .tban, .tbm, .tcs) { transition-duration: .3s; transition-delay: 0s; } /* the doorbell doesn't wait */
+.tbh { display: flex; justify-content: space-between; align-items: flex-start; } .tbh b { display: block; font-size: 58px; line-height: 1; font-weight: 350; letter-spacing: -2px; font-variant-numeric: tabular-nums; } .tbh b small { font-size: 24px; letter-spacing: -.5px; margin-left: 6px; } .tbh > div > span { display: block; margin-top: 5px; font-size: 20px; line-height: 1.2; font-weight: 500; color: #dbe1e8; } .tbh .twx { text-align: right; } .twx .n { display: flex; align-items: center; justify-content: flex-end; gap: 12px; font-size: 50px; line-height: 58px; letter-spacing: -1.5px; } .twx .n ha-icon { --mdc-icon-size: 46px; color: var(--gold); } .twx p { margin: 5px 0 0; font-size: 20px; line-height: 1.2; font-weight: 500; }
 .tbm { display: flex; align-items: center; gap: 48px; padding: var(--tb, 0px) 40px 0; } .tbm .cv { position: relative; flex: none; display: grid; place-items: center; width: var(--cv, 390px); height: var(--cv, 390px); border-radius: 22px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 30px 80px rgba(0,0,0,.6); } .tbm .cv ha-icon { --mdc-icon-size: 110px; color: var(--gold); } .tbm .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tbm .x { flex: 1; min-width: 0; } .tbm h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: 2.2px; text-transform: uppercase; color: var(--gold); } .tbm h1, .tbm p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .tbm h1 { margin: 10px 0 6px; font-size: 64px; line-height: 1.22; font-weight: 600; letter-spacing: -2.2px; } .tbm h1.l { font-size: 46px; letter-spacing: -1.4px; } .tbm p { margin: 0; -webkit-line-clamp: 1; font-size: 30px; line-height: 1.25; font-weight: 500; } .tbm p + p { margin-top: 5px; font-size: 21px; color: #c9d1db; }
 .tbm .tpos { height: 6px; margin-top: 28px; } .ttm { display: flex; justify-content: space-between; margin-top: 9px; font-size: 17px; color: #c9d1db; font-variant-numeric: tabular-nums; }
@@ -560,7 +560,7 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .tcs { display: grid; place-content: center; gap: 16px; } .tcs .c { position: relative; overflow: hidden; aspect-ratio: 16/9; border-radius: 20px; background: rgba(18,22,30,.74); box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 20px 50px rgba(0,0,0,.45); } .tcs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tcs .c > div { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 12px; padding: 34px 20px 13px; background: linear-gradient(transparent, rgba(6,10,18,.82)); font-size: 21px; } .tcs ha-icon { --mdc-icon-size: 26px; color: var(--gold2); flex: none; } .tcs b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tcs span { margin-left: auto; font-size: 18px; color: #dbe1e8; white-space: nowrap; }
 .tcs.n1 { grid-template-columns: 940px; } .tcs.n2 { grid-template-columns: repeat(2, 588px); } .tcs.n3 { grid-template-columns: 784px 384px; } .tcs.n3 .c:first-child { grid-row: span 2; } .tcs.n3 .c + .c { aspect-ratio: auto; } .tcs.n3 .c + .c > div { padding: 30px 16px 10px; font-size: 18px; gap: 10px; } .tcs.n3 .c + .c span { font-size: 16px; }
-.tcam { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; align-items: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; } .tvp.ev .tcam { opacity: 1; visibility: visible; } .tvp.ev .tvh, .tvp.ev .tban, .tvp.ev .tvw, .tvp.ev .tst { visibility: hidden; }
+.tcam { position: absolute; inset: 96px 0 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; align-items: center; opacity: 0; filter: blur(18px); visibility: hidden; transition: opacity .9s ease-in, filter .9s ease-in, visibility 0s .9s; } .ev .tcam { opacity: 1; filter: none; visibility: visible; transition: opacity .4s, filter .4s; }
 .tcam .cam { height: auto; aspect-ratio: 16/9; border-radius: 22px; border: 2px solid rgba(255,255,255,.18); box-shadow: 0 24px 70px rgba(0,0,0,.55); } .tcam .ring { position: relative; } .tcam .ring .cam { border: 4px solid var(--gold2); } .tcam .ring::after { content: ""; position: absolute; inset: 0; border-radius: 22px; border: 4px solid #ffe7a3; box-shadow: 0 0 34px rgba(242,206,120,.75); animation: glow 1.4s ease-in-out infinite alternate; pointer-events: none; } @keyframes glow { from { opacity: 0; } } .tinf .k { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; } .tinf .k ha-icon { --mdc-icon-size: 40px; } .tinf h2 { margin: 18px 0 4px; font-size: 38px; line-height: 1.08; font-weight: 600; letter-spacing: -1px; } .tinf p { margin: 0; font-size: 23px; font-weight: 500; color: #dbe1e8; } .tinf ul { list-style: none; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,.2); font-size: 17px; line-height: 1.75; color: #c3cbd5; } .tinf time { font-variant-numeric: tabular-nums; margin-right: 10px; color: var(--ink); }
 /* TV remote */
 .ov .panel.tv { width: min(760px, 100%); } .tvb { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px 26px; align-items: center; } .tvl, .tvr { display: flex; flex-direction: column; gap: 14px; min-width: 0; } .tv .ph { margin-bottom: 14px; gap: 10px; } .tv .ph > span:first-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1348,7 +1348,7 @@ class DuskDashboardCard extends Base {
     this._emb = [];
     this._wxCard = null;
     if (c.page === "tv") {
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="tvh"><div class="tck" data-s="tck"></div><div class="twx" data-s="twx"></div></div><div class="tban" data-s="tban"></div>
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="tvh" data-s="tvh"></div><div class="tban" data-s="tban"></div>
         <div class="tvw"><div class="panel" data-s="tlook"></div><div class="panel" data-s="tnow"></div><div class="panel" data-s="tmus"></div><div class="panel" data-s="tcal"></div></div><div class="tst" data-s="tst"></div><div class="tbh"><div data-s="bck"></div><div class="twx" data-s="bwx"></div></div><div class="tbm" data-s="tbm"></div><div class="tcs"></div><div class="tcam" data-s="tcam"></div></div></div>`;
       this._built = true;
       return this._size();
@@ -1863,19 +1863,19 @@ class DuskDashboardCard extends Base {
     } else if (was || this._evKey) {
       clearInterval(this._evT);
       this._evT = this._evKey = null;
-      setTimeout(() => { if (!this._evKey) this._slot("tcam", ""); }, 600); // ends the video once it has faded
+      setTimeout(() => { if (!this._evKey) this._slot("tcam", ""); }, 1000); // ends the video once it has faded
     }
     // the picture stands still for hours: everything moves a little every minute
     const m = now.getMinutes();
-    this.shadowRoot.querySelector(".tvs").style.translate = ev ? "" : `${[0, 8, 14, 8, 0, -8, -14, -8][m % 8]}px ${[0, 5, 0, -5][m % 4]}px`;
+    this.shadowRoot.querySelector(".tvs").style.translate = `${[0, 8, 14, 8, 0, -8, -14, -8][m % 8]}px ${[0, 5, 0, -5][m % 4]}px`;
     const p = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).split(/\s/);
     const clock = `<b>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ""}</b>`, today0 = `<span>${esc(now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }))}</span>`;
-    this._slot("tck", `${clock}<h2>${esc(tvGreeting(h, now.getHours()))}</h2>${today0}`);
+    this._slot("tvh", `<h2>${esc(tvGreeting(h, now.getHours()))}</h2>`);
     this._slot("bck", clock + today0);
     const w = st[c.weather], sky = (x) => cap(x === "partlycloudy" ? "partly cloudy" : String(x).replace(/-/g, " "));
     this._forecast(h, c);
     const date = new Date().toLocaleDateString("en-CA", { timeZone: tz }), fc = this._fc || [], today = fc.find((d) => d.datetime.slice(0, 10) === date); // the date as written: it is a day, not a moment
-    for (const at of ["twx", "bwx"]) this._slot(at, w && !GONE.includes(w.state) ? `<div class="n">${ic("mdi:" + (WX[w.state] || "thermometer"))}${w.attributes.temperature == null ? "–" : Math.round(w.attributes.temperature)}°</div><p>${esc(sky(w.state))}${today?.temperature != null ? ` · ${Math.round(today.temperature)}°${today.templow != null ? ` / ${Math.round(today.templow)}°` : ""}` : ""}</p>` : "");
+    this._slot("bwx", w && !GONE.includes(w.state) ? `<div class="n">${ic("mdi:" + (WX[w.state] || "thermometer"))}${w.attributes.temperature == null ? "–" : Math.round(w.attributes.temperature)}°</div><p>${esc(sky(w.state))}${today?.temperature != null ? ` · ${Math.round(today.temperature)}°${today.templow != null ? ` / ${Math.round(today.templow)}°` : ""}` : ""}</p>` : "");
     this._slot("tban", inbox(h, c).filter((x) => !x.reset).slice(0, 3).map((x) => `<div class="${x.urgent ? "ur" : ""}">${ic(x.icon)}${esc(x.name)}<span>${esc(x.text)}</span></div>`).join("")
       + tvSeen(h, c).map((e) => `<div class="sn">${ic(said(e)[1])}${esc(said(e)[0])}<span>${esc(nameOf(h, c, e.cam, false))} · ${esc(time(e.t))}</span></div>`).join(""));
     // the state of the house in one quiet line; only what needs a look gets a card
