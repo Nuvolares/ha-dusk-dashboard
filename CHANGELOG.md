@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.0 — 2026-12-29
+
+- TV pages: headlines above the cards of the house page, one at a time: the latest of every source in Home Assistant's Feedreader integration. Switch them off with `tv_news: false`.
+
 ## 0.32.0 — 2026-12-29
 
 - TV pages: five seconds after a camera saw something, the camera page comes, whatever is shown, and stays until 20 seconds after the last motion. Only the doorbell goes first; the cameras come after it.

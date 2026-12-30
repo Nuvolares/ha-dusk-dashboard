@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tvAwake, tvNext, tvStay, tvCams, tvGreeting, tvPages, tvPageFor, attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { tvNews, tvAwake, tvNext, tvStay, tvCams, tvGreeting, tvPages, tvPageFor, attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -532,4 +532,14 @@ test("the pages of a TV take turns", () => {
   assert.equal(run({ music: true, cams: true }, 5), "house,cams,music,house,cams");
   assert.equal(tvNext("cams", {}), "house");
   assert.deepEqual([tvStay("music", { music: true }), tvStay("house", { music: true }), tvStay("house", {}), tvStay("cams", {})], [40, 20, 40, 20]);
+});
+
+test("the TV shows the latest headline of every source", () => {
+  const now = Date.parse("2026-01-03T12:00:00Z"), ev = (h, a) => s(new Date(now - h * 36e5).toISOString(), { event_type: "feedreader", ...a }), f = { platform: "feedreader" };
+  const h = { states: { "event.a": ev(1, { friendly_name: "World", title: "One &amp; two", description: "<p>Some <b>text</b> […]</p>The post One &amp; two appeared first on <a>World</a>." }), "event.b": ev(60, { title: "Old" }), "event.c": ev(2, { title: "One & two" }), "event.d": ev(2, { friendly_name: "Science", title: "Moon", description: "Moon" }), "event.e": ev(1, { title: "Not news" }), "event.f": s("unknown") }, entities: { "event.a": f, "event.b": f, "event.c": f, "event.d": f, "event.e": { platform: "x" }, "event.f": f }, areas: {} };
+  assert.deepEqual(tvNews(h, {}, now).map((x) => [x.source, x.title, x.text]), [["World", "One & two", "Some text …"], ["Science", "Moon", ""]]);
+  const t = (id, n) => [id, ev(1, { friendly_name: n, title: n })], m = { states: Object.fromEntries([t("event.a", "World · X"), t("event.b", "World · Y"), t("event.c", "Europe · X")]), entities: { "event.a": f, "event.b": f, "event.c": f }, areas: {} };
+  assert.deepEqual(tvNews(m, {}, now).map((x) => x.source), ["World · X", "Europe · X", "World · Y"]);
+  assert.deepEqual(tvNews(h, { tv_news: false }, now), []);
+  assert.equal(tvStay("house", { music: true, news: true }), 30);
 });

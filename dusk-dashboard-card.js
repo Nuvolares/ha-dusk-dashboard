@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.32.0";
+const VERSION = "0.33.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -537,6 +537,8 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .tvh h2 { white-space: nowrap; margin: 24px 0 0; font-size: 38px; line-height: 1.1; font-weight: 500; letter-spacing: -.6px; }
 .tban { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); grid-auto-rows: 45px; align-content: start; gap: 9px; height: 154px; overflow: hidden; } .tban div { display: flex; align-items: center; gap: 9px; height: 45px; max-width: 100%; box-sizing: border-box; padding: 0 13px; white-space: nowrap; border-radius: 13px; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; font-size: 17px; font-weight: 600; text-shadow: none; } .tban div.ur { background: linear-gradient(105deg, #ffc3a0, #e58a5c); } .tban div.sn { background: rgba(18,22,30,.68); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); } .tban .sn ha-icon { color: var(--gold2); } .tban .sn span { color: rgba(255,255,255,.72); } .tban span { font-weight: 500; } .tban ha-icon { --mdc-icon-size: 22px; flex: none; } .tban span { overflow: hidden; text-overflow: ellipsis; }
 /* the cards share the row: all of one size, as tall as the fullest one; a card on its own stays at the right */
+.tnews { flex: none; box-sizing: border-box; height: 172px; margin: auto 0 16px; padding: 0 28px; border-radius: 20px; border: 1px solid rgba(255,255,255,.13); background: rgba(18,22,30,.74); text-shadow: none; } .tnews:empty { display: none; } .tnews > div { height: 100%; display: flex; flex-direction: column; justify-content: center; } .tnews h3 { display: flex; justify-content: space-between; margin: 0 0 7px; font-size: 14px; line-height: 1.3; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); } .tnews h3 i { display: flex; gap: 7px; align-items: center; } .tnews h3 i u { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.25); } .tnews h3 i u.on { background: var(--gold); } .tnews b, .tnews p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .tnews b { text-wrap: balance; font-size: 27px; line-height: 1.2; font-weight: 600; letter-spacing: -.5px; } .tnews p { margin: 6px 0 0; font-size: 18px; line-height: 1.32; color: #d3d9e1; } .tnews.lng p { -webkit-line-clamp: 1; }
+.tnews:not(:empty) + .tvw { margin-top: 0; }
 .tvw { margin-top: auto; display: flex; justify-content: flex-end; align-items: stretch; gap: 16px; } .tvw .panel { flex: 1 1 0; min-width: 0; padding: 16px 22px 18px; border-radius: 20px; background: rgba(18,22,30,.74); border-color: rgba(255,255,255,.13); text-shadow: none; } .tvw .panel.no { display: none; } .tvw.n1 .panel { flex: 0 0 422px; }
 .tvw h3 { margin: 0 0 8px; font-size: 14px; line-height: 1.3; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); } .tvw .more { padding: 4px 0 0 41px; font-size: 16px; font-weight: 500; color: #c3cbd5; }
 .tr { display: flex; align-items: center; gap: 14px; min-height: 50px; min-width: 0; } .tr > ha-icon { --mdc-icon-size: 27px; flex: none; color: #dfe5ec; } .tr .t { flex: 1; min-width: 0; } .tr .t b { font-size: 20px; font-weight: 600; line-height: 1.2; } .tr .t span { font-size: 16px; line-height: 1.25; margin: 0; color: #c3cbd5; } .tr.warn > ha-icon, .tr.warn .t b { color: var(--warn); } .tr.bad > ha-icon, .tr.bad .t b { color: var(--bad); } .tr.gold > ha-icon { color: var(--gold); } .tr > em { font-style: normal; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; } .tr > em i { font-style: normal; font-weight: 500; color: var(--mut); }
@@ -546,9 +548,9 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .n4 .panel { padding: 16px 18px 18px; } .n4 .tr { gap: 11px; } .n4 .tr .t b { font-size: 18px; } .n4 .tr .t span { font-size: 15px; } .n4 .tmu { gap: 14px; } .n4 .tmu .cv { width: 96px; height: 96px; } .n4 .tmu b { font-size: 18px; letter-spacing: -.2px; } .n4 .tmu .t span { font-size: 15px; } .n4 .tpos { margin-top: 12px; }
 /* one page goes out of focus, then the other comes into focus: never two sharp ones at once */
 .tbm, .tcs { position: absolute; inset: 0; } .tbm, .tcs { top: var(--top, 180px); }
-.tbm, .tcs, .alt .tvw, .alt .tst, .ev .tvw, .ev .tst { opacity: 0; filter: blur(18px); visibility: hidden; transition: opacity .9s ease-in, filter .9s ease-in, visibility 0s .9s; }
-.tvw, .tst, .big:not(.ev) .tbm, .cams:not(.ev) .tcs { opacity: 1; filter: none; visibility: visible; transition: opacity 1.1s ease-out .8s, filter 1.1s ease-out .8s, visibility 0s .8s; }
-.ev :is(.tvw, .tst, .tbm, .tcs) { transition-duration: .3s; transition-delay: 0s; } /* the doorbell doesn't wait */
+.tbm, .tcs, .alt .tnews, .ev .tnews, .alt .tvw, .alt .tst, .ev .tvw, .ev .tst { opacity: 0; filter: blur(18px); visibility: hidden; transition: opacity .9s ease-in, filter .9s ease-in, visibility 0s .9s; }
+.tnews, .tvw, .tst, .big:not(.ev) .tbm, .cams:not(.ev) .tcs { opacity: 1; filter: none; visibility: visible; transition: opacity 1.1s ease-out .8s, filter 1.1s ease-out .8s, visibility 0s .8s; }
+.ev :is(.tnews, .tvw, .tst, .tbm, .tcs) { transition-duration: .3s; transition-delay: 0s; } /* the doorbell doesn't wait */
 .tbh { flex: none; display: grid; grid-template-columns: 250px minmax(0, 1fr) auto; gap: 24px; height: 154px; } .tbh .twx { min-width: 110px; } .tbh b { display: block; font-size: 58px; line-height: 1; font-weight: 350; letter-spacing: -2px; font-variant-numeric: tabular-nums; } .tbh b small { font-size: 24px; letter-spacing: -.5px; margin-left: 6px; } .tbh [data-s=bck] > span { display: block; margin-top: 5px; font-size: 20px; line-height: 1.2; font-weight: 500; color: #dbe1e8; } .tbh .twx { text-align: right; } .twx .n { display: flex; align-items: center; justify-content: flex-end; gap: 12px; font-size: 50px; line-height: 58px; letter-spacing: -1.5px; } .twx .n ha-icon { --mdc-icon-size: 46px; color: var(--gold); } .twx p { margin: 5px 0 0; font-size: 20px; line-height: 1.2; font-weight: 500; }
 .tbm { display: flex; align-items: center; gap: 48px; padding: 0 40px; } .tbm .cv { position: relative; flex: none; display: grid; place-items: center; width: var(--cv, 390px); height: var(--cv, 390px); border-radius: 22px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 30px 80px rgba(0,0,0,.6); } .tbm .cv ha-icon { --mdc-icon-size: 110px; color: var(--gold); } .tbm .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tbm .x { flex: 1; min-width: 0; } .tbm h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: 2.2px; text-transform: uppercase; color: var(--gold); } .tbm h1, .tbm p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .tbm h1 { margin: 10px 0 6px; font-size: 64px; line-height: 1.22; font-weight: 600; letter-spacing: -2.2px; } .tbm h1.l { font-size: 46px; letter-spacing: -1.4px; } .tbm p { margin: 0; -webkit-line-clamp: 1; font-size: 30px; line-height: 1.25; font-weight: 500; } .tbm p + p { margin-top: 5px; font-size: 21px; color: #c9d1db; }
@@ -709,7 +711,19 @@ export function tvNext(page, has) {
   return [1, 2, 3].map((k) => order[(at + k) % 3]).find((p) => p === "house" || has[p]);
 }
 /** For how many seconds a page stays. */
-export const tvStay = (page, has) => (page === "music" || (page === "house" && !has.music) ? 40 : 20);
+export const tvStay = (page, has) => (page === "music" || (page === "house" && !has.music) ? 40 : page === "house" && has.news ? 30 : 20);
+/** Headlines for the TV: the latest of every source of the Feedreader integration, [{id, source, title, text}]. Nothing that came in more than two days ago. */
+export function tvNews(hass, cfg, now = Date.now()) {
+  if (cfg.tv_news === false) return [];
+  const plain = (x) => String(x || "").replace(/<[^>]*>/g, " ").replace(/&(#?\w+);/g, (m, k) => ({ amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " })[k] ?? (/^#\d+$/.test(k) ? String.fromCodePoint(Math.min(+k.slice(1), 0x10ffff)) : " ")).replace(/\s+/g, " ").trim(), had = new Set();
+  const l = Object.keys(hass.states).filter((i) => dom(i) === "event" && hass.entities?.[i]?.platform === "feedreader" && !isHidden(hass, cfg, i)).sort().map((id) => {
+    const s = hass.states[id], title = plain(s.attributes.title), text = plain(s.attributes.description).replace(/\s*(\[(…|\.{3})\]\s*)?The post .{5,300} appeared first on .*$/, (m, cut) => (cut ? " …" : "")).trim();
+    return { id, source: nameOf(hass, cfg, id, false), title, text: text === title ? "" : text, t: Date.parse(s.state) };
+  }).filter((x) => x.title && now - x.t < 1728e5 && !had.has(x.title) && had.add(x.title));
+  // a source may be called "Europe · BBC": the topics take turns
+  const topics = {}, round = new Map(l.map((x) => { const k = x.source.split(" · ")[0]; topics[k] = (topics[k] || 0) + 1; return [x, topics[k]]; }));
+  return l.sort((a, b) => round.get(a) - round.get(b));
+}
 /** The TV page: music in the room of the page (option "room"), or else of the TV that shows the page, {id, room, title, sub, pic, pos, len} or null; pos and len in seconds.
     When no TV shows it (the page in a browser), the rooms of all TVs that could count. */
 export function tvMusic(hass, cfg, now = Date.now()) {
@@ -1348,11 +1362,12 @@ class DuskDashboardCard extends Base {
   _build() {
     const c = this.c;
     this._slots = {};
+    this._newsAt = 0;
     this._emb = [];
     this._wxCard = null;
     if (c.page === "tv") {
       this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="tbh"><div><div data-s="bck"></div><div class="tvh" data-s="tvh"></div></div><div class="tban"></div><div class="twx" data-s="bwx"></div></div>
-        <div class="tvw"><div class="panel" data-s="tlook"></div><div class="panel" data-s="tnow"></div><div class="panel" data-s="tmus"></div><div class="panel" data-s="tcal"></div></div><div class="tst" data-s="tst"></div><div class="tbm" data-s="tbm"></div><div class="tcs"></div><div class="tcam" data-s="tcam"></div></div></div>`;
+        <div class="tnews"></div><div class="tvw"><div class="panel" data-s="tlook"></div><div class="panel" data-s="tnow"></div><div class="panel" data-s="tmus"></div><div class="panel" data-s="tcal"></div></div><div class="tst" data-s="tst"></div><div class="tbm" data-s="tbm"></div><div class="tcs"></div><div class="tcam" data-s="tcam"></div></div></div>`;
       this._built = true;
       return this._size();
     }
@@ -1896,6 +1911,8 @@ class DuskDashboardCard extends Base {
     this._slot("tnow", card("Right now", now2));
     this._music(mu, h);
     this._seenCams(h, c, said, time);
+    this._news = tvNews(h, c);
+    if (!this._news.length || !this._newsAt) this._headline();
     if (!this._muT) this._muT = setInterval(() => this._turns(), 1000);
     this._turns();
     this._awake();
@@ -1956,11 +1973,32 @@ class DuskDashboardCard extends Base {
     l.forEach((e, i) => this._slot(`tc${i}`, `${ic(said(e)[1])}<b>${esc(nameOf(h, c, e.cam, false))}</b><span>${esc(said(e)[0])} · ${esc(time(e.t))}</span>`));
   }
 
+  /** The next headline. It goes out of focus and the next one comes into focus; the card itself stays. */
+  _headline() {
+    const box = this.shadowRoot.querySelector(".tnews"), l = this._news || [];
+    if (!l.length) { box.replaceChildren(); this._newsAt = 0; return; }
+    const n = l[(l.findIndex((x) => x.id === this._newsId) + 1) % l.length], old = box.firstElementChild, key = `${n.source}|${n.title}`;
+    this._newsAt = Date.now();
+    this._newsId = n.id;
+    if (old?._k === key) return;
+    const el = document.createElement("div");
+    el._k = key;
+    el.innerHTML = `<h3>${esc(n.source)}<i>${l.length > 1 ? l.map((x) => `<u class="${x.id === n.id ? "on" : ""}"></u>`).join("") : ""}</i></h3><b>${esc(n.title)}</b>${n.text ? `<p>${esc(n.text)}</p>` : ""}`;
+    const show = () => {
+      box.replaceChildren(el);
+      const b = el.querySelector("b");
+      box.classList.toggle("lng", b.offsetHeight > 40); // a long headline leaves room for one line of text
+      if (old) el.animate([{ opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 800, easing: "ease-out" });
+    };
+    if (!old || this._page !== "house") return show();
+    old.animate([{ opacity: 1, filter: "blur(0)" }, { opacity: 0, filter: "blur(12px)" }], { duration: 600, easing: "ease-in", fill: "forwards" }).finished.then(show, show);
+  }
+
   /** Whose turn it is. A new song is shown at once. Motion: the cameras come five seconds later, when they have a new picture, and stay until 20 seconds after the last one.
       While the doorbell fills the screen, everything else waits. */
   _turns() {
     if (!this._hass || !this.isConnected) return;
-    const now = Date.now(), mu = this._mu && tvMusic(this._hass, this.c), sr = this.shadowRoot, app = sr.querySelector(".app"), has = { music: !!mu, cams: !!this._tcs?.length && now - this._tcs[0].t < (Number(this.c.tv_motion) || 15) * 6e4 };
+    const now = Date.now(), mu = this._mu && tvMusic(this._hass, this.c), sr = this.shadowRoot, app = sr.querySelector(".app"), has = { music: !!mu, cams: !!this._tcs?.length && now - this._tcs[0].t < (Number(this.c.tv_motion) || 15) * 6e4, news: !!this._news?.length };
     if (app.classList.contains("ev")) { this._evAt ||= now; return; }
     if (this._evAt) { this._pageAt = (this._pageAt || now) + now - this._evAt; this._evAt = null; }
     const seen = Math.max(0, ...(this._tcs || []).filter((e) => !e.ring).map((e) => e.t));
@@ -1972,6 +2010,8 @@ class DuskDashboardCard extends Base {
     else if (mu && this._muKey !== mu.title && p !== "cams") { p = "music"; this._pageAt = now; }
     else if ((p !== "house" && !has[p]) || now - (this._pageAt ||= now) >= tvStay(p, has) * 1000) { p = tvNext(p, has); this._pageAt = now; }
     this._muKey = mu ? mu.title : null;
+    if (has.news && p !== this._page && this._page === "house") this._newsNext = true; // another one when the page comes back
+    else if (has.news && p === "house" && (this._newsNext ? this._page !== "house" : now - this._newsAt >= 1e4 && tvStay(p, has) * 1000 - (now - this._pageAt) > 6000)) { this._newsNext = false; this._headline(); }
     if (p === "cams" && this._page !== p) this._cams();
     this._page = p;
     app.classList.toggle("big", p === "music");
