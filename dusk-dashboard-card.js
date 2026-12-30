@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.29.1";
+const VERSION = "0.29.2";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -681,10 +681,10 @@ function tvReports(hass, cfg, now) {
 export function tvEvent(hass, cfg, now = Date.now()) {
   return tvReports(hass, cfg, now).find((e) => e.ring && now - e.t < (Number(cfg.tv_hold) || 90) * 1000) || null;
 }
-/** What cameras saw in the last five minutes, for a message: the newest per camera. */
+/** What cameras saw in the last five minutes, or less if tv_motion is shorter, for a message: the newest per camera. */
 export function tvSeen(hass, cfg, now = Date.now(), max = 3) {
   const cams = new Set();
-  return tvReports(hass, cfg, now).filter((e) => now - e.t < 3e5 && !cams.has(e.cam) && cams.add(e.cam)).slice(0, max);
+  return tvReports(hass, cfg, now).filter((e) => now - e.t < Math.min(5, Number(cfg.tv_motion) || 15) * 6e4 && !cams.has(e.cam) && cams.add(e.cam)).slice(0, max);
 }
 /** The pages for TVs in a dashboard: [{dash, path, title, room}]. */
 export function tvPages(dash, config) {

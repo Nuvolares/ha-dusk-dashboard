@@ -431,6 +431,10 @@ test("the TV page shows the camera that saw something", () => {
   assert.deepEqual(tvCams(h(1000, 400), {}, now).map((e) => e.cam), ["camera.b"]);
   assert.deepEqual(tvCams(h(1000, 950), {}, now), []); // nothing in the last 15 minutes: no page
   assert.deepEqual(tvSeen(h(20, 400), {}, now).map((e) => e.cam), ["camera.a"]);
+  assert.deepEqual(tvSeen(h(20, 200), { tv_motion: 3 }, now).map((e) => e.cam), ["camera.a"]);
+  assert.equal(tvSeen(h(20, 200), { tv_motion: 10 }, now).length, 2);
+  assert.equal(tvEvent(h(50, 400, "ring"), { tv_hold: 45 }, now), null);
+  assert.equal(tvEvent(h(40, 400, "ring"), { tv_hold: 45 }, now).cam, "camera.a");
   assert.deepEqual(tvSeen(h(5, 400, "package_stranded"), {}, now), []);
 });
 

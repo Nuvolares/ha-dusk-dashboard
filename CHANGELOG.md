@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.29.2 — 2026-12-29
+
+- TV pages: the short message about a camera disappears together with the camera page when `tv_motion` is less than five minutes.
+
 ## 0.29.1 — 2026-12-29
 
 - TV pages: the camera page shows three cameras at most: the latest large, beside it the one before, below that the oldest.

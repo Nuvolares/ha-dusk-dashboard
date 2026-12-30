@@ -72,7 +72,7 @@ Options on the `home` page apply to all pages. All are optional.
 | `names` | `entity: name`, to rename something here only |
 | `room` | For the page `tv`: the area of the TV. The page shows the music there, and the TV remote sends this page to the TV in that room |
 | `tv_dashboard` | On the home page: address of a dashboard that holds only pages for TVs, one view per TV, e.g. `my-tvs`. Its cards need `page: tv`, `room` and `dashboard` |
-| `tv_motion` | For the page `tv`: for how many minutes a camera that saw something is shown on the camera page (default 15) |
+| `tv_motion` | For the page `tv`: for how many minutes a camera that saw something is shown on the camera page (default 15). The short message on the house page stays for five minutes, or as long as this if it is less |
 | `tv_cameras`, `tv_hold`, `tv_calendars` | For the page `tv`: which cameras count (default: `main_cameras`), for how many seconds a doorbell fills the screen (default 90; what cameras see is only a short message), and which calendars to list (default: all). Put the page in a view with `subview: true` to keep it out of the menu, and set `dashboard` to the dashboard's address, e.g. `casa-dusk`; a TV needs it to find the settings of the home page |
 | `tv_apps` | App buttons on the TV remote: list of `name`, `icon`, `app` (a link such as `netflix://`; app ids are refused by many TVs). Default: YouTube, Netflix, Prime Video, Disney+; `[]` for none |
 | `hide`, `hide_label` | Entities to leave out, and a label that does the same (default `hide_from_home`) |
