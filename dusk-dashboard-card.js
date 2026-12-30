@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.33.0";
+const VERSION = "0.33.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -711,7 +711,7 @@ export function tvNext(page, has) {
   return [1, 2, 3].map((k) => order[(at + k) % 3]).find((p) => p === "house" || has[p]);
 }
 /** For how many seconds a page stays. */
-export const tvStay = (page, has) => (page === "music" || (page === "house" && !has.music) ? 40 : page === "house" && has.news ? 30 : 20);
+export const tvStay = (page, has) => (page === "music" || (page === "house" && (!has.music || has.news)) ? 40 : 20);
 /** Headlines for the TV: the latest of every source of the Feedreader integration, [{id, source, title, text}]. Nothing that came in more than two days ago. */
 export function tvNews(hass, cfg, now = Date.now()) {
   if (cfg.tv_news === false) return [];
@@ -2010,8 +2010,10 @@ class DuskDashboardCard extends Base {
     else if (mu && this._muKey !== mu.title && p !== "cams") { p = "music"; this._pageAt = now; }
     else if ((p !== "house" && !has[p]) || now - (this._pageAt ||= now) >= tvStay(p, has) * 1000) { p = tvNext(p, has); this._pageAt = now; }
     this._muKey = mu ? mu.title : null;
-    if (has.news && p !== this._page && this._page === "house") this._newsNext = true; // another one when the page comes back
-    else if (has.news && p === "house" && (this._newsNext ? this._page !== "house" : now - this._newsAt >= 1e4 && tvStay(p, has) * 1000 - (now - this._pageAt) > 6000)) { this._newsNext = false; this._headline(); }
+    // a headline stays for 20 seconds; one that was cut short comes back with the page
+    if (has.news && p !== this._page && this._page === "house") this._newsOut = now - this._newsAt >= 12e3 ? "read" : "cut";
+    else if (has.news && p === "house" && this._page !== "house" && this._newsOut) { if (this._newsOut === "read") this._headline(); else this._newsAt = now; this._newsOut = null; }
+    else if (has.news && p === "house" && now - this._newsAt >= 2e4 && tvStay(p, has) * 1000 - (now - this._pageAt) > 15e3) this._headline();
     if (p === "cams" && this._page !== p) this._cams();
     this._page = p;
     app.classList.toggle("big", p === "music");

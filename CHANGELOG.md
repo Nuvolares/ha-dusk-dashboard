@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.1 — 2026-12-29
+
+- TV pages: a headline stays for 20 seconds. One that was cut short, e.g. by a camera, comes back with the page.
+
 ## 0.33.0 — 2026-12-29
 
 - TV pages: headlines above the cards of the house page, one at a time: the latest of every source in Home Assistant's Feedreader integration. Switch them off with `tv_news: false`.
