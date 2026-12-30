@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.30.0 — 2026-12-29
+
+- TV pages: clock, date, weather, greeting and messages (weather warnings, packages, what cameras saw) stay where they are on all pages, also for the doorbell. The music, the cameras and the doorbell fit below them.
+- TV pages: a new message no longer draws the others again.
+- TV pages: the screen saver of a Google TV no longer closes the page after ten minutes.
+
 ## 0.29.4 — 2026-12-29
 
 - TV pages: clock, date and weather are the same on all pages and stay where they are; only what is below them changes.
