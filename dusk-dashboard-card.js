@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.31.0";
+const VERSION = "0.32.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -1956,12 +1956,20 @@ class DuskDashboardCard extends Base {
     l.forEach((e, i) => this._slot(`tc${i}`, `${ic(said(e)[1])}<b>${esc(nameOf(h, c, e.cam, false))}</b><span>${esc(said(e)[0])} · ${esc(time(e.t))}</span>`));
   }
 
-  /** Whose turn it is. A new song is shown at once; motion waits for its turn. */
+  /** Whose turn it is. A new song is shown at once. Motion: the cameras come five seconds later, when they have a new picture, and stay until 20 seconds after the last one.
+      While the doorbell fills the screen, everything else waits. */
   _turns() {
     if (!this._hass || !this.isConnected) return;
     const now = Date.now(), mu = this._mu && tvMusic(this._hass, this.c), sr = this.shadowRoot, app = sr.querySelector(".app"), has = { music: !!mu, cams: !!this._tcs?.length && now - this._tcs[0].t < (Number(this.c.tv_motion) || 15) * 6e4 };
-    let p = this._page || "house";
-    if (mu && this._muKey !== mu.title) { p = "music"; this._pageAt = now; }
+    if (app.classList.contains("ev")) { this._evAt ||= now; return; }
+    if (this._evAt) { this._pageAt = (this._pageAt || now) + now - this._evAt; this._evAt = null; }
+    const seen = Math.max(0, ...(this._tcs || []).filter((e) => !e.ring).map((e) => e.t));
+    if (this._seenT == null) this._seenT = seen; // what was before the page opened is not news
+    else if (seen > this._seenT) { this._seenT = seen; this._camAt ||= now + 5000; }
+    let p = this._page || "house", came = false;
+    if (this._camAt && now >= this._camAt) { this._camAt = null; came = has.cams; }
+    if (came) { if (p === "cams") this._cams(); p = "cams"; this._pageAt = now; }
+    else if (mu && this._muKey !== mu.title && p !== "cams") { p = "music"; this._pageAt = now; }
     else if ((p !== "house" && !has[p]) || now - (this._pageAt ||= now) >= tvStay(p, has) * 1000) { p = tvNext(p, has); this._pageAt = now; }
     this._muKey = mu ? mu.title : null;
     if (p === "cams" && this._page !== p) this._cams();

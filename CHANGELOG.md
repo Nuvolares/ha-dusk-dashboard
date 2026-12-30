@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.32.0 — 2026-12-29
+
+- TV pages: five seconds after a camera saw something, the camera page comes, whatever is shown, and stays until 20 seconds after the last motion. Only the doorbell goes first; the cameras come after it.
+
 ## 0.31.0 — 2026-12-29
 
 - TV pages: the messages stand between the clock and the weather. What is below always has the same room.
