@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.33.1";
+const VERSION = "0.34.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -537,7 +537,7 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .tvh h2 { white-space: nowrap; margin: 24px 0 0; font-size: 38px; line-height: 1.1; font-weight: 500; letter-spacing: -.6px; }
 .tban { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); grid-auto-rows: 45px; align-content: start; gap: 9px; height: 154px; overflow: hidden; } .tban div { display: flex; align-items: center; gap: 9px; height: 45px; max-width: 100%; box-sizing: border-box; padding: 0 13px; white-space: nowrap; border-radius: 13px; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; font-size: 17px; font-weight: 600; text-shadow: none; } .tban div.ur { background: linear-gradient(105deg, #ffc3a0, #e58a5c); } .tban div.sn { background: rgba(18,22,30,.68); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); } .tban .sn ha-icon { color: var(--gold2); } .tban .sn span { color: rgba(255,255,255,.72); } .tban span { font-weight: 500; } .tban ha-icon { --mdc-icon-size: 22px; flex: none; } .tban span { overflow: hidden; text-overflow: ellipsis; }
 /* the cards share the row: all of one size, as tall as the fullest one; a card on its own stays at the right */
-.tnews { flex: none; box-sizing: border-box; height: 172px; margin: auto 0 16px; padding: 0 28px; border-radius: 20px; border: 1px solid rgba(255,255,255,.13); background: rgba(18,22,30,.74); text-shadow: none; } .tnews:empty { display: none; } .tnews > div { height: 100%; display: flex; flex-direction: column; justify-content: center; } .tnews h3 { display: flex; justify-content: space-between; margin: 0 0 7px; font-size: 14px; line-height: 1.3; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); } .tnews h3 i { display: flex; gap: 7px; align-items: center; } .tnews h3 i u { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.25); } .tnews h3 i u.on { background: var(--gold); } .tnews b, .tnews p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .tnews b { text-wrap: balance; font-size: 27px; line-height: 1.2; font-weight: 600; letter-spacing: -.5px; } .tnews p { margin: 6px 0 0; font-size: 18px; line-height: 1.32; color: #d3d9e1; } .tnews.lng p { -webkit-line-clamp: 1; }
+.tnews { flex: none; box-sizing: border-box; height: 172px; margin: auto 0 16px; padding: 0 28px; border-radius: 20px; border: 1px solid rgba(255,255,255,.13); background: rgba(18,22,30,.74); text-shadow: none; } .tnews:empty { display: none; } .tnews > div { height: 100%; display: flex; flex-direction: column; justify-content: center; } .tnews h3 { display: flex; justify-content: space-between; margin: 0 0 7px; font-size: 14px; line-height: 1.3; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); } .tnews h3 i { display: flex; gap: 7px; align-items: center; } .tnews h3 i u { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.25); } .tnews h3 i u.on { background: var(--gold); } .tnews b, .tnews p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .tnews b { text-wrap: balance; font-size: 27px; line-height: 1.2; font-weight: 600; letter-spacing: -.5px; } .tnews p { margin: 6px 0 0; font-size: 18px; line-height: 1.32; color: #d3d9e1; } .tnews.lng p { -webkit-line-clamp: 1; } .tnews > div { position: relative; } .tnews > div:has(> img) { padding-left: 134px; } .tnews img { position: absolute; left: 0; top: 50%; width: 108px; height: 108px; margin-top: -54px; border-radius: 16px; object-fit: contain; background: #fff; }
 .tnews:not(:empty) + .tvw { margin-top: 0; }
 .tvw { margin-top: auto; display: flex; justify-content: flex-end; align-items: stretch; gap: 16px; } .tvw .panel { flex: 1 1 0; min-width: 0; padding: 16px 22px 18px; border-radius: 20px; background: rgba(18,22,30,.74); border-color: rgba(255,255,255,.13); text-shadow: none; } .tvw .panel.no { display: none; } .tvw.n1 .panel { flex: 0 0 422px; }
 .tvw h3 { margin: 0 0 8px; font-size: 14px; line-height: 1.3; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); } .tvw .more { padding: 4px 0 0 41px; font-size: 16px; font-weight: 500; color: #c3cbd5; }
@@ -712,13 +712,15 @@ export function tvNext(page, has) {
 }
 /** For how many seconds a page stays. */
 export const tvStay = (page, has) => (page === "music" || (page === "house" && (!has.music || has.news)) ? 40 : 20);
-/** Headlines for the TV: the latest of every source of the Feedreader integration, [{id, source, title, text}]. Nothing that came in more than two days ago. */
+/** Headlines for the TV: the latest of every source of the Feedreader integration, [{id, source, title, text, logo}]. Nothing that came in more than two days ago. */
 export function tvNews(hass, cfg, now = Date.now()) {
   if (cfg.tv_news === false) return [];
+  const logos = new Map(Object.entries(cfg.tv_logos || {}).map(([k, v]) => [k.trim().toLowerCase(), v])), logo = (n) => logos.get(n.toLowerCase()) || logos.get(n.split(" · ").pop().trim().toLowerCase()) || "";
   const plain = (x) => String(x || "").replace(/<[^>]*>/g, " ").replace(/&(#?\w+);/g, (m, k) => ({ amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " })[k] ?? (/^#\d+$/.test(k) ? String.fromCodePoint(Math.min(+k.slice(1), 0x10ffff)) : " ")).replace(/\s+/g, " ").trim(), had = new Set();
   const l = Object.keys(hass.states).filter((i) => dom(i) === "event" && hass.entities?.[i]?.platform === "feedreader" && !isHidden(hass, cfg, i)).sort().map((id) => {
     const s = hass.states[id], title = plain(s.attributes.title), text = plain(s.attributes.description).replace(/\s*(\[(…|\.{3})\]\s*)?The post .{5,300} appeared first on .*$/, (m, cut) => (cut ? " …" : "")).trim();
-    return { id, source: nameOf(hass, cfg, id, false), title, text: text === title ? "" : text, t: Date.parse(s.state) };
+    const source = nameOf(hass, cfg, id, false);
+    return { id, source, title, text: text === title ? "" : text, t: Date.parse(s.state), logo: logo(source) };
   }).filter((x) => x.title && now - x.t < 1728e5 && !had.has(x.title) && had.add(x.title));
   // a source may be called "Europe · BBC": the topics take turns
   const topics = {}, round = new Map(l.map((x) => { const k = x.source.split(" · ")[0]; topics[k] = (topics[k] || 0) + 1; return [x, topics[k]]; }));
@@ -1984,6 +1986,13 @@ class DuskDashboardCard extends Base {
     const el = document.createElement("div");
     el._k = key;
     el.innerHTML = `<h3>${esc(n.source)}<i>${l.length > 1 ? l.map((x) => `<u class="${x.id === n.id ? "on" : ""}"></u>`).join("") : ""}</i></h3><b>${esc(n.title)}</b>${n.text ? `<p>${esc(n.text)}</p>` : ""}`;
+    if (n.logo) {
+      const img = new Image();
+      img.alt = "";
+      img.onerror = () => img.remove(); // without a picture the name is enough
+      img.src = n.logo;
+      el.prepend(img);
+    }
     const show = () => {
       box.replaceChildren(el);
       const b = el.querySelector("b");

@@ -540,6 +540,8 @@ test("the TV shows the latest headline of every source", () => {
   assert.deepEqual(tvNews(h, {}, now).map((x) => [x.source, x.title, x.text]), [["World", "One & two", "Some text …"], ["Science", "Moon", ""]]);
   const t = (id, n) => [id, ev(1, { friendly_name: n, title: n })], m = { states: Object.fromEntries([t("event.a", "World · X"), t("event.b", "World · Y"), t("event.c", "Europe · X")]), entities: { "event.a": f, "event.b": f, "event.c": f }, areas: {} };
   assert.deepEqual(tvNews(m, {}, now).map((x) => x.source), ["World · X", "Europe · X", "World · Y"]);
+  assert.deepEqual(tvNews(m, { tv_logos: { x: "/x.png", "World · Y": "/y.png" } }, now).map((x) => x.logo), ["/x.png", "/x.png", "/y.png"]);
+  assert.deepEqual(tvNews(h, {}, now).map((x) => x.logo), ["", ""]);
   assert.deepEqual(tvNews(h, { tv_news: false }, now), []);
   assert.equal(tvStay("house", { music: true, news: true }), 40);
 });

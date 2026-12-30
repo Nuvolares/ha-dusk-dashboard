@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.0 — 2026-12-29
+
+- TV pages: a headline can have the logo of its station. New option `tv_logos`.
+
 ## 0.33.1 — 2026-12-29
 
 - TV pages: a headline stays for 20 seconds. One that was cut short, e.g. by a camera, comes back with the page.
