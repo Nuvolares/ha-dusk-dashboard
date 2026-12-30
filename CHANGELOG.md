@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.1 — 2026-12-29
+
+- TV pages: the logos also show on a TV, where the page comes from another address.
+
 ## 0.34.0 — 2026-12-29
 
 - TV pages: a headline can have the logo of its station. New option `tv_logos`.

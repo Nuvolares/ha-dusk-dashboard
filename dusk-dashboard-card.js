@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.34.0";
+const VERSION = "0.34.1";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -1990,7 +1990,7 @@ class DuskDashboardCard extends Base {
       const img = new Image();
       img.alt = "";
       img.onerror = () => img.remove(); // without a picture the name is enough
-      img.src = n.logo;
+      img.src = this._hass.hassUrl?.(n.logo) || n.logo; // on a TV the page comes from another address
       el.prepend(img);
     }
     const show = () => {
