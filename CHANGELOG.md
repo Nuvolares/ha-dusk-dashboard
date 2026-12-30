@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.31.0 — 2026-12-29
+
+- TV pages: the messages stand between the clock and the weather. What is below always has the same room.
+
 ## 0.30.0 — 2026-12-29
 
 - TV pages: clock, date, weather, greeting and messages (weather warnings, packages, what cameras saw) stay where they are on all pages, also for the doorbell. The music, the cameras and the doorbell fit below them.

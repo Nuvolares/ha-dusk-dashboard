@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.30.0";
+const VERSION = "0.31.0";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -534,8 +534,8 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .tvp .bg.still { inset: 0; width: 100%; height: 100%; scale: none; filter: none; will-change: transform; contain: strict; } .tvp .bg.still::after { content: none; } .bg.still canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 2s; } .bg.still canvas.in { opacity: 1; }
 .tvs { position: absolute; inset: 34px 44px; display: flex; flex-direction: column; transition: translate 3s; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
 /* clock, weather, greeting and messages stay on all pages; everything else fits below them (--top, --h) */
-.tvh { padding-top: 112px; } .tvh h2 { margin: 0; font-size: 38px; line-height: 1.1; font-weight: 500; letter-spacing: -.6px; }
-.tban { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .tban div { display: flex; align-items: center; gap: 12px; padding: 11px 20px; border-radius: 14px; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; font-size: 20px; font-weight: 600; text-shadow: none; } .tban div.ur { background: linear-gradient(105deg, #ffc3a0, #e58a5c); } .tban div.sn { background: rgba(18,22,30,.68); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); } .tban .sn ha-icon { color: var(--gold2); } .tban .sn span { color: rgba(255,255,255,.72); } .tban span { font-weight: 500; }
+.tvh h2 { white-space: nowrap; margin: 24px 0 0; font-size: 38px; line-height: 1.1; font-weight: 500; letter-spacing: -.6px; }
+.tban { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); grid-auto-rows: 45px; align-content: start; gap: 9px; height: 154px; overflow: hidden; } .tban div { display: flex; align-items: center; gap: 9px; height: 45px; max-width: 100%; box-sizing: border-box; padding: 0 13px; white-space: nowrap; border-radius: 13px; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; font-size: 17px; font-weight: 600; text-shadow: none; } .tban div.ur { background: linear-gradient(105deg, #ffc3a0, #e58a5c); } .tban div.sn { background: rgba(18,22,30,.68); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); } .tban .sn ha-icon { color: var(--gold2); } .tban .sn span { color: rgba(255,255,255,.72); } .tban span { font-weight: 500; } .tban ha-icon { --mdc-icon-size: 22px; flex: none; } .tban span { overflow: hidden; text-overflow: ellipsis; }
 /* the cards share the row: all of one size, as tall as the fullest one; a card on its own stays at the right */
 .tvw { margin-top: auto; display: flex; justify-content: flex-end; align-items: stretch; gap: 16px; } .tvw .panel { flex: 1 1 0; min-width: 0; padding: 16px 22px 18px; border-radius: 20px; background: rgba(18,22,30,.74); border-color: rgba(255,255,255,.13); text-shadow: none; } .tvw .panel.no { display: none; } .tvw.n1 .panel { flex: 0 0 422px; }
 .tvw h3 { margin: 0 0 8px; font-size: 14px; line-height: 1.3; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); } .tvw .more { padding: 4px 0 0 41px; font-size: 16px; font-weight: 500; color: #c3cbd5; }
@@ -545,11 +545,11 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .n3 .tmu { gap: 18px; } .n3 .tmu .cv { width: 132px; height: 132px; } .n3 .tmu b { font-size: 22px; } .n3 .tmu .t span { font-size: 17px; }
 .n4 .panel { padding: 16px 18px 18px; } .n4 .tr { gap: 11px; } .n4 .tr .t b { font-size: 18px; } .n4 .tr .t span { font-size: 15px; } .n4 .tmu { gap: 14px; } .n4 .tmu .cv { width: 96px; height: 96px; } .n4 .tmu b { font-size: 18px; letter-spacing: -.2px; } .n4 .tmu .t span { font-size: 15px; } .n4 .tpos { margin-top: 12px; }
 /* one page goes out of focus, then the other comes into focus: never two sharp ones at once */
-.tbh, .tbm, .tcs { position: absolute; inset: 0; } .tbh { bottom: auto; } .tbm, .tcs { top: var(--top, 180px); }
+.tbm, .tcs { position: absolute; inset: 0; } .tbm, .tcs { top: var(--top, 180px); }
 .tbm, .tcs, .alt .tvw, .alt .tst, .ev .tvw, .ev .tst { opacity: 0; filter: blur(18px); visibility: hidden; transition: opacity .9s ease-in, filter .9s ease-in, visibility 0s .9s; }
 .tvw, .tst, .big:not(.ev) .tbm, .cams:not(.ev) .tcs { opacity: 1; filter: none; visibility: visible; transition: opacity 1.1s ease-out .8s, filter 1.1s ease-out .8s, visibility 0s .8s; }
 .ev :is(.tvw, .tst, .tbm, .tcs) { transition-duration: .3s; transition-delay: 0s; } /* the doorbell doesn't wait */
-.tbh { display: flex; justify-content: space-between; align-items: flex-start; } .tbh b { display: block; font-size: 58px; line-height: 1; font-weight: 350; letter-spacing: -2px; font-variant-numeric: tabular-nums; } .tbh b small { font-size: 24px; letter-spacing: -.5px; margin-left: 6px; } .tbh > div > span { display: block; margin-top: 5px; font-size: 20px; line-height: 1.2; font-weight: 500; color: #dbe1e8; } .tbh .twx { text-align: right; } .twx .n { display: flex; align-items: center; justify-content: flex-end; gap: 12px; font-size: 50px; line-height: 58px; letter-spacing: -1.5px; } .twx .n ha-icon { --mdc-icon-size: 46px; color: var(--gold); } .twx p { margin: 5px 0 0; font-size: 20px; line-height: 1.2; font-weight: 500; }
+.tbh { flex: none; display: grid; grid-template-columns: 250px minmax(0, 1fr) auto; gap: 24px; height: 154px; } .tbh .twx { min-width: 110px; } .tbh b { display: block; font-size: 58px; line-height: 1; font-weight: 350; letter-spacing: -2px; font-variant-numeric: tabular-nums; } .tbh b small { font-size: 24px; letter-spacing: -.5px; margin-left: 6px; } .tbh [data-s=bck] > span { display: block; margin-top: 5px; font-size: 20px; line-height: 1.2; font-weight: 500; color: #dbe1e8; } .tbh .twx { text-align: right; } .twx .n { display: flex; align-items: center; justify-content: flex-end; gap: 12px; font-size: 50px; line-height: 58px; letter-spacing: -1.5px; } .twx .n ha-icon { --mdc-icon-size: 46px; color: var(--gold); } .twx p { margin: 5px 0 0; font-size: 20px; line-height: 1.2; font-weight: 500; }
 .tbm { display: flex; align-items: center; gap: 48px; padding: 0 40px; } .tbm .cv { position: relative; flex: none; display: grid; place-items: center; width: var(--cv, 390px); height: var(--cv, 390px); border-radius: 22px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: 0 30px 80px rgba(0,0,0,.6); } .tbm .cv ha-icon { --mdc-icon-size: 110px; color: var(--gold); } .tbm .cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tbm .x { flex: 1; min-width: 0; } .tbm h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: 2.2px; text-transform: uppercase; color: var(--gold); } .tbm h1, .tbm p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .tbm h1 { margin: 10px 0 6px; font-size: 64px; line-height: 1.22; font-weight: 600; letter-spacing: -2.2px; } .tbm h1.l { font-size: 46px; letter-spacing: -1.4px; } .tbm p { margin: 0; -webkit-line-clamp: 1; font-size: 30px; line-height: 1.25; font-weight: 500; } .tbm p + p { margin-top: 5px; font-size: 21px; color: #c9d1db; }
 .tbm .tpos { height: 6px; margin-top: 28px; } .ttm { display: flex; justify-content: space-between; margin-top: 9px; font-size: 17px; color: #c9d1db; font-variant-numeric: tabular-nums; }
@@ -1351,8 +1351,8 @@ class DuskDashboardCard extends Base {
     this._emb = [];
     this._wxCard = null;
     if (c.page === "tv") {
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="tvh" data-s="tvh"></div><div class="tban"></div>
-        <div class="tvw"><div class="panel" data-s="tlook"></div><div class="panel" data-s="tnow"></div><div class="panel" data-s="tmus"></div><div class="panel" data-s="tcal"></div></div><div class="tst" data-s="tst"></div><div class="tbh"><div data-s="bck"></div><div class="twx" data-s="bwx"></div></div><div class="tbm" data-s="tbm"></div><div class="tcs"></div><div class="tcam" data-s="tcam"></div></div></div>`;
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app tvp"><div class="bg" data-s="bg"></div><div class="tvs"><div class="tbh"><div><div data-s="bck"></div><div class="tvh" data-s="tvh"></div></div><div class="tban"></div><div class="twx" data-s="bwx"></div></div>
+        <div class="tvw"><div class="panel" data-s="tlook"></div><div class="panel" data-s="tnow"></div><div class="panel" data-s="tmus"></div><div class="panel" data-s="tcal"></div></div><div class="tst" data-s="tst"></div><div class="tbm" data-s="tbm"></div><div class="tcs"></div><div class="tcam" data-s="tcam"></div></div></div>`;
       this._built = true;
       return this._size();
     }
@@ -1912,7 +1912,7 @@ class DuskDashboardCard extends Base {
   /** Music in the TV's room: a card on the page of the house, and a page of its own. */
   /** The messages of a TV page. Only the ones that are new or over change; the others are not touched. Then: how much room is left below. */
   _chips(list) {
-    const box = this.shadowRoot.querySelector(".tban"), tvs = box.parentElement, old = [...box.children];
+    const box = this.shadowRoot.querySelector(".tban"), tvs = this.shadowRoot.querySelector(".tvs"), old = [...box.children];
     const now = list.map(([cls, html]) => {
       const k = `${cls}|${html}`, at = old.findIndex((x) => x._k === k);
       if (at >= 0) return old.splice(at, 1)[0];
@@ -1923,7 +1923,7 @@ class DuskDashboardCard extends Base {
     });
     old.forEach((x) => x.remove());
     now.forEach((el, i) => { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
-    const last = now.length ? box : tvs.querySelector(".tvh"), top = last.offsetTop + last.offsetHeight + 20;
+    const head = tvs.querySelector(".tbh"), top = head.offsetTop + head.offsetHeight + 20;
     this._room = tvs.clientHeight - top;
     tvs.style.setProperty("--top", `${top}px`);
     tvs.style.setProperty("--h", `${this._room}px`);
