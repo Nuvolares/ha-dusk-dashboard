@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.35.0 — 2026-12-30
+
+- TV pages: the house page always has at least three boxes over the full width. While no music plays, the middle one shows the weather of the next three days; "Right now" and "Coming up" stay when there is nothing to list.
+- TV pages: the headlines are below the boxes.
+
 ## 0.34.2 — 2026-12-29
 
 - TV pages: a black video without sound plays behind the page, against the TV's screen saver. The button presses for this are gone, they had no effect.
