@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tvNews, tvAwake, tvNext, tvStay, tvCams, tvGreeting, tvPages, tvPageFor, attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { tvNews, tvNext, tvStay, tvCams, tvGreeting, tvPages, tvPageFor, attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -487,12 +487,6 @@ test("the remote of a TV", () => {
   assert.deepEqual(tvRemote(tv("androidtv_remote", "on"), { tv_apps: [] }, "media_player.tv").apps, []);
   const own = tv("androidtv_remote", "on", { device_class: "tv" }); own.states["media_player.tv_cast"].attributes.app_id = "A078F6B0";
   assert.equal(tvRemote(own, {}, "media_player.tv").shows, true); assert.equal(happening(own, {})[0].text, "Showing the house");
-  const awake = (o, cfg = {}) => tvAwake(o, cfg);
-  assert.deepEqual(awake(own), [tvRemote(own, {}, "media_player.tv").remote]); // shows the page: the screen saver is held off
-  assert.deepEqual(awake(own, { room: "elsewhere" }), []);
-  assert.deepEqual(awake(tv("androidtv_remote", "on")), []); // shows something else
-  const asleep = tv("androidtv_remote", "off"); asleep.states["media_player.tv_cast"].attributes.app_id = "A078F6B0";
-  assert.deepEqual(awake(asleep), []); // a TV that is off stays off
   const other = tv("androidtv_remote", "on"); other.devices.b.model = "M2"; // another TV in the same room
   assert.equal(tvRemote(other, {}, "media_player.tv").now, null);
   const off = tvRemote(tv("samsungtv", "off", { supported_features: 0 }), {}, "media_player.tv");

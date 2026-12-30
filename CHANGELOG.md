@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.2 — 2026-12-29
+
+- TV pages: a black video without sound plays behind the page, against the TV's screen saver. The button presses for this are gone, they had no effect.
+
 ## 0.34.1 — 2026-12-29
 
 - TV pages: the logos also show on a TV, where the page comes from another address.

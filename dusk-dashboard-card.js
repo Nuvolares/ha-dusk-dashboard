@@ -8,7 +8,9 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.34.1";
+const VERSION = "0.34.2";
+/** Ten seconds of black, 64 x 36 pixels, no sound. */
+const STILL_VIDEO = "data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAANQbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAJxAAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAp90cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAJxAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAAAkAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAACcQAAAAAAABAAAAAAIXbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAACgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABwm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAYJzdGJsAAAAunN0c2QAAAAAAAAAAQAAAKphdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAJABIAAAASAAAAAAAAAABDExhdmMgbGlieDI2NAAAAAAAAAAAAAAAAAAAAAAAAAAAGP//AAAAMGF2Y0MBQsAe/+EAGGdCwB7ZBH+fARAAAAMAEAAAAwBA8WLkgAEABWjLgOSyAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAAAqEAAAAAAAAAGHN0dHMAAAAAAAAAAQAAABQAACAAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAAcc3RzYwAAAAAAAAABAAAAAQAAABQAAAABAAAAZHN0c3oAAAAAAAAAAAAAABQAAAKMAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAABRzdGNvAAAAAAAAAAEAAAOAAAAAPXVkdGEAAAA1bWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAIaWxzdAAAAAhmcmVlAAADUm1kYXQAAAJwBgX//2zcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY1IHIzMjIzIDA0ODBjYjAgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDI1IC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MyBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgxOjB4MTExIG1lPWhleCBzdWJtZT03IHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAgbWl4ZWRfcmVmPTEgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0xIDh4OGRjdD0wIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PS0yIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj0yIHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NDAgcmM9Y3JmIG1idHJlZT0xIGNyZj00MC4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAAFGWIhAV8mKAAJNcnJyddddddddeAAAAABkGaOAr42AAAAAZBmlQCvjYAAAAGQZpgFfGwAAAABkGagBXxsAAAAAZBmqAV8bAAAAAGQZrAFfGwAAAABkGa4BXxsAAAAAZBmwAV8bAAAAAGQZsgFfGwAAAABkGbQBXxsAAAAAZBm2AV8bAAAAAGQZuAFfGwAAAABkGboBXxsAAAAAZBm8AV8bAAAAAGQZvgFfGwAAAABkGaABTxsAAAAAZBmiAU8bAAAAAGQZpAFPGwAAAABkGaYBLxsA==";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
 
 /* ================================================================== */
@@ -701,10 +703,6 @@ export function tvCams(hass, cfg, now = Date.now()) {
   const cams = new Set();
   return tvReports(hass, cfg, now).filter((e) => now - e.t < (Number(cfg.tv_motion) || 15) * 6e4 && !cams.has(e.cam) && cams.add(e.cam)).slice(0, 3);
 }
-/** The remotes of the Google TVs that show a page in this room right now. */
-export function tvAwake(hass, cfg) {
-  return Object.keys(hass.states).filter((i) => dom(i) === "media_player" && (!cfg.room || areaOf(hass, i) === cfg.room)).map((i) => tvRemote(hass, cfg, i)).filter((x) => x?.text && x.on && x.shows).map((x) => x.remote);
-}
 /** The pages of a TV take turns: the music, the house, the cameras. Music and cameras only when there is something to show. */
 export function tvNext(page, has) {
   const order = ["music", "house", "cams"], at = order.indexOf(page);
@@ -1178,8 +1176,7 @@ class DuskDashboardCard extends Base {
     clearInterval(this._camT);
     clearInterval(this._evT);
     clearInterval(this._muT);
-    clearInterval(this._awT);
-    this._evT = this._evKey = this._muT = this._awT = null;
+    this._evT = this._evKey = this._muT = null;
     window.removeEventListener("resize", this._fit);
     for (const e of ["dusk-show", "dusk-reset"]) window.removeEventListener(e, this._ev);
     this._wo?.disconnect();
@@ -1853,10 +1850,18 @@ class DuskDashboardCard extends Base {
     this._slot("now", `<div class="ph">${ic("mdi:pulse")}Right now</div>${ev.length ? this._fitList("Right now", ev.map((x) => `<button class="b" data-a="${x.reset ? "reset" : x.clear ? "clear" : "more"}" data-v="${esc(x.clear || x.id)}">${ic(x.icon)}<span class="t"><b>${esc(x.name || nameOf(h, c, x.id, false))}</b><span>${esc(x.text)}${x.clear ? " · tap to clear" : ""}</span></span></button>`)) : `<div class="empty">All quiet. TVs, music, motion, appliances and low batteries show up here.</div>`}`);
   }
 
-  /** A TV starts its screen saver after ten minutes without a button, and that closes the page. Shift does nothing on a TV, but counts as one. */
+  /** A TV starts its screen saver after ten minutes, and that closes the page. Not while a video plays: a black one without sound, behind everything. */
   _awake() {
-    if (this._awT || !(document.querySelector("hc-main") || /CrKey/.test(navigator.userAgent))) return; // only on the TV itself
-    this._awT = setInterval(() => { for (const id of tvAwake(this._hass, this.c)) this._hass.callService("remote", "send_command", { entity_id: id, command: ["SHIFT_LEFT"] }).catch(() => {}); }, 4 * 6e4);
+    if (!(document.querySelector("hc-main") || /CrKey/.test(navigator.userAgent))) return; // only on the TV itself
+    let v = this._awV;
+    if (!v) {
+      v = this._awV = document.createElement("video");
+      Object.assign(v, { muted: true, loop: true, playsInline: true, src: STILL_VIDEO });
+      v.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none";
+      navigator.wakeLock?.request("screen").catch(() => {});
+    }
+    if (!v.isConnected) this.shadowRoot.prepend(v);
+    if (v.paused) v.play().catch(() => {});
   }
 
   /** The page for a TV. */
