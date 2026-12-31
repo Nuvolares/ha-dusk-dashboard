@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.35.2 — 2026-12-31
+
+- Home: a person whose whereabouts are not known is shown with the name only, without "No location".
+
 ## 0.35.1 — 2026-12-30
 
 - "Right now" shows motion only while it is happening. The counters of doorbell and motion events are in the envelope only.
