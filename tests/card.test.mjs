@@ -63,8 +63,13 @@ test("water comes first, unlocked and open things are listed, silent sensors are
 
 test("right now", () => {
   const h = happening(hass(), cfg);
-  assert.deepEqual(h.map((x) => x.text), ["Battery 9%", "Song · Band", "3 new · tap to clear"]);
-  assert.ok(h.at(-1).reset);
+  assert.deepEqual(h.map((x) => x.text), ["Battery 9%", "Song · Band"]); // counters are history: envelope only
+  assert.ok(happening(hass(), { ...cfg, inbox: false }).at(-1).reset);
+  const m = hass(), has = () => happening(m, cfg).some((x) => x.id === "binary_sensor.cam_motion");
+  m.states["binary_sensor.cam_motion"] = s("on", { device_class: "motion" });
+  assert.ok(has());
+  m.states["binary_sensor.cam_motion"] = s("off", { device_class: "motion" });
+  assert.ok(!has());
 });
 
 test("thermostats", () => {
@@ -415,7 +420,7 @@ test("TVs that are on are listed first", () => {
   const h = hass();
   h.states["media_player.tv"] = s("on", { device_class: "tv" }); h.states["media_player.tv2"] = s("off", { device_class: "tv" }); h.states["media_player.tv3"] = s("unavailable", { device_class: "tv" });
   h.states["media_player.tv4"] = s("playing", { device_class: "tv", media_title: "Film" }); h.states["media_player.tv5"] = s("standby", { device_class: "tv" });
-  assert.deepEqual(happening(h, cfg).map((x) => x.text), ["On", "Film", "Battery 9%", "Song · Band", "3 new · tap to clear"]);
+  assert.deepEqual(happening(h, cfg).map((x) => x.text), ["On", "Film", "Battery 9%", "Song · Band"]);
 });
 
 test("the TV page shows the camera that saw something", () => {

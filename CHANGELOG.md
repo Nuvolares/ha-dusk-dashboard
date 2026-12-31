@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.35.1 — 2026-12-30
+
+- "Right now" shows motion only while it is happening. The counters of doorbell and motion events are in the envelope only.
+
 ## 0.35.0 — 2026-12-30
 
 - TV pages: the house page always has at least three boxes over the full width. While no music plays, the middle one shows the weather of the next three days; "Right now" and "Coming up" stay when there is nothing to list.

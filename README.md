@@ -61,7 +61,7 @@ Options on the `home` page apply to all pages. All are optional.
 | `guest_mode` | A switch or helper, shown next to the people |
 | `scenes` | List of `name`, `icon`, `entity` (script or scene), `data`, `confirm: true` for a second tap |
 | `favorite_lights` | The home page shows lights that are on first, then the others, both sorted by how often people switched them on in the last ten days (app, voice or wall switch; not automations). Lights listed here lead each part |
-| `notices` | List of `entity`, `name`, `icon`, `text`: shown under "Right now" when on or above 0. Tapping a counter resets it; `clear` names a button entity that is pressed instead, e.g. for a package that was brought in |
+| `notices` | List of `entity`, `name`, `icon`, `text`: shown in the envelope, and under "Right now", when on or above 0. Counters (what happened before) are only in the envelope, unless `inbox` is `false`. Tapping a counter resets it; `clear` names a button entity that is pressed instead, e.g. for a package that was brought in |
 | `inbox` | `false` hides the envelope in the header. It is on every page and lists water and smoke alarms, weather alerts (NWS Alerts), the `notices`, and what doorbells and cameras saw in the last 24 hours; a tap on one of those opens its camera |
 | `home_cards`, `settings_cards` | Extra cards on the home and climate pages |
 | `cameras` | Groups: `name`, `icon`, and `integration` or `entities`. `live: true` plays them as live video while the group is open (leave it off for battery cameras); otherwise the pictures refresh every 20 seconds |
