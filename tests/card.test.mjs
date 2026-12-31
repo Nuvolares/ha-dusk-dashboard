@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tvNews, tvNext, tvStay, tvCams, tvGreeting, tvPages, tvPageFor, attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { tvNews, tvNext, tvStay, tvCams, tvGreeting, tvPages, tvPageFor, attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, ptzOf, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -59,6 +59,16 @@ test("water comes first, unlocked and open things are listed, silent sensors are
   assert.equal(a[0].text, "Water detected");
   assert.deepEqual(a.slice(1).map((x) => x.id).sort(), ["binary_sensor.den_window", "cover.garage", "lock.front"]);
   assert.deepEqual(silent(hass(), {}), ["binary_sensor.old_door"]);
+});
+
+test("cameras that can be moved", () => {
+  const ids = ["camera.two", "camera.two_view_1", "camera.one", "camera.fixed", "button.two_up", "button.two_left", "button.one_right", "button.one_down", "button.fixed_restart"];
+  const tk = { "button.two_up": "tilt_up", "button.two_left": "pan_left", "button.one_right": "pan_right", "button.one_down": "tilt_down", "button.fixed_restart": "restart" };
+  const h = { states: Object.fromEntries(ids.map((i) => [i, s("unknown")])), entities: Object.fromEntries(ids.map((i) => [i, { device_id: i.split(".")[1].split("_")[0], translation_key: tk[i] }])) };
+  h.states["button.one_down"] = s("unavailable");
+  assert.deepEqual(ptzOf(h, "camera.two_view_1"), { up: "button.two_up", left: "button.two_left" });
+  assert.deepEqual(ptzOf(h, "camera.one"), { right: "button.one_right" });
+  assert.deepEqual(["camera.two", "camera.fixed", "camera.none", "button.two_up"].map((i) => ptzOf(h, i)), [null, null, null, null]);
 });
 
 test("right now", () => {

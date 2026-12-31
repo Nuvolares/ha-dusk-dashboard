@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.36.0 — 2026-12-31
+
+- **Move a camera from its picture**: a tap on a camera that can pan and tilt opens its live view with arrows on it. One tap is one step, holding keeps it moving. Of a camera with two lenses it is the moving one. Found by itself where the integration has buttons for up, down, left and right (Eufy SDK). The three dots open Home Assistant's own window.
+- Camera pictures no longer disappear for a moment when a camera reports motion or a door opens. One that could not be loaded once comes back with the next picture.
+
 ## 0.35.2 — 2026-12-31
 
 - Home: a person whose whereabouts are not known is shown with the name only, without "No location".
