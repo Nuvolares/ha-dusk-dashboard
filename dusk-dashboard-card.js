@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.36.0";
+const VERSION = "0.37.0";
 /** Ten seconds of black, 64 x 36 pixels, no sound. */
 const STILL_VIDEO = "data:video/mp4;base64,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";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
@@ -577,8 +577,8 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .tvn { display: flex; align-items: center; gap: 12px; min-height: 60px; } .tvn .pc { flex: none; width: 60px; height: 60px; border-radius: 11px; background: rgba(20,24,30,.42) center / cover; display: grid; place-items: center; } .tvn .t { min-width: 0; flex: 1; } .tvn .pc ha-icon { color: var(--mut); }
 .tvt { display: flex; gap: 8px; } .tvt input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 11px; background: rgba(20,24,30,.42); color: inherit; font: inherit; font-size: 16px; } .tvt input::placeholder { color: var(--mut); } .tvt .b { width: auto; min-height: 46px; font-size: 14px; font-weight: 600; }
 .tvo { min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; color: var(--mut); font-size: 14px; } .tvo button { width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; box-shadow: var(--lift); } .tvo button ha-icon { --mdc-icon-size: 50px; } .tvo b { font-size: 17px; font-weight: 600; color: var(--ink); } .tvo > ha-icon { --mdc-icon-size: 50px; }
-/* camera that can be moved */
-.ov .panel.ptz { width: min(1180px, 100%, calc((100cqh - 100px) * 16 / 9)); overflow: hidden; } .pw { position: relative; } .ptz .cam { height: auto; aspect-ratio: 16/9; } .ptz .pad { position: absolute; right: 16px; bottom: 16px; width: clamp(150px, 26%, 210px); margin: 0; background: rgba(12,16,24,.5); border: 1px solid rgba(255,255,255,.2); box-shadow: none; } .ptz .pad ha-icon { color: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); } .ptz .wt { position: absolute; left: 12px; bottom: 12px; padding: 5px 11px; border-radius: 9px; background: rgba(12,16,24,.78); font-size: 13px; font-weight: 600; } .ptz .lv[data-on="play"] ~ .wt { display: none; }
+/* one camera */
+.ov .panel.onecam { width: min(1180px, 100%, calc((100cqh - 100px) * 16 / 9)); overflow: hidden; } .pw { position: relative; } .onecam .cam { height: auto; aspect-ratio: 16/9; } .onecam .cam img { object-fit: contain; } .onecam .lv { background: #0d131d; } .onecam .pad { position: absolute; right: 16px; bottom: 16px; width: clamp(150px, 26%, 210px); margin: 0; background: rgba(12,16,24,.5); border: 1px solid rgba(255,255,255,.2); box-shadow: none; } .onecam .pad ha-icon { color: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); } .onecam .wt { position: absolute; left: 12px; bottom: 12px; padding: 5px 11px; border-radius: 9px; background: rgba(12,16,24,.78); font-size: 13px; font-weight: 600; } .onecam .lv[data-on="play"] ~ .wt { display: none; }
 /* thermostat */
 .th { border-radius: 14px; padding: 12px 16px; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--lift); min-width: 0; }
 .th.heat { background: linear-gradient(200deg, #d9772d, #8f4c1f 60%, #4a3529); border-color: #e79a5c; } .th.cool { background: linear-gradient(200deg, #3aa3c9, #27647f 55%, #2b3e49); border-color: #6cc3e2; }
@@ -645,7 +645,7 @@ const PHONE = `
 .doll.tall { height: 460px; } .bk { left: 12px; top: 12px; width: 50px; height: 50px; } .bk + .rs { left: 70px; max-width: calc(100% - 144px); } .lts { grid-template-columns: minmax(0,1fr) !important; } .lf { flex-direction: column-reverse; } .lsum { margin: 90px 0 0; } .doll { height: 300px; } .rs { left: 12px; top: 12px; font-size: 24px; min-height: 50px; max-width: calc(100% - 86px); } .ra { right: 12px; top: 12px; width: 50px; height: 50px; } .ri { left: 12px; bottom: 12px; } .pk { left: 0; right: 0; top: 70px; grid-template-columns: 1fr 1fr; padding: 10px; gap: 10px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
 .rp .fr > img { object-position: 50% 0; } .rp .mv { top: 0; translate: -50% 0; } .rp .fr.crop > img, .rp .fr.crop > .mv { inset: 0 auto auto 0; width: calc(10000% / var(--cw)); height: auto; max-width: none; translate: calc(var(--cx) * -1%) max(var(--cy) * -1%, 100cqh - 100%); } .cams { height: auto; grid-template-columns: 1fr; } .cam { aspect-ratio: 16/9; height: auto; } .drs { grid-template-columns: 1fr; } .row { min-height: 44px; font-size: 14px; } .grow { flex: none; } .mtabs { display: block !important; margin-bottom: 12px; } .mtabs .tabs { display: flex; } .mtabs button { flex: 1; justify-content: center; padding: 0 6px; }
 .en { height: auto; grid-template: none; grid-template-columns: 1fr 1fr; } .kp { grid-column: span 1; padding: 12px 14px; } .kp b { font-size: 27px; } .en .big, .en .us, .en .pl { grid-column: 1 / -1; } .en .ct { height: 210px; flex: none; } .en .ph { flex-wrap: wrap; } .ov { padding: 12px; } .rb, .mini .rb { width: 44px; height: 44px; }
-.ptz .pad { position: relative; right: auto; bottom: auto; width: 200px; margin: 14px auto 0; } .tvb { grid-template-columns: minmax(0, 1fr); gap: 12px; } .tvl, .tvr { gap: 11px; } .pad { width: 220px; } .tvk .b { min-height: 52px; } .pil button { height: 50px; } .tv .ph { margin-bottom: 8px; } .ov .panel.tv { padding: 10px 14px 14px; }
+.onecam .pad { position: relative; right: auto; bottom: auto; width: 200px; margin: 14px auto 0; } .tvb { grid-template-columns: minmax(0, 1fr); gap: 12px; } .tvl, .tvr { gap: 11px; } .pad { width: 220px; } .tvk .b { min-height: 52px; } .pil button { height: 50px; } .tv .ph { margin-bottom: 8px; } .ov .panel.tv { padding: 10px 14px 14px; }
 `.replace(/([^{}]+)\{/g, (_, s) => s.split(",").map((x) => (x.includes(".app.phone") ? x : ` .phone ${x.trim()}`)).join(",") + " {");
 
 /* ---- pictures ---- */
@@ -1014,7 +1014,7 @@ let frame = []; // the parts of Home Assistant that are hidden: [element, css]
 const live = new Set(); // Dusk pages on screen
 const NOTES = "Notifications";
 const TV = "tv:"; // in front of the entity, when the remote is what is open
-const PTZ = "ptz:"; // the same for a camera that can be moved
+const CAM = "cam:"; // the same for a camera
 const boards = {}; // dashboard path -> {views, shared, tvs}, one copy for all pages
 
 /* Swiping between pages: the next page follows the finger beside this one; menu, clock and background stand still.
@@ -1537,19 +1537,19 @@ class DuskDashboardCard extends Base {
     const app = this.shadowRoot.querySelector(".app");
     let ov = app.querySelector(".ov");
     if (!this._all) { ov?.remove(); this._ovH = null; return; }
-    const html = this._all.startsWith(TV) ? this._tvPanel(this._all.slice(TV.length)) : this._all.startsWith(PTZ) ? this._ptzPanel(this._all.slice(PTZ.length)) : `<div class="panel"><div class="ph">${esc(this._all)}<span class="sp"></span><button class="rb" data-a="close" aria-label="Close">${ic("mdi:close")}</button></div><div class="g">${this._lists[this._all] || ""}</div></div>`;
+    const html = this._all.startsWith(TV) ? this._tvPanel(this._all.slice(TV.length)) : this._all.startsWith(CAM) ? this._camPanel(this._all.slice(CAM.length)) : `<div class="panel"><div class="ph">${esc(this._all)}<span class="sp"></span><button class="rb" data-a="close" aria-label="Close">${ic("mdi:close")}</button></div><div class="g">${this._lists[this._all] || ""}</div></div>`;
     if (!ov) { ov = document.createElement("div"); ov.className = "ov"; ov.dataset.a = "close"; app.appendChild(ov); }
     if (html !== this._ovH) { this._letGo(); ov.innerHTML = html; this._ovH = html; }
     if (this._all.startsWith(TV)) this._tvLive(ov);
-    if (this._all.startsWith(PTZ)) { this._cams(true); this._lives(); }
+    if (this._all.startsWith(CAM)) { this._cams(true); this._lives(); }
   }
 
-  /** A camera that can be moved: live, with the arrows on the picture. Nothing in here may change by itself, or the video starts again. */
-  _ptzPanel(id) {
-    const name = nameOf(this._hass, this.c, id, false), p = ptzOf(this._hass, id) || {};
+  /** Every camera opens in this window: live, with arrows on the picture if it can be moved. Nothing in here may change by itself, or the video starts again. */
+  _camPanel(id) {
+    const name = nameOf(this._hass, this.c, id, false), p = ptzOf(this._hass, id), gone = away(this._hass, id), plays = !gone && (this._hass.states[id]?.attributes.supported_features & 2);
     const key = (k, label) => (p[k] ? `<button class="${k}" data-a="key" data-k="${k}" data-rep aria-label="${label}">${ic(`mdi:chevron-${k}`)}</button>` : "");
-    return `<div class="panel tv ptz"><div class="ph">${ic("mdi:cctv")}<span>${esc(name)}</span><span class="sp"></span><button class="rb" data-a="info" data-v="${esc(id)}" aria-label="More about ${esc(name)}">${ic("mdi:dots-horizontal")}</button><button class="rb" data-a="close" aria-label="Close">${ic("mdi:close")}</button></div>
-      <div class="pw"><div class="cam"><img alt="" data-cam="${esc(id)}"><i class="lv" data-live="${esc(id)}"></i><div class="wt">Connecting…</div></div><div class="pad">${key("up", "Up")}${key("left", "Left")}${key("right", "Right")}${key("down", "Down")}</div></div></div>`;
+    return `<div class="panel tv onecam"><div class="ph">${ic("mdi:cctv")}<span>${esc(name)}</span><span class="sp"></span><button class="rb" data-a="info" data-v="${esc(id)}" aria-label="More about ${esc(name)}">${ic("mdi:dots-horizontal")}</button><button class="rb" data-a="close" aria-label="Close">${ic("mdi:close")}</button></div>
+      <div class="pw"><div class="cam">${gone ? "<em>Camera unavailable</em>" : `<img alt="" data-cam="${esc(id)}">`}${plays ? `<i class="lv" data-live="${esc(id)}" data-fit="contain"></i><div class="wt">Connecting…</div>` : ""}</div>${p ? `<div class="pad">${key("up", "Up")}${key("left", "Left")}${key("right", "Right")}${key("down", "Down")}</div>` : ""}</div></div>`;
   }
 
   /* ---- TV remote ---- */
@@ -1586,8 +1586,8 @@ class DuskDashboardCard extends Base {
   }
 
   _key(name) {
-    if (String(this._all).startsWith(PTZ)) {
-      const b = ptzOf(this._hass, this._all.slice(PTZ.length))?.[name];
+    if (String(this._all).startsWith(CAM)) {
+      const b = ptzOf(this._hass, this._all.slice(CAM.length))?.[name];
       return b ? this._call("button", "press", { entity_id: b }) : Promise.resolve();
     }
     const r = tvRemote(this._hass, this.c, String(this._all).slice(TV.length));
@@ -1602,7 +1602,7 @@ class DuskDashboardCard extends Base {
     if (!b || b.dataset.rep == null || ev.button) return;
     this._held = b;
     let n = 0;
-    const next = async () => { if (this._held !== b || !b.isConnected || ++n > 60) return this._letGo(); this._ran = true; await this._key(b.dataset.k); if (this._held === b) this._rep = setTimeout(next, String(this._all).startsWith(PTZ) ? 350 : 130); }; // a camera needs a moment for each step
+    const next = async () => { if (this._held !== b || !b.isConnected || ++n > 60) return this._letGo(); this._ran = true; await this._key(b.dataset.k); if (this._held === b) this._rep = setTimeout(next, String(this._all).startsWith(CAM) ? 350 : 130); }; // a camera needs a moment for each step
     this._rep = setTimeout(next, 450);
   }
   _letGo() { clearTimeout(this._rep); this._held = null; }
@@ -2364,7 +2364,7 @@ class DuskDashboardCard extends Base {
     for (const x of fresh) {
       if (!x.isConnected) continue;
       const el = document.createElement("hui-image");
-      Object.assign(el, { hass: this._hass, cameraImage: x.dataset.live, cameraView: "live", fitMode: "cover", aspectRatio: `${x.clientWidth || 16}x${x.clientHeight || 9}` });
+      Object.assign(el, { hass: this._hass, cameraImage: x.dataset.live, cameraView: "live", fitMode: x.dataset.fit || "cover", aspectRatio: `${x.clientWidth || 16}x${x.clientHeight || 9}` });
       x.append(el);
       const find = (n) => { for (const c of [...(n.shadowRoot?.children || []), ...(n.children || [])]) { const v = c.localName === "video" ? c : find(c); if (v) return v; } return null; };
       const t = setInterval(() => {
@@ -2423,7 +2423,7 @@ class DuskDashboardCard extends Base {
     const go = {
       nav: () => { history.pushState(null, "", `/${this._base}/${v}`); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); },
       menu: () => { this._menu = !this._menu; this._chrome(true); },
-      more: () => { if (tvRemote(h, this.c, v)) this._all = TV + v; else if (ptzOf(h, v)) this._all = PTZ + v; else this._info(v); },
+      more: () => { if (tvRemote(h, this.c, v)) this._all = TV + v; else if (dom(v) === "camera") this._all = CAM + v; else this._info(v); },
       info: () => { this._all = null; this._info(v); },
       key: () => { if (this._ran && ev.detail) this._ran = false; else this._key(b.dataset.k); }, // letting go after holding is not one more press
       app: () => { const r = tvRemote(h, this.c, this._all.slice(TV.length)); this._app(r.remote, r.apps[v]); },

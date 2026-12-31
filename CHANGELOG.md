@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.37.0 — 2026-12-31
+
+- Every camera opens in the same window, with the whole picture in it. The arrows are there only if the camera can be moved. Before, the others opened in Home Assistant's own window; the three dots still do.
+
 ## 0.36.0 — 2026-12-31
 
 - **Move a camera from its picture**: a tap on a camera that can pan and tilt opens its live view with arrows on it. One tap is one step, holding keeps it moving. Of a camera with two lenses it is the moving one. Found by itself where the integration has buttons for up, down, left and right (Eufy SDK). The three dots open Home Assistant's own window.
