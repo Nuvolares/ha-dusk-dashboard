@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.1 — 2027-01-01
+
+- Three-floor view on phones: the floors keep a little more distance from each other, so that a floor picture with more garden around it does not show under the next one.
+
 ## 0.38.0 — 2026-12-31
 
 - **Talk through a camera**: the camera window has its own button for it, on the picture. Hold it to talk, or tap once to start and once more to stop. The ring around it follows your voice. It appears only for cameras that Home Assistant can talk to (two-way audio), and only over https, because no browser gives out the microphone otherwise. The microphone also turns off when the window is closed, the screen is hidden, or after two minutes.
