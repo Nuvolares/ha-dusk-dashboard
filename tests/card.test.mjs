@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tvNews, tvNext, tvStay, tvCams, tvGreeting, tvPages, tvPageFor, attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, ptzOf, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
+import { tvNews, tvNext, tvStay, tvCams, tvGreeting, tvPages, tvPageFor, attentionLines, tvMusic, tvEvent, tvSeen, agenda, tvRemote, airSensors, swipeDone, neighbour, floorArt, floorPack, floorPlaces, cameraOf, lightUse, homeLights, holdOrder, lightFloors, firstName, talkStays, talkText, ptzOf, snapButton, updates, ago, away, lastValue, offline, zoned, inbox, eventIds, eventLog, artFiles, artOf, spinOf, realSwitch, roomSvg, sceneFor, usePack, areaOf, attention, axis, bestCols, cap, climateView, dayName, energyView, esc, greeting, happening, houseModel, houseSvg, isHidden, lightsOn, localParts, nameOf, phaseOf, roomKind, shortName, silent } from "../dusk-dashboard-card.js";
 
 const s = (state, attributes = {}) => ({ state, attributes });
 const hass = () => ({
@@ -69,6 +69,14 @@ test("cameras that can be moved", () => {
   assert.deepEqual(ptzOf(h, "camera.two_view_1"), { up: "button.two_up", left: "button.two_left" });
   assert.deepEqual(ptzOf(h, "camera.one"), { right: "button.one_right" });
   assert.deepEqual(["camera.two", "camera.fixed", "camera.none", "button.two_up"].map((i) => ptzOf(h, i)), [null, null, null, null]);
+});
+
+test("talk button", () => {
+  assert.deepEqual(talkText("off", false), ["mdi:microphone", "Hold to talk", "or tap once"]);
+  assert.equal(talkText("on", true)[2], "Let go to stop");
+  assert.equal(talkText("on", false)[2], "Tap to stop");
+  assert.equal(talkText("denied", false)[0], "mdi:microphone-off");
+  assert.deepEqual([talkStays(120, true), talkStays(900, true), talkStays(120, false)], [true, false, false]);
 });
 
 test("right now", () => {

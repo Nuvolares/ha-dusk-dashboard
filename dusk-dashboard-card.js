@@ -8,7 +8,7 @@
  * Settings on the "home" page's card (names, hide, outdoor …) apply to all pages.
  * See README.md for every option.
  */
-const VERSION = "0.37.0";
+const VERSION = "0.38.0";
 /** Ten seconds of black, 64 x 36 pixels, no sound. */
 const STILL_VIDEO = "data:video/mp4;base64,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";
 const Base = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
@@ -579,6 +579,9 @@ button.b:active { filter: brightness(1.25); } .b ha-icon { --mdc-icon-size: 22px
 .tvo { min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; color: var(--mut); font-size: 14px; } .tvo button { width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; box-shadow: var(--lift); } .tvo button ha-icon { --mdc-icon-size: 50px; } .tvo b { font-size: 17px; font-weight: 600; color: var(--ink); } .tvo > ha-icon { --mdc-icon-size: 50px; }
 /* one camera */
 .ov .panel.onecam { width: min(1180px, 100%, calc((100cqh - 100px) * 16 / 9)); overflow: hidden; } .pw { position: relative; } .onecam .cam { height: auto; aspect-ratio: 16/9; } .onecam .cam img { object-fit: contain; } .onecam .lv { background: #0d131d; } .onecam .pad { position: absolute; right: 16px; bottom: 16px; width: clamp(150px, 26%, 210px); margin: 0; background: rgba(12,16,24,.5); border: 1px solid rgba(255,255,255,.2); box-shadow: none; } .onecam .pad ha-icon { color: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); } .onecam .wt { position: absolute; left: 12px; bottom: 12px; padding: 5px 11px; border-radius: 9px; background: rgba(12,16,24,.78); font-size: 13px; font-weight: 600; } .onecam .lv[data-on="play"] ~ .wt { display: none; }
+.tk { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 8px 20px 8px 10px; border-radius: 46px; background: rgba(12,16,24,.58); border: 1px solid rgba(255,255,255,.2); color: #fff; } .tk[hidden] { display: none; } .tk .rb { width: 48px; height: 48px; background: rgba(255,255,255,.13); box-shadow: none; } .tk .rb ha-icon { --mdc-icon-size: 23px; } .tk .tx { min-width: 104px; } .tk .tx b { display: block; font-size: 16px; font-weight: 600; white-space: nowrap; } .tk .tx span { font-size: 12.5px; color: rgba(255,255,255,.78); white-space: nowrap; }
+.mic { position: relative; width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; flex: none; background: linear-gradient(105deg, #ffe7a3, #e9c569 55%, var(--gold2)); color: #2a2112; box-shadow: var(--lift); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: background .2s; } .mic ha-icon { --mdc-icon-size: 32px; position: relative; pointer-events: none; } .mic::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(240,112,86,.5); transform: scale(var(--lv, 1)); opacity: 0; transition: transform .09s linear, opacity .2s; z-index: -1; } .tk { isolation: isolate; }
+.tk[data-s=on] .mic { background: linear-gradient(105deg, #ff9d83, #e5604a 60%, #c8452f); color: #fff; } .tk[data-s=on] .mic::before { opacity: 1; } .tk[data-s=connecting] .mic ha-icon { animation: turn 1s linear infinite; } .tk[data-s=denied] .mic { background: rgba(255,255,255,.16); color: #fff; }
 /* thermostat */
 .th { border-radius: 14px; padding: 12px 16px; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--lift); min-width: 0; }
 .th.heat { background: linear-gradient(200deg, #d9772d, #8f4c1f 60%, #4a3529); border-color: #e79a5c; } .th.cool { background: linear-gradient(200deg, #3aa3c9, #27647f 55%, #2b3e49); border-color: #6cc3e2; }
@@ -645,7 +648,7 @@ const PHONE = `
 .doll.tall { height: 460px; } .bk { left: 12px; top: 12px; width: 50px; height: 50px; } .bk + .rs { left: 70px; max-width: calc(100% - 144px); } .lts { grid-template-columns: minmax(0,1fr) !important; } .lf { flex-direction: column-reverse; } .lsum { margin: 90px 0 0; } .doll { height: 300px; } .rs { left: 12px; top: 12px; font-size: 24px; min-height: 50px; max-width: calc(100% - 86px); } .ra { right: 12px; top: 12px; width: 50px; height: 50px; } .ri { left: 12px; bottom: 12px; } .pk { left: 0; right: 0; top: 70px; grid-template-columns: 1fr 1fr; padding: 10px; gap: 10px; } .det .col.duo { grid-template-columns: 1fr; } .wxl { min-height: 300px; }
 .rp .fr > img { object-position: 50% 0; } .rp .mv { top: 0; translate: -50% 0; } .rp .fr.crop > img, .rp .fr.crop > .mv { inset: 0 auto auto 0; width: calc(10000% / var(--cw)); height: auto; max-width: none; translate: calc(var(--cx) * -1%) max(var(--cy) * -1%, 100cqh - 100%); } .cams { height: auto; grid-template-columns: 1fr; } .cam { aspect-ratio: 16/9; height: auto; } .drs { grid-template-columns: 1fr; } .row { min-height: 44px; font-size: 14px; } .grow { flex: none; } .mtabs { display: block !important; margin-bottom: 12px; } .mtabs .tabs { display: flex; } .mtabs button { flex: 1; justify-content: center; padding: 0 6px; }
 .en { height: auto; grid-template: none; grid-template-columns: 1fr 1fr; } .kp { grid-column: span 1; padding: 12px 14px; } .kp b { font-size: 27px; } .en .big, .en .us, .en .pl { grid-column: 1 / -1; } .en .ct { height: 210px; flex: none; } .en .ph { flex-wrap: wrap; } .ov { padding: 12px; } .rb, .mini .rb { width: 44px; height: 44px; }
-.onecam .pad { position: relative; right: auto; bottom: auto; width: 200px; margin: 14px auto 0; } .tvb { grid-template-columns: minmax(0, 1fr); gap: 12px; } .tvl, .tvr { gap: 11px; } .pad { width: 220px; } .tvk .b { min-height: 52px; } .pil button { height: 50px; } .tv .ph { margin-bottom: 8px; } .ov .panel.tv { padding: 10px 14px 14px; }
+.onecam .pw { display: flex; flex-direction: column; align-items: center; } .onecam .pw .cam { align-self: stretch; } .onecam .pad { position: relative; right: auto; bottom: auto; width: 200px; margin: 14px auto 0; } .tk { position: relative; left: auto; bottom: auto; translate: none; margin-top: 14px; } .tvb { grid-template-columns: minmax(0, 1fr); gap: 12px; } .tvl, .tvr { gap: 11px; } .pad { width: 220px; } .tvk .b { min-height: 52px; } .pil button { height: 50px; } .tv .ph { margin-bottom: 8px; } .ov .panel.tv { padding: 10px 14px 14px; }
 `.replace(/([^{}]+)\{/g, (_, s) => s.split(",").map((x) => (x.includes(".app.phone") ? x : ` .phone ${x.trim()}`)).join(",") + " {");
 
 /* ---- pictures ---- */
@@ -1015,6 +1018,18 @@ const live = new Set(); // Dusk pages on screen
 const NOTES = "Notifications";
 const TV = "tv:"; // in front of the entity, when the remote is what is open
 const CAM = "cam:"; // the same for a camera
+const TALK_MAX = 120000; // a microphone left on by a tap turns itself off
+/** What the talk button says: the microphone's state ("off", "connecting", "on", "denied") and whether it is being held. */
+export const talkText = (state, held) => ({
+  connecting: ["mdi:loading", "Connecting…", held ? "Keep holding" : "One moment"],
+  on: ["mdi:microphone", "Talking", held ? "Let go to stop" : "Tap to stop"],
+  denied: ["mdi:microphone-off", "No microphone", "Tap for help"],
+}[state] || ["mdi:microphone", "Hold to talk", "or tap once"]);
+/** Letting go: a short tap leaves the microphone on, holding ends with the finger. Anything that isn't a clean release turns it off. */
+export const talkStays = (ms, clean) => clean && ms < 400;
+/** The first element with this name inside another, through all shadow roots. */
+const deep = (n, name) => { for (const c of [...(n.shadowRoot?.children || []), ...(n.children || [])]) { const v = c.localName === name ? c : deep(c, name); if (v) return v; } return null; };
+const TALK = `<div class="tk" data-s="off" hidden><button class="rb" data-a="sound" aria-label="Sound on" aria-pressed="false">${ic("mdi:volume-off")}</button><button class="mic" data-a="talk" aria-label="Talk" aria-pressed="false">${ic("mdi:microphone")}</button><div class="tx" aria-live="polite"><b>Hold to talk</b><span>or tap once</span></div></div>`;
 const boards = {}; // dashboard path -> {views, shared, tvs}, one copy for all pages
 
 /* Swiping between pages: the next page follows the finger beside this one; menu, clock and background stand still.
@@ -1141,6 +1156,7 @@ class DuskDashboardCard extends Base {
       this._draw();
     };
     for (const e of ["dusk-show", "dusk-reset"]) window.addEventListener(e, this._ev);
+    document.addEventListener("visibilitychange", this._quiet ||= () => { if (document.hidden) this._talk(false); }); // never talk from a screen nobody sees
     live.add(this);
     if (typeof ResizeObserver !== "undefined") {
       this._wo = new ResizeObserver(() => { if (this.clientWidth !== this._w) this._size(); });
@@ -1196,6 +1212,7 @@ class DuskDashboardCard extends Base {
     this._evT = this._evKey = this._muT = null;
     window.removeEventListener("resize", this._fit);
     for (const e of ["dusk-show", "dusk-reset"]) window.removeEventListener(e, this._ev);
+    document.removeEventListener("visibilitychange", this._quiet);
     this._wo?.disconnect();
     live.delete(this);
     setTimeout(() => { if (!live.size) this._chrome(false); }, 50); // not when just changing pages
@@ -1415,9 +1432,12 @@ class DuskDashboardCard extends Base {
     app.addEventListener("pointerdown", (ev) => this._bar(ev));
     app.addEventListener("pointerdown", (ev) => { if (ev.target.type === "range") this._drag = ev.target; });
     app.addEventListener("pointerdown", (ev) => this._hold(ev));
+    app.addEventListener("pointerdown", (ev) => this._talkDown(ev));
+    app.addEventListener("pointerup", () => this._talkUp(true));
+    app.addEventListener("pointercancel", () => this._talkUp(false));
     for (const e of ["pointerup", "pointercancel", "pointerleave"]) app.addEventListener(e, () => this._letGo());
     app.addEventListener("pointerout", (ev) => { if (this._held && ev.composedPath().includes(this._held) && !this._held.contains(ev.relatedTarget)) this._letGo(); });
-    app.addEventListener("contextmenu", (ev) => { if (ev.composedPath().some((n) => n.dataset?.k)) ev.preventDefault(); });
+    app.addEventListener("contextmenu", (ev) => { if (ev.composedPath().some((n) => n.dataset?.k || n.classList?.contains("mic"))) ev.preventDefault(); });
     app.addEventListener("submit", (ev) => { ev.preventDefault(); this._type(ev.target); });
     const drop = () => { this._drag = null; };
     app.addEventListener("pointerup", drop);
@@ -1549,7 +1569,102 @@ class DuskDashboardCard extends Base {
     const name = nameOf(this._hass, this.c, id, false), p = ptzOf(this._hass, id), gone = away(this._hass, id), plays = !gone && (this._hass.states[id]?.attributes.supported_features & 2);
     const key = (k, label) => (p[k] ? `<button class="${k}" data-a="key" data-k="${k}" data-rep aria-label="${label}">${ic(`mdi:chevron-${k}`)}</button>` : "");
     return `<div class="panel tv onecam"><div class="ph">${ic("mdi:cctv")}<span>${esc(name)}</span><span class="sp"></span><button class="rb" data-a="info" data-v="${esc(id)}" aria-label="More about ${esc(name)}">${ic("mdi:dots-horizontal")}</button><button class="rb" data-a="close" aria-label="Close">${ic("mdi:close")}</button></div>
-      <div class="pw"><div class="cam">${gone ? "<em>Camera unavailable</em>" : `<img alt="" data-cam="${esc(id)}">`}${plays ? `<i class="lv" data-live="${esc(id)}" data-fit="contain"></i><div class="wt">Connecting…</div>` : ""}</div>${p ? `<div class="pad">${key("up", "Up")}${key("left", "Left")}${key("right", "Right")}${key("down", "Down")}</div>` : ""}</div></div>`;
+      <div class="pw"><div class="cam">${gone ? "<em>Camera unavailable</em>" : `<img alt="" data-cam="${esc(id)}">`}${plays ? `<i class="lv" data-live="${esc(id)}" data-fit="contain"></i><div class="wt">Connecting…</div>` : ""}</div>${plays ? TALK : ""}${p ? `<div class="pad">${key("up", "Up")}${key("left", "Left")}${key("right", "Right")}${key("down", "Down")}</div>` : ""}</div></div>`;
+  }
+
+  /* ---- talking through a camera ---- */
+  /** The live picture plays. If this camera can be talked to, the button for it appears. Home Assistant's player does the talking. */
+  async _talkReady(x, el) {
+    const bar = this.shadowRoot.querySelector(".tk"), player = deep(el, "ha-web-rtc-player"), stream = deep(el, "ha-camera-stream");
+    if (!bar || !x.closest(".onecam") || !player?.toggleMicrophone || !stream) return;
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return; // no browser gives out the microphone without https
+    const can = await this._hass.callWS({ type: "camera/capabilities", entity_id: x.dataset.live }).catch(() => null);
+    if (!can?.two_way_audio || !bar.isConnected) return;
+    this._mic = { bar, player, stream };
+    player.addEventListener("microphone-changed", () => this._talkShow());
+    bar.hidden = false;
+    this._talkShow();
+  }
+
+  _talkShow() {
+    const m = this._mic;
+    if (!m) return;
+    const s = m.player.microphoneState || "off", [icon, a, b] = talkText(s, !!m.at);
+    const set = (n, t) => { if (n.textContent !== t) n.textContent = t; };
+    m.bar.dataset.s = s;
+    const mic = m.bar.querySelector(".mic"), i = mic.firstElementChild;
+    if (i.getAttribute("icon") !== icon) i.setAttribute("icon", icon);
+    mic.setAttribute("aria-pressed", String(s === "on"));
+    set(m.bar.querySelector("b"), a); set(m.bar.querySelector(".tx span"), b);
+    if (s !== "on") { clearTimeout(m.max); clearInterval(m.awake); m.max = m.awake = null; return this._level(); }
+    if (m.max) return;
+    m.max = setTimeout(() => this._talk(false), TALK_MAX);
+    m.awake = setInterval(() => { if (!m.bar.isConnected) return clearInterval(m.awake); window.dispatchEvent(new Event("wheel")); }, 5000); // a tablet that goes home when nobody touches it waits
+    this._sound(true); // the connection may be a new one
+    this._level(m.player.microphoneTrack);
+  }
+
+  /** The ring around the button follows the voice, so one sees that the microphone hears something. */
+  _level(track) {
+    const m = this._mic;
+    m.ctx?.close().catch(() => {}); m.ctx = null;
+    const mic = m.bar.querySelector(".mic");
+    mic.style.removeProperty("--lv");
+    if (!track) return;
+    try {
+      const ctx = m.ctx = new AudioContext(), an = ctx.createAnalyser(), d = new Uint8Array(an.fftSize = 512);
+      ctx.createMediaStreamSource(new MediaStream([track])).connect(an);
+      const t = setInterval(() => {
+        if (m.ctx !== ctx) return clearInterval(t);
+        if (!m.bar.isConnected) { clearInterval(t); return ctx.close().catch(() => {}); }
+        an.getByteTimeDomainData(d);
+        mic.style.setProperty("--lv", (1.06 + Math.min(0.24, Math.max(...d.map((v) => Math.abs(v - 128))) / 180)).toFixed(2));
+      }, 90);
+    } catch { /* only the ring is missing */ }
+  }
+
+  /** Microphone on or off. */
+  _talk(on) {
+    const m = this._mic, s = m?.player.microphoneState;
+    if (!m?.bar.isConnected || on === (s === "on" || s === "connecting")) return;
+    if (s === "denied") {
+      if (on) this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: "The microphone is blocked. Allow it for Home Assistant in the browser or app settings, then open the camera again." }, bubbles: true, composed: true }));
+      return;
+    }
+    if (on) this._sound(true); // to hear the answer
+    Promise.resolve(m.player.toggleMicrophone()).catch(() => {}).then(() => this._talkShow());
+  }
+
+  /** Sound of the live picture. It starts without. */
+  _sound(on) {
+    const m = this._mic;
+    if (!m) return;
+    m.stream.muted = !on;
+    const v = m.player.videoElement, b = m.bar.querySelector(".rb");
+    if (v) { v.muted = !on; if (on) v.play()?.catch((err) => { if (err?.name === "NotAllowedError") this._sound(false); }); }
+    b.firstElementChild.setAttribute("icon", on ? "mdi:volume-high" : "mdi:volume-off");
+    b.setAttribute("aria-label", on ? "Sound off" : "Sound on");
+    b.setAttribute("aria-pressed", String(on));
+  }
+
+  _talkDown(ev) {
+    const b = ev.composedPath().find((n) => n.classList?.contains("mic")), m = this._mic;
+    if (!b || !m || ev.button) return;
+    try { b.setPointerCapture(ev.pointerId); } catch { /* letting go is noticed anyway while on the button */ }
+    const s = m.player.microphoneState;
+    if (s === "on" || s === "connecting") return this._talk(false);
+    m.at = Date.now();
+    this._talk(true);
+    this._talkShow();
+  }
+
+  _talkUp(clean) {
+    const m = this._mic;
+    if (!m?.at) return;
+    const stays = talkStays(Date.now() - m.at, clean);
+    m.at = 0;
+    if (!stays) this._talk(false);
+    this._talkShow();
   }
 
   /* ---- TV remote ---- */
@@ -2366,11 +2481,10 @@ class DuskDashboardCard extends Base {
       const el = document.createElement("hui-image");
       Object.assign(el, { hass: this._hass, cameraImage: x.dataset.live, cameraView: "live", fitMode: x.dataset.fit || "cover", aspectRatio: `${x.clientWidth || 16}x${x.clientHeight || 9}` });
       x.append(el);
-      const find = (n) => { for (const c of [...(n.shadowRoot?.children || []), ...(n.children || [])]) { const v = c.localName === "video" ? c : find(c); if (v) return v; } return null; };
       const t = setInterval(() => {
         if (!x.isConnected) return clearInterval(t);
-        const v = find(el);
-        if (v?.readyState >= 2 && v.currentTime > 0) { x.dataset.on = "play"; clearInterval(t); }
+        const v = deep(el, "video");
+        if (v?.readyState >= 2 && v.currentTime > 0) { x.dataset.on = "play"; clearInterval(t); this._talkReady(x, el); }
       }, 400);
     }
   }
@@ -2426,6 +2540,8 @@ class DuskDashboardCard extends Base {
       more: () => { if (tvRemote(h, this.c, v)) this._all = TV + v; else if (dom(v) === "camera") this._all = CAM + v; else this._info(v); },
       info: () => { this._all = null; this._info(v); },
       key: () => { if (this._ran && ev.detail) this._ran = false; else this._key(b.dataset.k); }, // letting go after holding is not one more press
+      talk: () => { if (!ev.detail) this._talk(!["on", "connecting"].includes(this._mic?.player.microphoneState)); }, // the keyboard; fingers are in _talkDown
+      sound: () => this._sound(!!this._mic?.stream.muted),
       app: () => { const r = tvRemote(h, this.c, this._all.slice(TV.length)); this._app(r.remote, r.apps[v]); },
       cast: () => { const r = tvRemote(h, this.c, v); if (r.shows) this._call("media_player", "turn_off", { entity_id: r.cast }); else { const p = tvPageFor(boards[this._base].tvs, areaOf(h, v)); this._call("cast", "show_lovelace_view", { entity_id: r.cast, dashboard_path: p.dash, view_path: p.path }); } },
       tvon: () => { this._waking = { id: v, at: Date.now() }; setTimeout(() => this._draw(), 15100); this._call("remote", "turn_on", { entity_id: tvRemote(h, this.c, v).remote }); },

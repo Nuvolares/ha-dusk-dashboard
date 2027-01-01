@@ -65,7 +65,7 @@ Options on the `home` page apply to all pages. All are optional.
 | `inbox` | `false` hides the envelope in the header. It is on every page and lists water and smoke alarms, weather alerts (NWS Alerts), the `notices`, and what doorbells and cameras saw in the last 24 hours; a tap on one of those opens its camera |
 | `home_cards`, `settings_cards` | Extra cards on the home and climate pages |
 | `cameras` | Groups: `name`, `icon`, and `integration` or `entities`. `live: true` plays them as live video while the group is open (leave it off for battery cameras); otherwise the pictures refresh every 20 seconds |
-| `main_cameras` | Cameras on the security overview |
+| `main_cameras` | Cameras on the security overview. A tap on any camera opens it live, with arrows if it can be moved and a button to talk if Home Assistant offers two-way audio for it (needs https) |
 | `outdoor` | Area ids that are outside |
 | `rooms` | `entity: area_id`, to show something in another room |
 | `extra` | More switches to show in their room. Plugs and wall switches are there by themselves; the label `show_in_room` (or `show_label`) does the same as `extra` |

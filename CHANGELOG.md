@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.0 — 2026-12-31
+
+- **Talk through a camera**: the camera window has its own button for it, on the picture. Hold it to talk, or tap once to start and once more to stop. The ring around it follows your voice. It appears only for cameras that Home Assistant can talk to (two-way audio), and only over https, because no browser gives out the microphone otherwise. The microphone also turns off when the window is closed, the screen is hidden, or after two minutes.
+- A button next to it turns the sound of the live picture on and off. Talking turns it on, so you hear the answer.
+
 ## 0.37.0 — 2026-12-31
 
 - Every camera opens in the same window, with the whole picture in it. The arrows are there only if the camera can be moved. Before, the others opened in Home Assistant's own window; the three dots still do.
